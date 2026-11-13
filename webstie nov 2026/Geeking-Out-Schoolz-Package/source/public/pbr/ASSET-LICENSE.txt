@@ -1,0 +1,15 @@
+PHOTOGRAPHIC MATERIALS AND CITY LIGHTING
+
+Source: Poly Haven — https://polyhaven.com/
+License: CC0 1.0 Universal, Public Domain Dedication
+https://polyhaven.com/license
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Assets:
+- Urban Courtyard HDRI — https://polyhaven.com/a/urban_courtyard
+- Brick Wall 001 — https://polyhaven.com/a/brick_wall_001
+- Wood Floor — https://polyhaven.com/a/wood_floor
+- Concrete Pavement — https://polyhaven.com/a/concrete_pavement
+
+The 1K albedo, OpenGL normal and roughness textures were optimized to WebP.
+Lighting uses the locally hosted 1K HDR file. No third-party runtime requests.

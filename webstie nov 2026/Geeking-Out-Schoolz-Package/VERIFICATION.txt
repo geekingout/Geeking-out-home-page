@@ -1,0 +1,15 @@
+Geeking Out — export verification, 2026-11-12
+
+Completed before packaging:
+- Clean portable frontend/prerender/backend build using the included locked source dependencies.
+- All generated route documents, local links/assets and current company content verified.
+-24 source tests passed: chat validation/provider mocks, navigation, arcade routing and walking controls.
+- Contact transport/validation checks passed with stubs; no real lead submitted.
+-15 package tests passed: Node routing/static MIME, deep links, private file/symlink/traversal isolation, request bounds, proxy/origin handling, disconnects, actual bundled backend, domain/indexing settings and mocked Anthropic response.
+- Standalone Cloudflare Wrangler deployment dry run passed with the included assets/model bindings. Nothing deployed.
+- Package file checksums and archive integrity checked.
+- API credential exclusion checked without printing the key.
+
+The existing hosted preview and source checkout were left unchanged. No real Claude provider calls were made for this export. The target host still needs its private Anthropic secret, HTTPS and same-origin API route; live chat must be tested after that setup. Schoolz-specific runtime/proxy availability was not established by its public documentation.
+
+Open START-HERE.md first. HOSTING.md covers both server options, launch metadata, voice and troubleshooting.

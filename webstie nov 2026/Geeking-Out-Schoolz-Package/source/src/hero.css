@@ -1,0 +1,88 @@
+/* A walkable storefront hero with simple keyboard controls and station links. */
+.hero{display:block!important;width:100%!important;max-width:none!important;margin:0!important;min-height:0!important;height:clamp(650px,86vh,900px);isolation:isolate;overflow:hidden;background:#19161c}
+.hero .hero-visual{position:absolute;inset:0;width:100%;height:100%;min-height:0!important;z-index:0;background:#19161c}
+.hero .hero-visual::after{display:none}
+.hero .hero-copy{position:absolute;top:auto;left:max(28px,4vw);bottom:90px;width:auto;max-width:590px;padding:0;display:block;pointer-events:none;transition:opacity .35s ease,transform .35s ease;z-index:3;color:#f6dccb;text-shadow:0 2px 18px #17151a9c}
+.hero .hero-copy::before{content:'';position:absolute;inset:-55px -120px -50px -70px;background:radial-gradient(ellipse at 22% 70%,#17151ad9 0%,#17151a98 42%,transparent 73%);z-index:-1;pointer-events:none}
+.hero .hero-copy h1{font-size:clamp(44px,4.7vw,72px)!important;letter-spacing:-.8px;line-height:.96;margin:17px 0;color:#f6dccb}
+.hero .hero-copy h1>span{color:#ff5a1f}
+.hero .hero-copy>p{font-size:14px;max-width:415px;color:#edcdb9;line-height:1.65}
+.hero .hero-actions{pointer-events:auto;margin-top:24px}
+.hero .hero-footnote{display:none}
+.hero.is-exploring .hero-copy{opacity:0;transform:translateX(-12px);pointer-events:none}
+.hero.is-exploring .hero-copy .hero-actions{pointer-events:none}
+.world-stage{position:absolute;inset:0;overflow:hidden;isolation:isolate;touch-action:pan-y;background:#19161c}
+.world-canvas{position:absolute;inset:0;z-index:1}
+.world-loading{position:absolute;right:25px;bottom:87px;z-index:4;color:#f6dccb;background:#322431c9;padding:10px 14px;border-radius:4px;font:500 11px 'Barlow',Arial,sans-serif}
+.world-stage[data-rendered=true] .world-loading,.world-stage[data-failed=true] .world-loading{display:none}
+.world-stage:not([data-rendered=true]) .world-movement{opacity:.3;pointer-events:none}
+.world-canvas canvas{display:block;width:100%;height:100%;touch-action:pan-y;opacity:0;transition:opacity .35s;cursor:grab}
+.world-canvas canvas:active{cursor:grabbing}
+.world-canvas canvas:focus-visible{outline:3px solid #ff5a1f;outline-offset:-4px}
+.world-stage[data-rendered=true] .world-canvas canvas{opacity:1}
+.world-instructions{position:absolute;z-index:4;left:0;right:0;bottom:0;display:flex;justify-content:space-between;gap:20px;padding:34px 30px 20px;background:linear-gradient(transparent,#211a23d6);color:#fbe9dd;font:500 13px 'Barlow',Arial,sans-serif;letter-spacing:.25px;pointer-events:none;text-shadow:0 1px 8px #211a23}
+.world-instructions kbd{display:inline-grid;place-content:center;min-width:26px;padding:4px 8px;margin-right:7px;border:1px solid #f6dccb59;border-radius:4px;background:#211a23d9;color:#ffb38a;font:600 12px 'Barlow',Arial,sans-serif;letter-spacing:1px;box-shadow:0 1px 0 #f6dccb2e inset,0 2px 6px #17151a66;text-shadow:none}
+.world-instructions-desktop>span{padding:0 11px;color:#edcdb9}
+.world-instructions-mobile{display:none}
+.world-movement{position:absolute;z-index:4;right:25px;bottom:76px;display:grid;grid-template-columns:repeat(3,48px);grid-template-rows:repeat(2,48px);gap:6px;opacity:1}
+.world-movement button{display:grid;place-content:center;min-width:48px;min-height:48px;border:1px solid #f6dccb99;background:#211a23d9;backdrop-filter:blur(8px);color:#fbe9dd;border-radius:6px;font:400 25px 'Barlow',Arial,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer}
+.world-movement button:active{background:#ff5a1f;color:#211a23}
+.world-movement button:focus-visible{outline:3px solid #ff5a1f;outline-offset:3px}
+.world-movement [data-world-move=forward]{grid-column:2}
+.world-movement [data-world-move=left]{grid-column:1;grid-row:2}
+.world-movement [data-world-move=backward]{grid-column:2;grid-row:2}
+.world-movement [data-world-move=right]{grid-column:3;grid-row:2}
+.world-stage[data-failed=true] .world-movement,.world-stage[data-failed=true] .world-instructions{display:none}
+.world-stage[data-failed=true] .world-canvas{display:none}
+@media(max-width:900px){.hero .hero-copy{left:28px;max-width:480px}.hero .hero-copy h1{font-size:54px!important}.hero .hero-copy>p{font-size:13px}.hero .hero-actions{display:none}.world-instructions{font-size:12px;padding-left:22px;padding-right:22px}}
+@media(max-width:650px){.hero{height:700px;max-height:calc(100svh - 70px);min-height:570px!important}.hero .hero-copy{top:23px;bottom:auto;left:20px;width:calc(100% - 40px);max-width:340px;padding:0}.hero .hero-copy::before{inset:-40px -35px -35px -40px;background:radial-gradient(ellipse at 20% 25%,#17151ad9 10%,#17151a8c 48%,transparent 78%)}.hero .hero-copy h1{font-size:42px!important;margin:15px 0;letter-spacing:-.5px;line-height:.96}.hero .hero-copy>p{font-size:12px;max-width:280px;line-height:1.7}.hero .hero-actions,.hero .hero-footnote{display:none}.hero .hero-copy>.site-eyebrow{font-size:7px;letter-spacing:1.1px}.world-movement{right:17px;bottom:77px}.world-instructions{padding:30px 17px 17px;gap:10px;align-items:flex-end;font-size:12px}.world-instructions-desktop{display:none}.world-instructions-mobile{display:block;max-width:185px;line-height:1.7}.world-scroll-hint{font-size:9px}}
+@media(max-width:370px){.hero .hero-copy h1{font-size:36px!important}.hero .hero-copy>p{max-width:240px;font-size:11px}.world-instructions-mobile{max-width:170px;font-size:11px}}
+.world-loading,.world-instructions,.world-movement button{color:#f6dccb}
+.world-movement button{border-color:#bd94ad5c;background:#17151abd}
+.site-asset-credits{padding:0 0 22px;color:#e4b8bc;font-size:10px;line-height:1.8}
+.site-asset-credits a{text-decoration:underline;text-underline-offset:3px;color:#edcdb9}
+@media(prefers-reduced-motion:reduce){.hero .hero-copy,.world-canvas canvas{transition:none}}
+
+.world-unavailable{display:none;position:absolute;left:5%;right:5%;top:38%;max-width:490px;z-index:3;color:#f6dccb;font-size:15px;line-height:1.8}
+.world-stage[data-failed=true] .world-unavailable{display:block}
+.world-no-script{position:absolute;left:5%;right:5%;bottom:45px;z-index:3;color:#f6dccb;font-size:13px}
+.site-theme-toggle{width:40px;height:40px;display:grid;place-content:center;border:1px solid #8a657f;border-radius:4px;background:#272027;color:#f6dccb;font-size:23px;line-height:1;flex-shrink:0}
+.site-theme-toggle:hover{background:#382b39}
+:root[data-site-theme=day] .site-theme-toggle{background:#edcdb9;border-color:#b58ca5;color:#17151a}
+:root[data-site-theme=day] .site-theme-toggle:hover{background:#edcdb9}
+@media(max-width:650px){.site-theme-toggle{width:38px;height:39px;font-size:22px}.site-header-cta>span{display:none}.site-header-actions{gap:7px}}
+@media(max-width:370px){.site-header-cta{display:none}}
+
+/* The storefront remains a simple keyboard view, with native links at its signs. */
+.world-station-links{position:absolute;inset:0;z-index:5;pointer-events:none}
+.world-station-link{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:14px;max-width:215px;padding:11px 15px;border:1px solid #d5a5b9d9;border-radius:4px;background:#211a23ef;color:#f6dccb;font:600 13px 'Barlow',Arial,sans-serif;line-height:1.2;text-decoration:none;white-space:nowrap;box-shadow:0 3px 18px #17151a50;pointer-events:auto;backdrop-filter:blur(8px)}
+.world-station-link>b{color:#ff5a1f;font-size:16px;font-weight:500}
+.world-station-link:hover,.world-station-link:focus-visible{background:#ff5a1f;color:#211a23}
+.world-station-link:hover>b,.world-station-link:focus-visible>b{color:#211a23}
+.world-station-link:focus-visible,.world-station-cue:focus-visible,.world-reset:focus-visible{outline:3px solid #ff5a1f;outline-offset:4px}
+.world-station-link[hidden],.world-station-cue[hidden]{display:none!important}
+.world-station-cue{position:absolute;z-index:6;left:50%;bottom:77px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;max-width:calc(100% - 40px);padding:10px 14px;border:1px solid #a47e96;border-radius:5px;background:#211a23f2;color:#f6dccb;font:600 13px 'Barlow',Arial,sans-serif;text-decoration:none;box-shadow:0 3px 20px #17151a50}
+.world-station-cue kbd{font:600 10px 'Barlow',Arial,sans-serif;letter-spacing:.4px;border:1px solid #96738a;border-radius:3px;padding:5px 7px;color:#ff5a1f;background:#322431}
+.world-station-cue>b{color:#ff5a1f;font-size:16px;font-weight:500}
+.world-station-cue:hover{background:#352936}
+.world-reset{position:absolute;z-index:5;left:28px;bottom:77px;display:flex;align-items:center;gap:16px;padding:10px 12px;min-height:42px;border:1px solid #b78aa46b;border-radius:4px;background:#211a23d9;backdrop-filter:blur(8px);color:#f6dccb;font:500 11px 'Barlow',Arial,sans-serif;cursor:pointer}
+.world-reset>span{font-size:18px;line-height:1;color:#ff5a1f}
+.world-reset:hover{background:#352936}
+.world-stage[data-failed=true] .world-station-links,.world-stage[data-failed=true] .world-station-cue,.world-stage[data-failed=true] .world-reset{display:none!important}
+@media(max-width:900px){.world-instructions-desktop{max-width:75%;line-height:1.7}.world-reset{left:22px}.world-station-link{font-size:12px;gap:10px;padding:10px 12px}}
+@media(max-width:650px){.world-reset{left:17px;bottom:78px;max-width:150px;font-size:10px;gap:10px;padding:10px;min-height:40px}.world-station-cue{bottom:182px;font-size:12px;padding:10px 12px;gap:10px;max-width:calc(100% - 40px)}.world-station-cue kbd{font-size:9px;padding:4px 6px}.world-station-link{max-width:190px;font-size:12px;min-height:44px;gap:10px;padding:10px 12px}.world-instructions-mobile{max-width:200px}.world-instructions{min-height:58px}}
+@media(prefers-reduced-motion:reduce){.world-station-link,.world-station-cue,.world-reset{transition:none}}
+@media(max-width:650px){.world-station-cue kbd{display:none}}
+
+/* Native content panels own focus while the last 3D frame stays behind them. */
+.world-stage[data-suspended=true] .world-station-links,
+.world-stage[data-suspended=true] .world-station-cue,
+.world-stage[data-suspended=true] .world-reset,
+.world-stage[data-suspended=true] .world-movement,
+.world-stage[data-suspended=true] .world-instructions,
+:root[data-world-panel] .world-station-links,
+:root[data-world-panel] .world-station-cue,
+:root[data-world-panel] .world-reset,
+:root[data-world-panel] .world-movement,
+:root[data-world-panel] .world-instructions{display:none!important}
+.world-stage[data-suspended=true] .world-canvas{pointer-events:none}

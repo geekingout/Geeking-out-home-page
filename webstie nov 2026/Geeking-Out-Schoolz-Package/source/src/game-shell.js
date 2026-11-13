@@ -1,0 +1,92 @@
+import { bindSpecialPanel } from './store-panels.js';
+import { panelFromURL, panelHref, isPanelLink, arcadeGameFromSearch, ARCADE_GAMES } from './game-routes.js';
+import { PAGES, SITE_ORIGIN } from './routes.ts';
+
+const escape=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const icons={guide:'<rect x="4" y="7" width="16" height="13" rx="5"/><path d="M12 4v3M8 12h1M15 12h1M9 16q3 2 6 0"/>',menu:'<rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/>',about:'<path d="M5 5h10a4 4 0 0 1 4 4v11H9a4 4 0 0 1-4-4zM9 9h6M9 13h6M9 17h3"/>',testimonials:'<path d="M4 4h16v13H9l-5 4zM8 9h8M8 13h5"/>',social:'<path d="M6.6 3.5h2.6l1.4 4.1-2.1 1.5a12.2 12.2 0 0 0 6.4 6.4l1.5-2.1 4.1 1.4v2.6a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.6 5.7a2 2 0 0 1 2-2.2z"/>',contact:'<path d="m4.5 12.5 15.5-8-4 15.5-5.5-6z"/><path d="m10.5 14 9.5-9.5"/>'};
+const icon=key=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[key]}</svg>`;
+const panelFooter=()=>`<footer class="game-panel-footer"><span>GEEKING OUT · UPPER EAST SIDE, NYC · EST. 2007</span><div class="game-panel-legal"><a href="/terms/">Terms</a><a href="/privacy/">Privacy</a><details class="game-credits"><summary>Scene credits</summary><p>Illustrative virtual store. 3D people: <a href="https://github.com/aws-samples/amazon-sumerian-hosts" target="_blank" rel="noopener noreferrer">Amazon Sumerian Hosts</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a> · <a href="/models/STAFF-ASSET-LICENSE.txt" target="_blank" rel="noopener noreferrer">Asset credits & modifications</a>.</p></details></div></footer>`;
+
+export function renderGameShell(initialKey,renderPanel){
+  const panel=initialKey?renderPanel(initialKey):{title:'The store directory',kicker:'CHOOSE YOUR NEXT STOP',desc:'',html:''};
+  return `<div id="world-shell" class="game-shell" data-initial-panel="${escape(initialKey||'')}"><a class="skip-content game-skip" href="/#menu">Open the store directory</a><main id="main-content"><section id="home" class="hero game-world" aria-label="Geeking Out virtual store"><h1 class="game-screen-reader">Geeking Out. AI-powered. Human-engineered.</h1><div id="hero-visual" class="hero-visual" aria-label="Explore the Geeking Out store"></div></section></main><div class="game-topline"><a class="game-brand" href="/" aria-label="Geeking Out, return to the store"><span class="game-brand-mark">g/</span><span><strong>Geeking Out</strong><small>&lt;Digital Agency/&gt;</small></span></a><div class="game-top-actions"><button class="game-start-cta" type="button" data-game-panel="contact" aria-label="Start a project" aria-haspopup="dialog">${icon('contact')}<span>Start a project</span></button><button class="game-guide-trigger" type="button" data-game-panel="concierge" aria-label="Ask guide" aria-haspopup="dialog">${icon('guide')}<span>Ask guide</span></button><button class="site-theme-toggle" id="site-theme-toggle" type="button" aria-label="Switch to dark mode" title="Switch to dark mode" aria-pressed="false"><span data-theme-icon aria-hidden="true">☀</span></button><button class="game-menu-trigger" type="button" data-game-panel="menu" aria-label="Explore the store menu" aria-haspopup="dialog">${icon('menu')}<span>Explore</span><kbd>M</kbd></button></div></div><nav class="game-edge-nav" aria-label="In-store discoveries">${[['about','Our story','01'],['testimonials','Client feedback','02'],['social','Connect','03'],['contact','Start a project','04']].map(([key,label,number])=>`<button class="game-discovery" type="button" data-game-panel="${key}" title="${label}" aria-label="Open ${label}${key==='testimonials'?' (testimonials)':''}" aria-haspopup="dialog">${icon(key)}<span>${label}</span><small>${number}</small></button>`).join('')}</nav><dialog class="game-dialog" id="store-panel" aria-labelledby="world-panel-title" data-panel="${escape(initialKey||'')}"${initialKey?' open':''}><div class="game-panel-frame"><header class="game-panel-header"><div><p class="game-panel-kicker">${escape(panel.kicker)}</p><h2 class="game-panel-title" id="world-panel-title">${escape(panel.title)}</h2><p class="game-panel-desc"${panel.desc?'':' hidden'}>${escape(panel.desc)}</p></div><button class="game-panel-close" type="button" data-game-close aria-label="Back to the store" autofocus><span aria-hidden="true">×</span><small>ESC</small></button></header><nav class="game-panel-toolbar" aria-label="Store navigation"><a href="/#menu">Menu</a><a href="/services/">Services</a><a href="/products/">Our products</a><a href="/about/">Our story</a><a href="/testimonials/">Client feedback</a><a href="/connect/">Connect</a><a class="game-toolbar-cta" href="/contact/">Start a project ↗</a></nav><div class="game-panel-content" tabindex="-1">${panel.html}</div>${panelFooter()}</div></dialog><noscript><div class="game-no-script"><p>JavaScript brings the store to life. You can still explore our pages.</p><nav><a href="/concierge/">Ask our guide</a><a href="/services/">Services</a><a href="/products/">Products</a><a href="/team/">The team</a><a href="/about/">About us</a><a href="/testimonials/">Testimonials</a><a href="/connect/">Social links</a><a href="/contact/">Contact</a></nav></div></noscript></div>`;
+}
+
+export function mountGameShell({renderPanel,bindFeatures}){
+  const shell=document.getElementById('world-shell');if(!shell)return()=>{};
+  const dialog=document.getElementById('store-panel'),content=dialog.querySelector('.game-panel-content');
+  const title=dialog.querySelector('.game-panel-title'),kicker=dialog.querySelector('.game-panel-kicker'),desc=dialog.querySelector('.game-panel-desc');
+  let current=null,currentGame=null,cleanFeatures=()=>{},cleanSpecial=()=>{},disposed=false;
+  const drafts=new Map(),listeners=[];
+  const on=(element,type,callback,options)=>{element.addEventListener(type,callback,options);listeners.push(()=>element.removeEventListener(type,callback,options))};
+  const suspend=open=>{
+    const stage=document.querySelector('.world-stage');if(stage)stage.dataset.suspended=String(open);
+    if(open)document.documentElement.dataset.worldPanel=current||'menu';else delete document.documentElement.dataset.worldPanel;
+    shell.dataset.panelOpen=String(open);
+    document.dispatchEvent(new CustomEvent('world-overlay-change',{detail:{open}}));
+  };
+  function rememberForm(){const form=content.querySelector('#site-contact-form');if(form)drafts.set('contact',Object.fromEntries(new FormData(form)));}
+  function show(key){
+    rememberForm();cleanFeatures();cleanSpecial();
+    current=key;currentGame=key==='arcade'?arcadeGameFromSearch(location.search):null;
+    if(!key){
+      if(dialog.open)dialog.close();dialog.dataset.panel='';content.innerHTML='';suspend(false);
+      document.querySelector('.world-canvas canvas')?.focus({preventScroll:true});
+    }else{
+      const definition=renderPanel(key);
+      title.textContent=definition.title;kicker.textContent=definition.kicker;desc.textContent=definition.desc||'';desc.hidden=!definition.desc;
+      content.innerHTML=definition.html;content.scrollTop=0;dialog.dataset.panel=key;
+      const draft=drafts.get(key),form=content.querySelector('#site-contact-form');
+      if(draft&&form)for(const [name,value]of Object.entries(draft))if(form.elements[name])form.elements[name].value=value;
+      cleanFeatures=bindFeatures(content)||(()=>{});cleanSpecial=bindSpecialPanel(content,key)||(()=>{});
+      suspend(true);
+      if(!dialog.matches(':modal')){if(dialog.open)dialog.close();dialog.showModal();}
+      dialog.querySelector('[data-game-close]').focus({preventScroll:true});
+      if(!matchMedia('(prefers-reduced-motion: reduce)').matches)content.animate([{opacity:.3,transform:'translateY(10px)'},{opacity:1,transform:'translateY(0)'}],{duration:240,easing:'cubic-bezier(.2,.8,.2,1)'});
+    }
+    const path=key&&key!=='menu'?panelHref(key).replace(/\/$/,''):'/';
+    const metadata=PAGES.find(p=>p.path===path)||PAGES[0];
+    document.title=metadata.doc;
+    document.querySelector('meta[name="description"]')?.setAttribute('content',metadata.desc);
+    document.querySelector('link[rel="canonical"]')?.setAttribute('href',SITE_ORIGIN+(path==='/'?'/':path+'/'));
+    dialog.querySelectorAll('.game-panel-toolbar a').forEach(a=>{const active=panelFromURL(new URL(a.href).pathname,new URL(a.href).hash)===key;if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  }
+  function navigate(key,{replace=false,game=undefined}={}){
+    const url=panelHref(key,location.search,game);
+    if(url!==location.pathname+location.search+location.hash)history[replace?'replaceState':'pushState']({worldPanel:key},'',url);
+    if(current!==key||!dialog.open||(key==='arcade'&&currentGame!==arcadeGameFromSearch(location.search)))show(key);
+  }
+  on(document,'click',event=>{
+    if(event.defaultPrevented||event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+    const close=event.target.closest('[data-game-close]');if(close){event.preventDefault();navigate(null);return;}
+    const trigger=event.target.closest('[data-game-panel]');if(trigger){event.preventDefault();navigate(trigger.dataset.gamePanel);return;}
+    const link=event.target.closest('a[href]');if(!link||link.target==='_blank'||link.hasAttribute('download'))return;
+    const url=new URL(link.href,location.href);if(url.origin!==location.origin||!isPanelLink(url))return;
+    event.preventDefault();
+    if(link.dataset.service)try{sessionStorage.setItem('geeking-out-service',link.dataset.service)}catch{}
+    navigate(panelFromURL(url.pathname,url.hash),{game:arcadeGameFromSearch(url.search)});
+  });
+  on(document,'world-navigate',event=>{
+    const url=new URL(event.detail?.path||'/',location.href);if(url.origin!==location.origin||!isPanelLink(url))return;
+    event.preventDefault();navigate(panelFromURL(url.pathname,url.hash),{game:arcadeGameFromSearch(url.search)});
+  });
+  on(document,'world-arcade-game-change',event=>{
+    if(current!=='arcade'||!dialog.open||!ARCADE_GAMES.includes(event.detail?.game))return;
+    currentGame=event.detail.game;
+    const url=panelHref('arcade',location.search,currentGame);
+    if(url!==location.pathname+location.search+location.hash)history.replaceState({worldPanel:'arcade'},'',url);
+  });
+  on(dialog,'cancel',event=>{event.preventDefault();navigate(null)});
+  on(dialog,'click',event=>{if(event.target!==dialog)return;const box=dialog.getBoundingClientRect();if(event.clientX<box.left||event.clientX>box.right||event.clientY<box.top||event.clientY>box.bottom)navigate(null)});
+  on(document,'keydown',event=>{
+    if(event.ctrlKey||event.metaKey||event.altKey||dialog.open||event.defaultPrevented)return;
+    const element=document.activeElement;if(element?.matches('input,textarea,select,[contenteditable=true]'))return;
+    if(event.key==='Escape'||event.key.toLowerCase()==='m'){event.preventDefault();navigate('menu')}
+  });
+  const sync=()=>{const key=panelFromURL(location.pathname,location.hash);if(key!==current||dialog.open!==Boolean(key)||(key==='arcade'&&currentGame!==arcadeGameFromSearch(location.search)))show(key)};
+  on(window,'popstate',sync);on(window,'hashchange',sync);
+  show(panelFromURL(location.pathname,location.hash));
+  const dispose=()=>{if(disposed)return;disposed=true;cleanFeatures();cleanSpecial();listeners.forEach(remove=>remove())};
+  on(window,'pagehide',event=>{if(!event.persisted)dispose()});
+  return dispose;
+}

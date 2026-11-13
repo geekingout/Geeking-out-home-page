@@ -1,0 +1,17 @@
+Geeking Out — custom 3D website and Claude concierge hosting
+
+Please deploy the contents of website/ at the public domain root, preserving all files, paths and directory index pages. This is a complete custom JavaScript/WebGL website, not an HTML snippet for a CMS content block. Use HTTPS.
+
+Claude chat needs a private runtime, not just static file hosting:
+- Node.js22.18+ is supported by backend/node-server.mjs; no runtime npm install is needed.
+- Start with `npm start` from the package root, with server secrets/configuration in the platform's environment or private backend/.env.
+- Set ANTHROPIC_API_KEY privately, ANTHROPIC_MODEL=claude-haiku-5-5 and PUBLIC_ORIGIN to the exact public HTTPS origin.
+- Serve the whole site through Node (API_ONLY=false), OR serve website/ through Schoolz and proxy the unchanged /api/concierge path to Node (API_ONLY=true).
+- Preserve browser Origin, Content-Type and POST body. Allow at least30seconds. Do not cache API responses. The Node adapter uses PUBLIC_ORIGIN to reconstruct the public URL behind the proxy.
+- If forwarding visitor IPs, expose Node only to a trusted proxy that overwrites X-Forwarded-For, then set TRUST_PROXY=true. Otherwise leave it false.
+- Only website/ may be public. Keep source/, backend/, secrets and this archive private.
+- Permit server outbound HTTPS to api.anthropic.com. No database is needed.
+
+If Schoolz only supports static uploads and cannot route an API, chat requires a hosting integration. The included backend/wrangler.jsonc can alternatively host the entire site and chat on a Cloudflare Worker. Do not put the Anthropic key into client JavaScript or a public CMS field.
+
+Before launch, set the final domain and indexing with tools/configure-domain.mjs, then upload the resulting public files. Verify typed chat with an actual question, both robots, deep-link refresh, games, mobile movement, optional microphone permission, and the existing contact-form integration. Full commands and troubleshooting are in HOSTING.md.
