@@ -1,0 +1,28 @@
+// Lead capture shared by the 3D store's contact panel and the accessible page.
+// Kept dependency-free so the accessible page can send a lead without loading
+// the store shell or three.js.
+//
+// Submissions go to the SchoolzCMS form pipeline (same origin — the site is
+// hosted on the platform's deployment), landing in the CMS under the
+// `geekingout` school's "Start a project" form, whose fields mirror this
+// page's. The pipeline re-checks the honeypot (`trap`) and fill time
+// (`elapsedMs`) server-side, rate-limits by IP, and answers validation
+// failures as 400 {error, field:<field id>}.
+export const LEAD_ENDPOINT='/api/submit-form';
+export const LEAD_FORM_ID='a7598e8c-de74-4d4d-a0ed-efcf23f3bca5';
+const LEAD_FIELD_IDS={name:'f_name',email:'f_email',organization:'f_organization',description:'f_description'};
+
+export function validateContact({name,email,description}){const errors={};if(!name?.trim())errors.name='Please tell us your name.';if(!email?.trim())errors.email='Please enter your email address.';else if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim()))errors.email='That email address does not look right.';if(!description?.trim())errors.description='Please describe your project.';return errors;}
+
+export async function sendLead(payload,{fetcher=fetch,timeout=20000}={}){
+  const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),timeout);
+  try{
+    const body={formId:LEAD_FORM_ID,data:{f_name:payload.name,f_email:payload.email,f_organization:payload.organization||'',f_description:payload.description},elapsedMs:payload.elapsedMs};
+    if(payload.website)body.trap=payload.website;
+    const response=await fetcher(LEAD_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:controller.signal});
+    let result=null;try{result=await response.json()}catch{}
+    if(response.ok&&result?.ok)return{ok:true,submissionId:result.submissionId};
+    if(response.status===400&&result?.field){const short=Object.entries(LEAD_FIELD_IDS).find(([,id])=>id===result.field)?.[0];if(short)return{ok:false,code:'validation',fields:{[short]:result.error||'Please check this field.'}}}
+    throw new Error(result?.error||'We couldn’t save your message just now. Your details are still here, so check your connection and try again.');
+  }finally{clearTimeout(timer)}
+}

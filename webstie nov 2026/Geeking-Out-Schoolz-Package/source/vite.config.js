@@ -6,7 +6,7 @@ export default defineConfig({
   build: {
     outDir: 'dist/client',
     rollupOptions: {
-      input: { main: 'index.html', store: 'store/index.html' },
+      input: { main: 'index.html', store: 'store/index.html', accessible: 'accessible/index.html' },
       output: { manualChunks(id) { if (id.includes('node_modules/three/')) return 'three'; } },
     },
   },

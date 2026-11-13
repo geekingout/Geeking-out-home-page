@@ -85,6 +85,16 @@ html:has(#world-shell) { scroll-behavior:auto;scroll-padding:0; }
 .game-discovery:hover span,.game-discovery:focus-visible span { opacity:1;transform:translateX(-50%); }
 .game-discovery:first-child:hover span,.game-discovery:first-child:focus-visible span { transform:none; }
 .game-discovery[aria-expanded=true] { border-color:var(--game-accent); }
+/* The accessibility entry is set apart from the store's own windows: a
+   cream disc, dark symbol, orange ring — recognizable at a glance. */
+.game-shell .game-a11y-link { margin-left:6px;border:2px solid var(--game-accent);background:#f7f0dd;color:#131714;text-decoration:none; }
+.game-shell .game-a11y-link svg { color:#131714 !important;width:22px;height:22px; }
+.game-shell .game-a11y-link:hover,.game-shell .game-a11y-link:focus-visible { background:#ffffff;border-color:var(--game-accent); }
+.game-shell .game-a11y-link span { color:var(--game-hud-ink); }
+/* Phones: a fifth rail disc would sit on the walk pad's forward arrow, so the
+   accessibility button drops to the row below, beside "back to entrance"
+   (rail bottom 142px, reset 70–114px: 28px down, past the 44px reset). */
+@media(max-width:650px) { .game-shell .game-a11y-link { position:absolute;left:56px;top:calc(100% + 28px);margin-left:0; } }
 
 .game-shell .world-reset {
   display:grid;place-items:center;width:44px;height:44px;min-height:44px;max-width:none;

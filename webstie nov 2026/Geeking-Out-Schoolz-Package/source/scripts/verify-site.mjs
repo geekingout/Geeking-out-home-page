@@ -47,4 +47,21 @@ assert.ok(read('about/index.html').includes('/images/claude-partner-badge.png'),
 assert.ok(read('about/index.html').includes('https://www.credly.com/badges/faf855ee-e76d-4697-808d-d801b1a0891b/linked_in?t=tocrjh'),'Partner badge links to the supplied credential');
 for(const network of content.SOCIAL)assert.ok(read('connect/index.html').includes(network.href.replaceAll('&','&amp;')),`Social link: ${network.label}`);
 assert.ok(read('arcade/index.html').includes('site-arcade'),'Arcade destination present');
-console.log('Verified every route, local link/asset, all services/products/team/FAQ/process/philosophy/testimonials, and fullscreen in-world destinations.');
+// The accessible version carries every word of the store's content, works
+// without the 3D engine, and is reachable from every store page.
+{
+  const html=read('accessible/index.html'),text=clean(html);
+  assert.ok(!html.includes('world-shell')&&!/three-[\w-]+\.js/.test(html),'Accessible page loads no store shell or three.js');
+  assert.equal((html.match(/<h1[\s>]/g)||[]).length,1,'Accessible page has exactly one h1');
+  assert.ok(html.includes('href="#main"')&&html.includes('id="main"'),'Accessible page has a working skip link');
+  for(const service of content.SERVICES)assert.ok(text.includes(clean(service.title))&&text.includes(clean(service.explanation)),`Accessible: ${service.title}`);
+  for(const product of content.PRODUCTS)assert.ok(text.includes(product.name)&&text.includes(clean(product.desc)),`Accessible: ${product.name}`);
+  for(const member of content.TEAM)assert.ok(text.includes(member.name)&&text.includes(member.role),`Accessible: ${member.name}`);
+  for(const faq of content.FAQ)assert.ok(text.includes(clean(faq.question))&&text.includes(clean(faq.answer)),`Accessible: ${faq.question}`);
+  for(const quote of content.QUOTES)assert.ok(text.includes(clean(quote.text)),`Accessible testimonial: ${quote.name}`);
+  for(const phase of content.PROCESS)for(const step of phase.steps)assert.ok(text.includes(clean(step)),`Accessible step: ${step}`);
+  for(const id of ['contact-name','contact-email','contact-description'])assert.ok(html.includes(`<label for="${id}"`),`Accessible form label: ${id}`);
+  for(const match of html.matchAll(/(?:href|src)="(\/[^"?#]*)/g)){const target=match[1];assert.ok(fs.existsSync(path.join(dist,target.endsWith('/')?target+'index.html':target)),`accessible: broken local link ${target}`)}
+  for(const page of PAGES){const file=page.path==='/'?'index.html':`${page.path.slice(1)}/index.html`;assert.ok(read(file).includes('href="/accessible/"'),`${file}: links to the accessible version`)}
+}
+console.log('Verified every route, local link/asset, all services/products/team/FAQ/process/philosophy/testimonials, fullscreen in-world destinations, and the accessible version.');

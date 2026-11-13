@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const dist=path.join(root,'dist','client');
-const {renderSite,heroMarkup,PAGES,NOT_FOUND}=await import(path.join(root,'.render/entry-server.js'));
+const {renderSite,heroMarkup,renderAccessible,PAGES,NOT_FOUND}=await import(path.join(root,'.render/entry-server.js'));
 const shell=fs.readFileSync(path.join(dist,'index.html'),'utf8');
 const escapeAttribute=value=>value.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;');
 const origin=process.env.SITE_ORIGIN||'https://geekingout.net';
@@ -24,7 +24,16 @@ for(const page of [...PAGES,NOT_FOUND]){
   const file=page.path==='/404'?path.join(dist,'404.html'):path.join(dist,page.path.slice(1),'index.html');
   fs.mkdirSync(path.dirname(file),{recursive:true});fs.writeFileSync(file,html);
 }
-const publicPages=PAGES.filter(p=>!p.noIndex);
+// The accessible version is its own document (no store shell, no three.js):
+// its full content is written in at build time so it works without scripts.
+{
+  const file=path.join(dist,'accessible','index.html');
+  let html=fs.readFileSync(file,'utf8').replace('<div id="a11y-root"></div>',renderAccessible());
+  if(process.env.INDEX_SITE==='true')html=html.replace('noindex, follow','index, follow');
+  html=html.replace('https://geekingout.net/accessible/',`${origin}/accessible/`).replace('https://geekingout.net/accessible/',`${origin}/accessible/`);
+  fs.writeFileSync(file,html);
+}
+const publicPages=[...PAGES.filter(p=>!p.noIndex),{path:'/accessible'}];
 fs.writeFileSync(path.join(dist,'sitemap.xml'),'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+publicPages.map(p=>`<url><loc>${origin}${p.path==='/'?'/':p.path+'/'}</loc></url>`).join('\n')+'\n</urlset>\n');
 fs.writeFileSync(path.join(dist,'robots.txt'),process.env.INDEX_SITE==='true'?`User-agent: *\nAllow: /\nSitemap: ${origin}/sitemap.xml\n`:'User-agent: *\nDisallow: /\n');
 fs.writeFileSync(path.join(dist,'.htaccess'),`ErrorDocument 404 /404.html
