@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { walkingIntentForKey, canClaimSceneKeys, readWalkAxes, walkStep } from '../src/walk-controls.js';
+import { walkingIntentForKey, canClaimSceneKeys, readWalkAxes, walkStep, WALK_SPEED } from '../src/walk-controls.js';
 
 test('four arrow keys and WASD walk forward/back and turn, without strafing', () => {
   for (const key of ['ArrowUp','w','W','KeyW']) assert.equal(walkingIntentForKey(key),'forward');
@@ -26,7 +26,7 @@ test('held forward and turn combine in one controlled arc; touch uses identical 
   const axes=readWalkAxes(keys);assert.deepEqual(axes,{forward:1,turn:1});
   assert.deepEqual(readWalkAxes(new Set(),keys),axes);
   const step=walkStep(axes,0,.05);assert.ok(step.dx<0);assert.ok(step.dz<0);
-  assert.ok(Math.abs(Math.hypot(step.dx,step.dz)-1.9*.05)<1e-10);
+  assert.ok(Math.abs(Math.hypot(step.dx,step.dz)-WALK_SPEED*.05)<1e-10);
 });
 
 test('opposites cancel and clearing keys/touches stops immediately with no residual impulse', () => {
@@ -35,14 +35,14 @@ test('opposites cancel and clearing keys/touches stops immediately with no resid
   assert.deepEqual(walkStep(readWalkAxes(keys,touches),.5,.05),{yaw:.5,dx:0,dz:0});
 });
 
-test('one second of walking covers the same 1.9 meters at 10 fps and 60 fps', () => {
+test('one second of walking covers the same WALK_SPEED meters at 10 fps and 60 fps', () => {
   const distanceAtFps = fps => {
     let z=0;
     for(let frame=0;frame<fps;frame++)z+=walkStep({forward:1,turn:0},0,1/fps).dz;
     return -z;
   };
-  assert.ok(Math.abs(distanceAtFps(10)-1.9)<1e-10);
-  assert.ok(Math.abs(distanceAtFps(60)-1.9)<1e-10);
+  assert.ok(Math.abs(distanceAtFps(10)-WALK_SPEED)<1e-10);
+  assert.ok(Math.abs(distanceAtFps(60)-WALK_SPEED)<1e-10);
   assert.ok(Math.abs(distanceAtFps(10)-distanceAtFps(60))<1e-10);
   assert.deepEqual(walkStep({forward:0,turn:0},.5,.1),{yaw:.5,dx:0,dz:0});
 });

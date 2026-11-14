@@ -42,7 +42,7 @@ html:has(#world-shell) { scroll-behavior:auto;scroll-padding:0; }
 }
 .game-brand .game-brand-mark { display:grid;place-items:center;flex-shrink:0;width:34px;height:34px;border-radius:9px;background:#ff5a1f;color:#17151a;font:500 13px/1 'IBM Plex Mono',monospace;letter-spacing:0; }
 .game-brand strong { display:block;font:700 20px/1.05 var(--site-display);letter-spacing:.2px;text-transform:uppercase;color:#f6dccb;white-space:nowrap; }
-.game-brand small { display:block;margin-top:2px;font:400 11px/1.05 'IBM Plex Mono',monospace;letter-spacing:0;color:#ff8a5c;white-space:nowrap; }
+.game-brand small { display:block;margin-top:2px;font:500 11.5px/1.1 'Barlow',Arial,sans-serif;letter-spacing:.02em;color:#ff8a5c;white-space:nowrap; }
 .game-top-actions { display:flex;align-items:center;gap:9px;pointer-events:auto; }
 #world-shell .site-theme-toggle,.game-menu-trigger {
   min-width:48px;min-height:48px;width:48px;height:48px;margin:0;border:1px solid var(--game-hud-line);border-radius:6px;

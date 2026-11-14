@@ -107,6 +107,15 @@
   .concierge-shortcuts .concierge-shortcut-team { margin-left: 0; }
   .game-dialog[data-panel=concierge] .game-panel-header { padding: 15px 18px 13px; }
   .game-dialog[data-panel=concierge] .game-panel-title { font-size: 23px; }
+  /* Send sits beside the box, not under it: the phone keyboard covers whatever is below the focused field */
+  .concierge-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 8px; align-items: end; }
+  .concierge-form > label { grid-column: 1 / -1; }
+  .concierge-form textarea { grid-column: 1; grid-row: 2; min-height: 56px; max-height: 150px; padding: 12px 13px; resize: none; }
+  .concierge-compose-actions { display: contents; }
+  .concierge-panel .concierge-send { grid-column: 2; grid-row: 2; align-self: stretch; min-width: 64px; min-height: 56px; padding: 0 12px; gap: 6px; }
+  .concierge-input-meta { grid-column: 1 / -1; grid-row: 3; }
+  .concierge-voice-actions { grid-column: 1 / -1; grid-row: 4; margin-top: 8px; }
+  .concierge-voice-actions:not(:has(> :not([hidden]))) { display: none; }
 }
 @media(prefers-reduced-motion:reduce) { .concierge-typing > span { animation: none; opacity: .7; } }
 

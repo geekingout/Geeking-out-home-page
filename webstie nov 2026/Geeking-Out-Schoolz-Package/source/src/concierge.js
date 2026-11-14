@@ -2,6 +2,8 @@ import './concierge.css';
 
 const session = { messages: [], draft: '', draftMode: 'text', readControls: false };
 const mounts = new WeakMap();
+// The one off-site destination the guide may offer: Schoolz, for school visitors. Opens in a new tab.
+const allowedExternal = new Set(['https://schoolz.me']);
 const allowedPaths = new Set(['/', '/services/', '/products/', '/team/', '/about/', '/testimonials/', '/connect/', '/philosophy/', '/process/', '/faq/', '/arcade/', '/contact/', '/terms/', '/privacy/', '/concierge/']);
 const suggestions = [
   ['Find a starting point', 'Which services are a good place to start for my business?'],
@@ -19,7 +21,7 @@ export function renderConcierge() {
     <div class="concierge-log" data-concierge-log role="log" aria-label="Conversation" aria-live="polite" aria-relevant="additions" aria-atomic="false" tabindex="0"></div>
     <div class="concierge-typing" data-concierge-typing hidden aria-hidden="true"><span></span><span></span><span></span><small>Thinking through your question…</small></div>
     <nav class="concierge-result-links" data-concierge-result-links aria-label="Suggested places in the store" hidden></nav>
-    <form class="concierge-form" data-concierge-form><label for="concierge-question">Your question</label><textarea id="concierge-question" name="question" rows="3" maxlength="2000" placeholder="What are you curious about?" aria-describedby="concierge-input-help concierge-count" required></textarea><div class="concierge-input-meta"><span id="concierge-input-help">Enter to send · Shift + Enter for a new line</span><span id="concierge-count" data-concierge-count>0 / 2000</span></div><div class="concierge-compose-actions"><div class="concierge-voice-actions"><button class="concierge-secondary" type="button" data-concierge-mic aria-describedby="concierge-voice-help" hidden>${micIcon}<span data-concierge-mic-label>Use voice</span></button><button class="concierge-text-button" type="button" data-concierge-cancel-voice hidden>Cancel dictation</button></div><button class="concierge-send" type="submit" data-concierge-send>Send <span aria-hidden="true">↗</span></button></div></form>
+    <form class="concierge-form" data-concierge-form><label for="concierge-question">Your question</label><textarea id="concierge-question" name="question" rows="3" maxlength="2000" enterkeyhint="send" placeholder="What are you curious about?" aria-describedby="concierge-input-help concierge-count" required></textarea><div class="concierge-input-meta"><span id="concierge-input-help">Enter to send · Shift + Enter for a new line</span><span id="concierge-count" data-concierge-count>0 / 2000</span></div><div class="concierge-compose-actions"><div class="concierge-voice-actions"><button class="concierge-secondary" type="button" data-concierge-mic aria-describedby="concierge-voice-help" hidden>${micIcon}<span data-concierge-mic-label>Use voice</span></button><button class="concierge-text-button" type="button" data-concierge-cancel-voice hidden>Cancel dictation</button></div><button class="concierge-send" type="submit" data-concierge-send>Send <span aria-hidden="true">↗</span></button></div></form>
     <p class="concierge-status" data-concierge-status role="status" aria-live="polite" aria-atomic="true"></p>
     <div class="concierge-empty" data-concierge-empty><p>Not sure where to start?</p><div class="concierge-starters">${suggestions.map(([label, question]) => `<button type="button" data-concierge-starter="${escape(question)}">${escape(label)}</button>`).join('')}</div></div>
     <div class="concierge-audio-settings"><label data-concierge-read-option hidden><input type="checkbox" data-concierge-read-toggle> Show read-aloud controls</label><button class="concierge-text-button" type="button" data-concierge-stop-reading hidden>Stop reading</button></div>
@@ -38,6 +40,12 @@ function safeLinks(links) {
       const url = new URL(link.href, location.origin);
       const path = url.pathname === '/' ? '/' : `/${url.pathname.replace(/^\/+|\/+$/g, '')}/`;
       const href = path === '/' && url.hash === '#menu' ? '/#menu' : path;
+      if (url.origin !== location.origin && allowedExternal.has(url.origin) && path === '/' && !url.username && !url.password) {
+        const external = `${url.origin}/`;
+        if (used.has(external)) return [];
+        used.add(external);
+        return [{ label: link.label.trim().slice(0, 90) || 'Visit schoolz.me', href: external, external: true }];
+      }
       if (url.origin !== location.origin || !allowedPaths.has(path) || used.has(href) || url.username || url.password) return [];
       used.add(href);
       return [{ label: link.label.trim().slice(0, 90) || 'Explore the store', href }];
@@ -87,7 +95,7 @@ export function mountConcierge(host) {
   };
   const focusComposer = () => { if (document.activeElement === document.body || form.contains(document.activeElement)) input.focus({ preventScroll: true }); };
   const appendLinks = (parent, links) => {
-    for (const link of links) { const anchor = document.createElement('a'); anchor.className = 'concierge-link'; anchor.href = link.href; anchor.textContent = `${link.label} ↗`; parent.append(anchor); }
+    for (const link of links) { const anchor = document.createElement('a'); anchor.className = 'concierge-link'; anchor.href = link.href; anchor.textContent = `${link.label} ↗`; if (link.external) { anchor.target = '_blank'; anchor.rel = 'noopener noreferrer'; } parent.append(anchor); }
   };
   const showResultLinks = links => { resultLinks.replaceChildren(); appendLinks(resultLinks, links); resultLinks.hidden = !links.length; };
   const appendMessage = (message, index = null) => {

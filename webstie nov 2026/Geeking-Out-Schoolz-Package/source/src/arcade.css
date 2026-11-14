@@ -9,3 +9,29 @@
 .game-dialog[data-panel=arcade] .ar-pad{padding:9px;gap:5px;flex-wrap:wrap}
 .game-dialog[data-panel=arcade] .ar-pad button{min-width:44px}
 @media(min-width:721px) and (hover:hover) and (pointer:fine){.game-dialog[data-panel=arcade] .ar-pad{display:none}}
+
+/* Touch play: thumbs on both sides, no callouts or text selection on long press */
+.ar-stage{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.ar-full-toggle{display:inline-grid;place-items:center;flex:0 0 auto;width:44px;padding:0!important}
+.ar-full-toggle svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ar-pad{justify-content:space-between}
+.ar-pad:has(.ar-pad-act:empty){justify-content:center}
+.ar-pad-group{display:flex;gap:8px;align-items:center}
+.ar-pad-act:empty{display:none}
+.ar-pad[data-layout=snake] .ar-pad-move{display:grid;grid-template-columns:repeat(3,auto);gap:6px}
+.ar-pad[data-layout=snake] [data-key=ArrowUp]{grid-area:1/2}
+.ar-pad[data-layout=snake] [data-key=ArrowLeft]{grid-area:2/1}
+.ar-pad[data-layout=snake] [data-key=ArrowDown]{grid-area:2/2}
+.ar-pad[data-layout=snake] [data-key=ArrowRight]{grid-area:2/3}
+.ar-pad .ar-pad-act button[data-key=Space]{margin-left:0}
+@media (pointer:coarse){.ar-pad button,.game-dialog[data-panel=arcade] .ar-pad button{min-width:60px;min-height:56px;font-size:24px;border-radius:12px}.ar-pad button[data-key=Space],.game-dialog[data-panel=arcade] .ar-pad button[data-key=Space]{min-width:88px;font-size:13px}.game-dialog[data-panel=arcade] .ar-pad{padding:12px 16px}}
+/* Full screen: the native API where it exists, the same layout as a fixed overlay where it doesn't (iPhone Safari) */
+.ar-stage.ar-full{position:fixed;inset:0;align-self:stretch;justify-self:stretch;z-index:2147483000;display:flex;flex-direction:column;margin:0;border:0;border-radius:0;background:#141416;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);touch-action:none;overscroll-behavior:contain}
+.ar-stage.ar-full:fullscreen{width:100%;height:100%}
+.ar-root .ar-stage.ar-full .ar-canvas,.game-dialog[data-panel=arcade] .ar-root .ar-stage.ar-full .ar-canvas{flex:0 0 auto;width:var(--ar-fit-width,100%);margin:auto}
+.ar-stage.ar-full .ar-pad{padding:12px 18px 16px}
+.ar-root .ar-stage.ar-full .ar-canvas{max-width:100%}
+/* The dialog keeps its arrive animation's transform, which would trap a fixed child inside the panel */
+.game-dialog:has(.ar-stage.ar-full){transform:none!important;animation:none!important}
+html.ar-fullscreen-open,html.ar-fullscreen-open body{overflow:hidden}
+@media (orientation:landscape){.ar-stage.ar-full .ar-pad,.game-dialog[data-panel=arcade] .ar-stage.ar-full .ar-pad{position:absolute;left:0;right:0;bottom:0;justify-content:space-between;border:0;background:none;pointer-events:none;padding:0 calc(18px + env(safe-area-inset-right)) calc(18px + env(safe-area-inset-bottom)) calc(18px + env(safe-area-inset-left))}.ar-stage.ar-full .ar-pad button{pointer-events:auto}}

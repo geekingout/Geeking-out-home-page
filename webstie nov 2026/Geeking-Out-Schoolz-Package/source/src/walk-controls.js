@@ -22,8 +22,12 @@ export function readWalkAxes(keys, touches = new Set()) {
   };
 }
 
+/** Brisk rather than lifelike (a real stroll is ~1.4 m/s): visitors are here to reach the stations. */
+export const WALK_SPEED = 2.75;
+export const TURN_SPEED = 1.6;
+
 /** No stored velocity: releasing a key produces an exactly zero movement step. */
-export function walkStep(axes, yaw, dt, speed = 1.9, turnSpeed = 1.25) {
+export function walkStep(axes, yaw, dt, speed = WALK_SPEED, turnSpeed = TURN_SPEED) {
   const seconds = Math.max(0, Math.min(.1, dt));
   const nextYaw = yaw + axes.turn * turnSpeed * seconds;
   if (!axes.forward) return { yaw: nextYaw, dx: 0, dz: 0 };

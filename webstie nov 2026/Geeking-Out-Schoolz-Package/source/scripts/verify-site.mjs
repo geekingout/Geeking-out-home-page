@@ -38,10 +38,10 @@ for(const id of ['services','products','about','philosophy','team','process','fa
 for(const marker of ['product-tabs','service-list','team-grid','arcade-teaser'])assert.ok(!read('index.html').includes(`class="${marker}"`),`Home does not duplicate ${marker}`);
 assert.ok(!read('index.html').includes('home-directory'),'No content directory below the 3D world');
 assert.ok(!read('index.html').includes('class="site-header"')&&!read('index.html').includes('class="site-footer"'),'No conventional header/footer outside the game');
-for(const key of ['menu','about','testimonials','social'])assert.ok(read('index.html').includes(`data-game-panel="${key}"`),`In-frame ${key} trigger`);
+for(const key of ['menu','about','products','social'])assert.ok(read('index.html').includes(`data-game-panel="${key}"`),`In-frame ${key} trigger`);
 assert.ok(read('index.html').includes('id="store-panel"'),'Content opens in the game dialog');
 assert.ok(read('about/index.html').includes('Since 2007'),'About us is rendered in the store');
-assert.ok(read('index.html').includes('&lt;Digital Agency/&gt;')&&!read('index.html').includes('VIRTUAL STUDIO'),'Brand uses the original digital-agency tagline');
+assert.ok(read('index.html').includes('AI &amp; Software · New York City')&&!read('index.html').includes('VIRTUAL STUDIO'),'Brand uses the AI & Software · New York City tagline (2026-11-14)');
 assert.ok(read('index.html').includes('/brand/favicon.png'),'Original company favicon is present');
 assert.ok(read('about/index.html').includes('/images/claude-partner-badge.png'),'Supplied partner badge is present');
 assert.ok(read('about/index.html').includes('https://www.credly.com/badges/faf855ee-e76d-4697-808d-d801b1a0891b/linked_in?t=tocrjh'),'Partner badge links to the supplied credential');

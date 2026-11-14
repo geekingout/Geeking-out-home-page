@@ -114,15 +114,39 @@ export async function mountWalkScene(stage){
     const stations=stationDefinitions.map(station=>{
       const link=document.createElement('a');link.href=station.href;link.className='world-station-link';
       if(station.arcadeGame)link.classList.add('world-arcade-link');
+      if(station.id==='concierge')link.classList.add('world-guide-station');
       link.innerHTML=`<span>${station.label}</span><b aria-hidden="true">↗</b>`;
       link.setAttribute('aria-label',station.label);link.title=station.label;
       if(station.external){link.target='_blank';link.rel='noopener noreferrer'}
       link.hidden=true;stationNav?.append(link);
       return {...station,link,shown:false,left:null,top:null};
     });
+    // The greeter speaks first: a speech bubble above the guide, visible from the doorway,
+    // whose line follows where the visitor is. It is the guide's link into the chat.
+    const guideBubble=guideGroup?document.createElement('a'):null;
+    const guideBubbleAnchor=new THREE.Vector3();
+    let guideBubbleShown=false,guideBubbleLine='',guideBubbleLeft='',guideBubbleTop='';
+    if(guideBubble){guideBubble.href='/concierge/';guideBubble.className='world-guide-bubble';guideBubble.setAttribute('aria-label','Ask our guide');guideBubble.hidden=true;guideBubble.innerHTML='<span></span>';stationNav?.append(guideBubble)}
+    function updateGuideBubble(inside){
+      if(!guideBubble)return;
+      guideBubbleAnchor.copy(guideGroup.position);guideBubbleAnchor.y+=1.98;
+      const point=guideBubbleAnchor.clone().project(camera);
+      const range=camera.position.distanceTo(guideBubbleAnchor);
+      const distance=Math.hypot(camera.position.x-guideGroup.position.x,camera.position.z-guideGroup.position.z);
+      const show=distance<9&&range<14&&point.z>-1&&point.z<1&&Math.abs(point.x)<.8&&point.y>-.6&&point.y<.88;
+      if(guideBubbleShown!==show){guideBubble.hidden=!show;guideBubbleShown=show}
+      if(!show)return;
+      const line=!inside?'Welcome! Come on in.':distance>2.8?'Hi there! Looking for something?':'How can I help you?';
+      if(guideBubbleLine!==line){guideBubble.firstChild.textContent=line;guideBubbleLine=line}
+      const left=`${Math.round(THREE.MathUtils.clamp((point.x*.5+.5)*stage.clientWidth,110,stage.clientWidth-110)*10)/10}px`;
+      const top=`${Math.round((-point.y*.5+.5)*stage.clientHeight*10)/10}px`;
+      if(guideBubbleLeft!==left){guideBubble.style.left=left;guideBubbleLeft=left}
+      if(guideBubbleTop!==top){guideBubble.style.top=top;guideBubbleTop=top}
+    }
     function updateStationLinks(){
       const inside=camera.position.z<.8;let closest=null,closestDistance=Infinity;
       camera.updateMatrixWorld();
+      updateGuideBubble(inside);
       for(const station of stations){
         const point=station.anchor.clone().project(camera);
         const range=camera.position.distanceTo(station.anchor);
