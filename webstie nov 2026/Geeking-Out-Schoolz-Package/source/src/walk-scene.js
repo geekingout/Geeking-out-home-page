@@ -4,8 +4,9 @@ import { createWorld } from './world.js';
 import { preloadCharacters } from './characters.js';
 import { preloadRealMaterials, applyRealMaterials } from './real-materials.js';
 import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
-import { slideMove } from './navigation.js';
-import { walkingIntentForKey, canClaimSceneKeys, readWalkAxes, walkStep } from './walk-controls.js';
+import { slideMove, findPath, ARCADE_NOOK } from './navigation.js';
+import { walkingIntentForKey, canClaimSceneKeys, readWalkAxes, walkStep, WALK_SPEED } from './walk-controls.js';
+import { TOUR } from './content.ts';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
@@ -197,7 +198,7 @@ export async function mountWalkScene(stage){
     const ro=new ResizeObserver(resize);ro.observe(stage);cleanup.push(()=>ro.disconnect());resize();
     const observer=new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;if(!visible)clearInput();lastTime=0},{threshold:.03});observer.observe(stage);cleanup.push(()=>observer.disconnect());
     const focus=()=>{if(suspended())return;keyboardReleased=false;canvas.focus({preventScroll:true})};
-    const resetView=()=>{if(suspended())return;clearInput();camera.position.copy(entrancePosition);yaw=targetYaw=entranceYaw;pitch=targetPitch=entrancePitch;camera.rotation.set(pitch,yaw,0,'YXZ');hero.classList.remove('is-exploring');updateStationLinks();focus()};
+    const resetView=()=>{if(suspended())return;clearInput();endTour();cancelAuto();camera.position.copy(entrancePosition);yaw=targetYaw=entranceYaw;pitch=targetPitch=entrancePitch;camera.rotation.set(pitch,yaw,0,'YXZ');hero.classList.remove('is-exploring');updateStationLinks();focus()};
     on(document,'world-overlay-change',event=>{
       stage.dataset.suspended=String(Boolean(event.detail?.open));
       clearInput();lastTime=0;lastDraw=0;needsFrame=true;
@@ -209,6 +210,7 @@ export async function mountWalkScene(stage){
       ...(guideGroup?[{group:guideGroup,href:'/concierge/',maxDistance:12}]:[]),
       ...(world.counterGuide?.group?[{group:world.counterGuide.group,href:'/concierge/',maxDistance:5}]:[]),
       ...(world.arcadeTargets||[]),
+      ...(world.screenTargets||[]),
     ];
     const targetAt=(clientX,clientY)=>{
       if(suspended())return null;
@@ -227,11 +229,104 @@ export async function mountWalkScene(stage){
       return null;
     };
     const openTargetAt=(clientX,clientY)=>{
-      const target=targetAt(clientX,clientY);if(!target)return;
+      const target=targetAt(clientX,clientY);if(!target)return walkToPoint(clientX,clientY);
       clearInput();
       const navigation=new CustomEvent('world-navigate',{detail:{path:target.href},cancelable:true});
       if(document.dispatchEvent(navigation))window.location.assign(target.href);
     };
+
+    // ── Tap to walk, and the guided tour ──────────────────────────────────────
+    // A click or tap on open floor walks there along the navigation grid; a
+    // drag still looks around. The tour reuses the same walker between stops.
+    const sfx=(name,detail={})=>document.dispatchEvent(new CustomEvent('store-sfx',{detail:{name,...detail}}));
+    const angleDelta=(a,b)=>THREE.MathUtils.euclideanModulo(a-b+Math.PI,Math.PI*2)-Math.PI;
+    const auto={path:[],look:null,done:null,stuck:0,tour:false};
+    const marker=new THREE.Mesh(new THREE.RingGeometry(.17,.25,40),new THREE.MeshBasicMaterial({color:'#ff5a1f',transparent:true,opacity:.9,depthWrite:false,toneMapped:false}));
+    marker.rotation.x=-Math.PI/2;marker.position.y=.035;marker.visible=false;marker.renderOrder=2;scene.add(marker);
+    const floorPlane=new THREE.Plane(new THREE.Vector3(0,1,0),0),floorHit=new THREE.Vector3();
+    function cancelAuto(){if(!auto.path.length&&!auto.look)return;auto.path=[];auto.look=null;auto.done=null;marker.visible=false;needsFrame=true}
+    function walkTo(goal,{look=null,done=null,tour=false,showMarker=true}={}){
+      const path=findPath({x:camera.position.x,z:camera.position.z},goal);
+      if(!path.length)return false;
+      explore();
+      if(reduced.matches){
+        const end=path[path.length-1];camera.position.x=end.x;camera.position.z=end.z;auto.path=[];auto.look=null;
+        if(look){const dx=look.x-end.x,dz=look.z-end.z;yaw=targetYaw=Math.atan2(-dx,-dz);pitch=targetPitch=THREE.MathUtils.clamp(Math.atan2(look.y-camera.position.y,Math.hypot(dx,dz)),-.5,.4)}
+        needsFrame=true;done?.();return true;
+      }
+      Object.assign(auto,{path,look,done,stuck:0,tour});
+      const end=path[path.length-1];marker.position.x=end.x;marker.position.z=end.z;marker.visible=showMarker;needsFrame=true;
+      return true;
+    }
+    function walkToPoint(clientX,clientY){
+      if(suspended())return false;
+      const bounds=canvas.getBoundingClientRect();
+      scenePointer.set((clientX-bounds.left)/bounds.width*2-1,-(clientY-bounds.top)/bounds.height*2+1);
+      camera.updateMatrixWorld();sceneRay.setFromCamera(scenePointer,camera);
+      if(!sceneRay.ray.intersectPlane(floorPlane,floorHit))return false;
+      if(camera.position.distanceTo(floorHit)>30)return false;
+      if(tour.active)endTour();
+      return walkTo({x:floorHit.x,z:floorHit.z});
+    }
+    function followAuto(dt){
+      if(auto.path.length){
+        const next=auto.path[0],dx=next.x-camera.position.x,dz=next.z-camera.position.z,dist=Math.hypot(dx,dz);
+        if(dist<.14){auto.path.shift();if(!auto.path.length){marker.visible=false;if(!auto.look){const done=auto.done;auto.done=null;done?.()}}return}
+        const err=angleDelta(Math.atan2(-dx,-dz),yaw);
+        yaw=targetYaw=yaw+THREE.MathUtils.clamp(err,-4.2*dt,4.2*dt);
+        pitch=targetPitch=pitch+THREE.MathUtils.clamp(.03-pitch,-dt,dt);
+        if(Math.abs(err)<1.1){
+          const speed=WALK_SPEED*(auto.tour?1.35:1.15)*Math.min(1,dist/.6+.4),k=Math.min(dist,speed*dt)/dist;
+          const moved=slideMove(camera.position,dx*k,dz*k);
+          if(Math.hypot(moved.x-camera.position.x,moved.z-camera.position.z)<1e-4){auto.stuck+=dt;if(auto.stuck>.7)cancelAuto()}else auto.stuck=0;
+          camera.position.x=moved.x;camera.position.z=moved.z;
+        }
+        return;
+      }
+      if(auto.look){
+        const {x,y,z}=auto.look,dx=x-camera.position.x,dz=z-camera.position.z;
+        const err=angleDelta(Math.atan2(-dx,-dz),yaw),pitchErr=THREE.MathUtils.clamp(Math.atan2(y-camera.position.y,Math.hypot(dx,dz)),-.5,.4)-pitch;
+        yaw=targetYaw=yaw+THREE.MathUtils.clamp(err,-3*dt,3*dt);pitch=targetPitch=pitch+THREE.MathUtils.clamp(pitchErr,-1.2*dt,1.2*dt);
+        if(Math.abs(err)<.015&&Math.abs(pitchErr)<.015){auto.look=null;const done=auto.done;auto.done=null;done?.()}
+      }
+    }
+
+    const tourPlaces={
+      welcome:{at:{x:.1,z:1.7},look:{x:-.75,y:1.4,z:-.85}},
+      products:{at:{x:-3.4,z:-.9},look:{x:-3.4,y:1.25,z:-3.49}},
+      services:{at:{x:-1.75,z:-6.1},look:{x:-5.75,y:1.1,z:-6.1}},
+      team:{at:{x:1.75,z:-6.1},look:{x:5.75,y:1.1,z:-6.1}},
+      desk:{at:{x:.15,z:-10.7},look:{x:-.2,y:1.45,z:-14}},
+      arcade:{at:{x:ARCADE_NOOK.standingX,z:ARCADE_NOOK.standingZ},look:{x:(ARCADE_NOOK.cabinetXs[0]+ARCADE_NOOK.cabinetXs[1])/2,y:1.35,z:ARCADE_NOOK.z}},
+      studio:{at:{x:-1.6,z:-16.9},look:{x:3.8,y:1.7,z:-19.7}},
+    };
+    const tourEsc=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const tour={active:false,index:0};
+    const tourStart=document.createElement('button');tourStart.type='button';tourStart.className='world-tour-start';
+    tourStart.innerHTML='<span aria-hidden="true" class="world-tour-play"></span>Take the tour';stage.append(tourStart);
+    const tourCard=document.createElement('section');tourCard.className='world-tour';tourCard.hidden=true;tourCard.setAttribute('aria-label','Guided tour');
+    tourCard.innerHTML='<div class="world-tour-head"><span class="world-tour-bot" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="7" width="16" height="13" rx="5"/><path d="M12 4v3M8 12h1M15 12h1M9 16q3 2 6 0"/></svg></span><span class="world-tour-step"></span><button type="button" class="world-tour-close" aria-label="End the tour">×</button></div><div class="world-tour-copy" aria-live="polite"><h2 class="world-tour-title" tabindex="-1"></h2><p class="world-tour-line"></p></div><div class="world-tour-actions"><button type="button" class="world-tour-back">← Back</button><a class="world-tour-open"></a><button type="button" class="world-tour-next"></button></div>';
+    stage.append(tourCard);
+    const q=selector=>tourCard.querySelector(selector);
+    function showStop(index,{focusTitle=false}={}){
+      const stop=TOUR[index],place=tourPlaces[stop.id];tour.index=index;
+      q('.world-tour-step').textContent=`Stop ${index+1} of ${TOUR.length}`;
+      q('.world-tour-title').textContent=stop.title;q('.world-tour-line').textContent=stop.line;
+      const open=q('.world-tour-open');open.hidden=!stop.href;if(stop.href){open.href=stop.href;open.innerHTML=`${tourEsc(stop.cta)} <span aria-hidden="true">↗</span>`}
+      q('.world-tour-back').disabled=index===0;
+      q('.world-tour-next').innerHTML=index===TOUR.length-1?'Finish':'Next stop <span aria-hidden="true">→</span>';
+      if(focusTitle)q('.world-tour-title').focus({preventScroll:true});
+      if(place)walkTo(place.at,{look:place.look,tour:true,showMarker:false});
+    }
+    function startTour(){if(suspended())return;tour.active=true;tourCard.hidden=false;tourStart.hidden=true;stage.dataset.touring='true';showStop(0,{focusTitle:true});sfx('click')}
+    function endTour(){if(!tour.active)return;tour.active=false;tourCard.hidden=true;tourStart.hidden=false;delete stage.dataset.touring;cancelAuto()}
+    on(tourStart,'click',startTour);
+    on(q('.world-tour-close'),'click',()=>{endTour();focus()});
+    on(q('.world-tour-back'),'click',()=>{if(tour.index>0)showStop(tour.index-1)});
+    on(q('.world-tour-next'),'click',()=>{if(tour.index<TOUR.length-1)showStop(tour.index+1);else{endTour();focus()}});
+    on(tourCard,'keydown',event=>{if(event.key==='Escape'){event.stopPropagation();endTour();focus()}});
+    on(q('.world-tour-open'),'click',event=>{const href=q('.world-tour-open').getAttribute('href');const navigation=new CustomEvent('world-navigate',{detail:{path:href},cancelable:true});if(!document.dispatchEvent(navigation))event.preventDefault()});
+    if(new URLSearchParams(location.search).get('tour')==='1')setTimeout(startTour,600);
     on(canvas,'focus',()=>keyboardReleased=false);on(canvas,'blur',clearInput);
     on(canvas,'pointerdown',event=>{if(suspended()||event.button!==0)return;focus();input.down=true;input.id=event.pointerId;input.x=input.startX=event.clientX;input.y=input.startY=event.clientY;input.dragged=false;input.type=event.pointerType;canvas.style.cursor='grabbing';capturePointer(canvas,event.pointerId)});
     on(canvas,'pointermove',event=>{
@@ -240,7 +335,7 @@ export async function mountWalkScene(stage){
       if(input.id!==event.pointerId)return;
       const dx=event.clientX-input.x,dy=event.clientY-input.y;
       if(Math.hypot(event.clientX-input.startX,event.clientY-input.startY)>6)input.dragged=true;
-      if(input.dragged){if(input.type==='touch'&&Math.abs(event.clientY-input.startY)>Math.abs(event.clientX-input.startX)*1.25){input.down=false;return}explore();yaw=targetYaw-=dx*.003;if(input.type!=='touch')pitch=targetPitch=THREE.MathUtils.clamp(targetPitch-dy*.0024,-.8,.7)}
+      if(input.dragged){cancelAuto();if(input.type==='touch'&&Math.abs(event.clientY-input.startY)>Math.abs(event.clientX-input.startX)*1.25){input.down=false;return}explore();yaw=targetYaw-=dx*.003;if(input.type!=='touch')pitch=targetPitch=THREE.MathUtils.clamp(targetPitch-dy*.0024,-.8,.7)}
       input.x=event.clientX;input.y=event.clientY;
     });
     on(canvas,'pointerup',event=>{
@@ -272,12 +367,12 @@ export async function mountWalkScene(stage){
       }
       const intent=walkingIntentForKey(event.code)||walkingIntentForKey(event.key);
       if(!intent)return;
-      event.preventDefault();heldCodes.set(event.code||event.key,intent);keys.add(intent);explore();focus();
+      event.preventDefault();cancelAuto();heldCodes.set(event.code||event.key,intent);keys.add(intent);explore();focus();
     });
     on(document,'keyup',event=>{const intent=walkingIntentForKey(event.code)||walkingIntentForKey(event.key);heldCodes.delete(event.code||event.key);if(intent&&![...heldCodes.values()].includes(intent))keys.delete(intent)});
     on(window,'blur',clearInput);on(document,'visibilitychange',()=>{lastTime=0;if(document.hidden)clearInput()});
     for(const button of stage.querySelectorAll('[data-world-move]')){
-      on(button,'pointerdown',event=>{if(suspended())return;event.preventDefault();focus();capturePointer(button,event.pointerId);moves.add(button.dataset.worldMove);explore()});
+      on(button,'pointerdown',event=>{if(suspended())return;event.preventDefault();cancelAuto();focus();capturePointer(button,event.pointerId);moves.add(button.dataset.worldMove);explore()});
       for(const event of ['pointerup','pointercancel','lostpointercapture'])on(button,event,e=>{moves.delete(button.dataset.worldMove);releasePointer(e.pointerId)});
       on(button,'keydown',event=>{if(suspended())return;if(event.key===' '||event.key==='Enter'){event.preventDefault();moves.add(button.dataset.worldMove);explore()}});
       on(button,'keyup',event=>{if(event.key===' '||event.key==='Enter')moves.delete(button.dataset.worldMove)});
@@ -292,17 +387,23 @@ export async function mountWalkScene(stage){
       if(mobile.matches&&!needsFrame&&time-lastDraw<32)return;
       const dt=paused?0:lastTime?Math.min((time-lastTime)/1000,.1):1/60;lastTime=paused?0:time;lastDraw=time;
       const axes=paused?{forward:0,turn:0}:readWalkAxes(keys,moves);
+      const beforeX=camera.position.x,beforeZ=camera.position.z;
       if(occlusion)occlusion.enabled=stage.clientWidth>=850&&!axes.forward&&!axes.turn;
       const step=walkStep(axes,yaw,dt);
       yaw=targetYaw=step.yaw;
       if(step.dx||step.dz){const next=slideMove(camera.position,step.dx,step.dz);camera.position.x=next.x;camera.position.z=next.z}
+      if(!paused&&!axes.forward&&!axes.turn&&(auto.path.length||auto.look))followAuto(dt);
       pitch=targetPitch;camera.rotation.set(pitch,yaw,0,'YXZ');
+      if(marker.visible)marker.scale.setScalar(1+Math.sin(time*.006)*.08);
+      stride+=Math.hypot(camera.position.x-beforeX,camera.position.z-beforeZ);if(stride>.66){stride=0;sfx('step')}
+      const nowInside=camera.position.z<.8;if(nowInside!==wasInside){if(nowInside)sfx('chime');wasInside=nowInside}
       updateStationLinks();
       if(!paused&&!reduced.matches)worldTime+=dt;world.update(worldTime,paused||reduced.matches,camera.position);if(composer)composer.render(dt);else renderer.render(scene,camera);
       needsFrame=false;
       if(stage.dataset.rendered!=='true')stage.dataset.rendered='true';
-      const area=camera.position.z>0?'sidewalk':camera.position.z<-15.5?'studio':'store';if(stage.dataset.area!==area)stage.dataset.area=area;
+      const area=camera.position.z>0?'sidewalk':camera.position.z<-15.5?'studio':'store';if(stage.dataset.area!==area){stage.dataset.area=area;document.dispatchEvent(new CustomEvent('store-area',{detail:{area}}))}
     }
+    let stride=0,wasInside=camera.position.z<.8;
     frame=requestAnimationFrame(render);
     const dispose=()=>{if(disposed)return;disposed=true;cancelAnimationFrame(frame);clearInput();cleanup.forEach(fn=>fn());scene.traverse(object=>{object.geometry?.dispose();const materials=Array.isArray(object.material)?object.material:[object.material];for(const material of materials){if(!material)continue;for(const value of Object.values(material))if(value?.isTexture)value.dispose();material.dispose()}});scene.environment?.dispose();citySky?.dispose();occlusion?.dispose();antialias?.dispose();output?.dispose();composer?.dispose();renderer.dispose()};
     on(window,'pagehide',event=>{clearInput();if(!event.persisted)dispose()});

@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { createLiveScreens } from './live-screens.js';
 import { brickTexture, woodTexture, plasterTexture, leafTexture, pavementTexture, surfaceMaps, canvasTexture, labelTexture, screenTexture, shadowTexture, random } from './textures.js';
 import { character } from './characters.js';
 import { createCounterBot } from './counter-bot.js';
@@ -8,6 +9,7 @@ import { ARCADE_NOOK } from './navigation.js';
 
 export function createWorld(scene) {
   const characters=[],windCanopies=[],vehicles=[],pedestrians=[],arcadeTargets=[];
+  const live=createLiveScreens({mobile:matchMedia("(pointer:coarse)").matches});
   const material=(color,extra={})=>new THREE.MeshStandardMaterial({color,roughness:.8,...extra});
   const brick=brickTexture(),wood=woodTexture(),floorWood=woodTexture({floor:true});
   function brickMaps(width,height){return Object.fromEntries(Object.entries(surfaceMaps(brick)).map(([key,map])=>{const texture=map.clone();texture.repeat.set(width/1.024,height/1.024);return [key,texture]}))}
@@ -70,7 +72,7 @@ export function createWorld(scene) {
     cyl(.035,.035,.20,0,-.055,0,M.metal,g,10);box(.37,.025,.23,0,-.16,.04,M.metal,g);
     return {group:g,screen};
   }
-  function laptop(x,y,z,kind='schoolz',rotation=0){const g=new THREE.Group();g.position.set(x,y,z);g.rotation.y=rotation;scene.add(g);box(.62,.025,.43,0,0,0,M.metal,g);const lid=box(.62,.38,.022,0,.19,-.18,M.black,g);lid.rotation.x=-.17;const screen=new THREE.Mesh(new THREE.PlaneGeometry(.57,.33),new THREE.MeshBasicMaterial({map:screenTexture(kind)}));screen.position.set(0,.19,-.164);screen.rotation.x=-.17;g.add(screen);for(let j=0;j<4;j++)box(.47,.001,.025,0,.014,-.10+j*.05,M.black,g,false);return g}
+  function laptop(x,y,z,kind='schoolz',rotation=0){const g=new THREE.Group();g.position.set(x,y,z);g.rotation.y=rotation;scene.add(g);box(.62,.025,.43,0,0,0,M.metal,g);const lid=box(.62,.38,.022,0,.19,-.18,M.black,g);lid.rotation.x=-.17;const screen=new THREE.Mesh(new THREE.PlaneGeometry(.57,.33),new THREE.MeshBasicMaterial({map:screenTexture(kind)}));screen.position.set(0,.19,-.164);screen.rotation.x=-.17;g.add(screen);live.add(screen,live.site(kind==='schoolz'?'SCHOOLZ':'LOOMINO.AI'),'/products/');for(let j=0;j<4;j++)box(.47,.001,.025,0,.014,-.10+j*.05,M.black,g,false);return g}
   function stool(x,z){cyl(.32,.30,.1,x,.64,z,M.oak);for(const dx of [-.19,.19])for(const dz of [-.19,.19])box(.035,.60,.035,x+dx,.30,z+dz,M.metal);shadow(x,z,.7,.7)}
   const pendantProfile=[new THREE.Vector2(.035,.16),new THREE.Vector2(.075,.15),new THREE.Vector2(.11,.09),new THREE.Vector2(.19,.025),new THREE.Vector2(.32,-.065),new THREE.Vector2(.42,-.105),new THREE.Vector2(.43,-.115),new THREE.Vector2(.43,-.125)];
   const pendantShade=new THREE.LatheGeometry(pendantProfile,32);
@@ -522,7 +524,7 @@ export function createWorld(scene) {
     const title=side<0?'SERVICES':'THE TEAM';
     const entries=side<0?SERVICES.slice(row*3,row*3+3).map(item=>({title:item.title,detail:item.description})):TEAM.slice(row===0?0:5,row===0?5:9).map(item=>({title:item.name,detail:item.role}));
     const monitorInfo=monitor(x+side*.35,1.20,z,'code',rotation,2.15,1.40);
-    contentScreen(monitorInfo.screen,title,entries);
+    live.add(monitorInfo.screen,side<0?live.services(SERVICES.slice(row*3,row*3+3),row*3):live.team(TEAM.slice(row===0?0:5,row===0?5:9)),side<0?'/services/':'/team/');
     if(side<0&&row===0)automationScreen=monitorInfo.screen;
     if(row===0)wallLetters(title,2.15,.36,side*6.84,3.12,z,rotation);
     plant(x,z-1.05,.34,1.07);stool(x-side*1.65,z+.8);
@@ -531,7 +533,7 @@ export function createWorld(scene) {
     const x=side*3.4,z=-3.0;table(x,z,2.2,1.2,.88);
     laptop(x-.45,.96,z-.08,side<0?'schoolz':'loomino',0);laptop(x+.4,.96,z-.08,side<0?'loomino':'schoolz',0);
     const entries=PRODUCTS.slice(side<0?0:4,side<0?4:PRODUCTS.length).map(product=>({title:product.name,detail:product.category}));
-    const productBoard=new THREE.Mesh(new THREE.PlaneGeometry(1.65,1.18),new THREE.MeshBasicMaterial({map:stationTexture('OUR PRODUCTS',entries),toneMapped:false}));productBoard.position.set(x,1.72,z-.49);scene.add(productBoard);
+    const productBoard=new THREE.Mesh(new THREE.PlaneGeometry(1.65,1.18),new THREE.MeshBasicMaterial({map:stationTexture('OUR PRODUCTS',entries),toneMapped:false}));productBoard.position.set(x,1.72,z-.49);scene.add(productBoard);live.add(productBoard,live.products(PRODUCTS.slice(side<0?0:4,side<0?4:PRODUCTS.length)),'/products/');
     roundedBox(1.72,1.25,.065,x,1.72,z-.53,M.metal,scene,.018);
     if(side<0)label('OUR PRODUCTS',1.65,.19,x,.75,z+.607,{width:1024,height:100,size:49,background:'#bf995e',color:'#303034'});
     for(let i=0;i<3;i++)box(.28,.26,.26,x-.65+i*.5,.42,z,M.orange);
@@ -545,7 +547,7 @@ export function createWorld(scene) {
   }
   box(.055,3.9,.07,-2.65,1.95,-16,M.metal);box(.055,3.9,.07,-1.15,1.95,-16,M.metal);
 
-  for(const x of [-5,2]){table(x,-18.2,2.5,1.15,.9);monitor(x,.99,-18.35,'code',0,1.1,.65);laptop(x+.8,.98,-18.3,'loomino',-.3);plant(x-.9,-18.3,.35,.98);stool(x,-17.2);const c=addCharacter(x,-17.25,{skin:x<0?'#c99c76':'#835737',hair:'#312b24',role:'typing'},Math.PI);c.group.position.y=-.28}
+  for(const x of [-5,2]){table(x,-18.2,2.5,1.15,.9);live.add(monitor(x,.99,-18.35,'code',0,1.1,.65).screen,live.code());laptop(x+.8,.98,-18.3,'loomino',-.3);plant(x-.9,-18.3,.35,.98);stool(x,-17.2);const c=addCharacter(x,-17.25,{skin:x<0?'#c99c76':'#835737',hair:'#312b24',role:'typing'},Math.PI);c.group.position.y=-.28}
   box(3.5,1.75,.08,3.8,2.1,-19.75,M.paper);
   const board=labelTexture('PLAN    BUILD    REVIEW    SHIP',{width:1024,height:512,size:47,background:'#26262b',color:'#cbb28c'});
   const c=board.image.getContext('2d');
@@ -571,6 +573,7 @@ export function createWorld(scene) {
   let previousWorldTime=null;
   return {
     floor, greeter, counterGuide, stationLinks, arcadeTargets,
+    get screenTargets(){return live.targets},
     update(time,paused,visitor){
       const dt=previousWorldTime===null?0:Math.max(0,time-previousWorldTime);previousWorldTime=time;
       if(!paused){
@@ -590,6 +593,7 @@ export function createWorld(scene) {
         for(const pedestrian of pedestrians){const point=sidewalkRoute(pedestrian.offset+time*pedestrian.speed,pedestrian.z);const distance=Math.hypot(point.x-pedestrian.person.group.position.x,point.z-pedestrian.person.group.position.z);pedestrian.person.walkSpeed=dt>0?Math.min(1.5,distance/dt):0;pedestrian.person.group.position.set(point.x,0,point.z);pedestrian.person.group.rotation.y=point.heading;pedestrian.shadow.position.x=point.x;pedestrian.shadow.position.z=point.z}
       }
       characters.forEach(person=>person.update(time,paused,paused?0:(person.walkSpeed||0)));
+      live.update(time,paused,visitor);
     },
     setDemoPhase(phase){
       const old=automationScreen.material.map;automationScreen.material.map=screenTexture('automation',phase);old.dispose();

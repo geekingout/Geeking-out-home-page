@@ -1,0 +1,25 @@
+/* Services panel screen (service-screen.js) and the team portrait cards (site.js teamSection). */
+.visually-hidden{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+.service-screen{display:grid;justify-items:center;margin:0 0 22px}
+.service-screen-bezel{display:block;width:100%;padding:10px;border-radius:14px;background:#141418;box-shadow:0 18px 40px #1419142e,inset 0 0 0 1px #ffffff14}
+.service-screen canvas{display:block;width:100%;height:auto;aspect-ratio:1024/600;border-radius:6px;background:#242429}
+.service-screen-stand{display:block;width:22%;height:16px;background:linear-gradient(#2a2a30,#141418);clip-path:polygon(18% 0,82% 0,100% 100%,0 100%)}
+
+.team-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:20px 16px}
+.team-card{display:flex;flex-direction:column;min-width:0}
+.team-card-portrait{position:relative;display:grid;place-content:center;aspect-ratio:4/5;overflow:hidden;border-radius:16px;background:var(--person);color:var(--person-ink);box-shadow:inset 0 0 0 1px #14191414}
+.team-card-portrait::before{content:'';position:absolute;inset:0;background:radial-gradient(120% 80% at 30% 15%,#ffffff38,transparent 60%),radial-gradient(90% 70% at 85% 110%,#0000002e,transparent 70%)}
+.team-card-portrait>span{position:relative;font:700 clamp(64px,7vw,96px)/1 'Barlow Condensed',Arial,sans-serif;letter-spacing:-.02em;transition:transform .35s cubic-bezier(.2,.7,.2,1)}
+.team-card-portrait>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.team-card-portrait>i{position:absolute;left:14px;top:12px;font:600 12px/1 'IBM Plex Mono',monospace;font-style:normal;letter-spacing:.08em;opacity:.8}
+.team-card:hover .team-card-portrait>span{transform:scale(1.06) rotate(-2deg)}
+.team-card-copy{padding:14px 2px 0}
+.team-card-copy h3{margin:0;font:700 23px/1.05 'Barlow Condensed',Arial,sans-serif}
+.team-card-copy p{margin:4px 0 0;font:500 15px/1.35 'Barlow',Arial,sans-serif;opacity:.82}
+.team-card-copy .team-card-bio{margin-top:8px;font-weight:400;opacity:.9}
+.team-card-copy a{display:inline-flex;align-items:center;gap:6px;min-height:44px;font:700 14px/1 'Barlow',Arial,sans-serif;color:inherit;text-decoration:underline;text-underline-offset:4px}
+.team-card-copy a:hover{color:#ff5a1f}
+@media(max-width:520px){.team-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px}}
+@media(max-width:420px){.team-card-copy h3{font-size:22px}.team-card-copy p{font-size:14px}}
+@media(prefers-reduced-motion:reduce){.team-card-portrait>span{transition:none}.team-card:hover .team-card-portrait>span{transform:none}}

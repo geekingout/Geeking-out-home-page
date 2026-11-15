@@ -135,7 +135,8 @@ export const PRODUCTS: Product[] = [
     },
 ];
 
-export type TeamMember = { name: string; role: string; color: string; ink: string; linkedin?: string };
+/** `photo` (a /images/team/… path, 4:5) and a one-line `bio` are optional; the cards and the in-store screen use them when present. */
+export type TeamMember = { name: string; role: string; color: string; ink: string; linkedin?: string; photo?: string; bio?: string };
 
 // Accents are the product palette above, so the team reads as part of the same system.
 export const TEAM: TeamMember[] = [
@@ -251,3 +252,18 @@ When you send a question to our AI guide, your message and recent conversation a
 Our website may link to external sites that are not operated by us. Please be aware that we have no control over the content and practices of these sites, and cannot accept responsibility or liability for their respective privacy policies. You are free to refuse our request for your personal information, with the understanding that we may be unable to provide you with some of your desired services.
 
 Your continued use of our website will be regarded as acceptance of our practices around privacy and personal information. If you have any questions about how we handle user data and personal information, feel free to contact us.`;
+
+/**
+ * The guided tour's stops, in walking order. New copy (2026-11-14), written to
+ * reuse the site's own lines where one fits; the stop ids map to positions in
+ * walk-scene.js. Edit freely — the tour reads nothing else.
+ */
+export const TOUR = [
+    { id: 'welcome', title: 'Welcome to Geeking Out', line: 'Since 2007, Geeking Out has helped businesses turn ambitious ideas into reliable, scalable digital products. Let me show you around.', cta: '', href: '' },
+    { id: 'products', title: 'Our products', line: `Made here. Out in the world. ${PRODUCTS.length} products we build and run ourselves, from Schoolz for schools to Loomino.ai.`, cta: 'See our products', href: '/products/' },
+    { id: 'services', title: 'Services', line: 'Your one-stop-shop for everything AI & software: automation and agents, strategy sprints, RAG systems, custom software, video and AI products.', cta: 'View services', href: '/services/' },
+    { id: 'team', title: 'The team', line: 'We’re easy to work with. Meet the in-house engineers, product, marketing and accounts team behind Geeking Out.', cta: 'Meet the team', href: '/team/' },
+    { id: 'desk', title: 'The front desk', line: 'Our desk assistant answers questions about services, pricing and timelines, any time of day.', cta: 'Ask a question', href: '/concierge/' },
+    { id: 'arcade', title: 'The arcade', line: 'A little off the clock. A few quick games, and they work on a phone too.', cta: 'Play a game', href: '/arcade/' },
+    { id: 'studio', title: 'The studio', line: 'Where projects get planned, built, reviewed and shipped. From the first idea to launch, and every improvement that follows.', cta: 'Start a project', href: '/contact/' },
+];

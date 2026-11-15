@@ -1,4 +1,6 @@
 import './site.css';
+import './product-shots.css';
+import { productShot } from './product-shots.js';
 import { renderGameShell, mountGameShell } from './game-shell.js';
 import { panelFromURL } from './game-routes.js';
 import { renderSpecialPanel, specialPanelMeta } from './store-panels.js';
@@ -6,6 +8,8 @@ import { renderConcierge, mountConcierge } from './concierge.js';
 import { studioArtwork, studioDirectory, processArtwork, serviceGlyph } from './studio.js';
 import { FOUNDED, PHONE_DISPLAY, PHONE_TEL, WHATSAPP, EMAIL, HOME_SERVICES, SERVICES, PRODUCTS, TEAM, QUOTES, PHILOSOPHY, PROCESS, FAQ, SOCIAL, TERMS, PRIVACY } from './content.ts';
 import { validateContact, sendLead } from './lead.js';
+import { mountServiceScreen } from './service-screen.js';
+import './panels-extra.css';
 
 const e = value => String(value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
 const rich = value => e(value).replace(/\*([^*]+)\*/g, '<em>$1</em>');
@@ -28,12 +32,24 @@ function hero() {
 }
 
 function servicesSection(isPage = false) {
-  const aside=`<div class="services-aside visual-aside">${studioArtwork('workshop')}<p>From the repetitive task to the next big thing. This is where the pieces come together.</p><div class="service-topics">${HOME_SERVICES.map(s=>`<span>${e(s.name)}</span>`).join('')}</div><a class="site-inline-link" href="/contact/">Find your starting point ${arrow}</a></div>`;
+  const aside=`<div class="services-aside visual-aside"><figure class="service-screen" aria-hidden="true"><span class="service-screen-bezel"><canvas width="1024" height="600"></canvas></span><span class="service-screen-stand"></span></figure><p>From the repetitive task to the next big thing. This is where the pieces come together.</p><div class="service-topics">${HOME_SERVICES.map(s=>`<span>${e(s.name)}</span>`).join('')}</div><a class="site-inline-link" href="/contact/">Find your starting point ${arrow}</a></div>`;
   return `<section class="site-section services-section visual-services" id="services">${isPage?'':sectionHead('What we do', 'A little less friction.<br>A lot more <em>possible.</em>', 'Your one-stop-shop for everything AI & software.', '01')}<div class="services-layout">${aside}<div class="service-list">${SERVICES.map((service,index)=>`<details class="service-row"><summary>${serviceGlyph(index)}<span class="service-num">${pad(index+1)}</span><div><h3>${e(service.title)}</h3><p>${e(service.description)}</p></div><span class="details-plus" aria-hidden="true">+</span></summary><div class="service-expanded"><p>${rich(service.explanation)}</p><a class="site-inline-link" data-service="${e(service.title)}" href="/contact/">Discuss this service ${arrow}</a></div></details>`).join('')}</div></div></section>`;
+}
+
+// Real screenshots in CSS-drawn device frames. The desktop shot scrolls inside the laptop
+// screen; --shot-shift is how far (as % of the image's own height) it travels so its foot
+// lands on the screen's foot. The screen is 16:10, so its height is 0.625 of its width.
+function productLive(p, index, shot) {
+  const [w, h] = shot.desktopSize;
+  const shift = Math.max(0, (1 - (0.625 * w) / h) * 100).toFixed(2);
+  const phone = shot.mobile ? `<div class="product-phone"><div class="product-phone-screen"><img src="${e(shot.mobile)}" width="${shot.mobileSize[0]}" height="${shot.mobileSize[1]}" alt="${e(p.name)} website on a phone" loading="lazy" decoding="async"></div></div>` : '';
+  return `<div class="product-art product-art-${index} product-art--live${shot.mobile ? '' : ' product-art--no-phone'}" style="--product-accent:${e(p.color)};--shot-shift:-${shift}%"><div class="product-art-top"><span>${e(p.category)}</span><span aria-hidden="true">↗</span></div><div class="product-devices"><div class="product-laptop"><div class="product-laptop-screen"><div class="product-browser-bar" aria-hidden="true"><i></i><i></i><i></i><span>${e(p.domain)}</span></div><div class="product-laptop-view"><img class="product-scroll" src="${e(shot.desktop)}" width="${w}" height="${h}" alt="${e(p.name)} website on a laptop" loading="lazy" decoding="async"></div></div><div class="product-laptop-base" aria-hidden="true"></div></div>${phone}</div><div class="product-art-bottom"><span class="product-live-dot" aria-hidden="true"></span>${e(p.domain)}<span>LIVE SITE</span></div></div>`;
 }
 
 function productArt(index) {
   const p=PRODUCTS[index];
+  const shot=productShot(p.name);
+  if(shot) return productLive(p, index, shot);
   const previews=[
     `<div class="agent-orbit"><span class="orbit-ring orbit-ring-one"></span><span class="orbit-ring orbit-ring-two"></span><span class="orbit-node node-one">CRM</span><span class="orbit-node node-two">SLACK</span><span class="orbit-node node-three">DATA</span><span class="orbit-node node-four">AGENTS</span><strong>c/</strong></div>`,
     `<div class="mini-app schoolz-preview"><div class="mini-app-bar"><span>SCHOOLZ</span><i></i><i></i><i></i></div><div class="schoolz-layout"><div class="schoolz-sidebar"><b>S</b><span>Overview</span><span>School website</span><span>Mobile app</span><span>Content</span></div><div class="schoolz-main"><span class="mini-overline">YOUR SCHOOL, CONNECTED.</span><strong>A good day<br>to learn.</strong><div class="schoolz-tiles"><span>Website<br><b>↗</b></span><span>Mobile<br><b>↗</b></span><span>CMS<br><b>↗</b></span></div><i></i><i></i><i></i></div></div></div>`,
@@ -60,7 +76,7 @@ function philosophySection(isPage = false) {
 }
 
 function teamSection(isPage = false) {
-  return `<section class="site-section team-section" id="team">${isPage?'':sectionHead('The people behind the possibilities', 'Friendly faces.<br><em>Expert minds.</em>', 'We’re easy to work with. Meet the in-house engineers, product, marketing and accounts team behind Geeking Out.','04')}<div class="team-grid">${TEAM.map((person,index)=>`<article class="team-person"><div class="team-person-avatar" aria-hidden="true"><span>${e(person.name.slice(0,1))}</span><i>${pad(index+1)}</i></div><div><h3>${e(person.name)}</h3><p>${e(person.role)}</p></div>${person.linkedin?`<a href="${e(person.linkedin)}" target="_blank" rel="noopener noreferrer" aria-label="${e(person.name)} on LinkedIn">${arrow}</a>`:''}</article>`).join('')}</div></section>`;
+  return `<section class="site-section team-section" id="team">${isPage?'':sectionHead('The people behind the possibilities', 'Friendly faces.<br><em>Expert minds.</em>', 'We’re easy to work with. Meet the in-house engineers, product, marketing and accounts team behind Geeking Out.','04')}<div class="team-cards">${TEAM.map((person,index)=>`<article class="team-card" style="--person:${e(person.color)};--person-ink:${e(person.ink)}"><div class="team-card-portrait">${person.photo?`<img src="${e(person.photo)}" alt="${e(person.name)}" width="480" height="600" loading="lazy" decoding="async">`:`<span aria-hidden="true">${e(person.name.slice(0,1))}</span>`}<i aria-hidden="true">${pad(index+1)}</i></div><div class="team-card-copy"><h3>${e(person.name)}</h3><p>${e(person.role)}</p>${person.bio?`<p class="team-card-bio">${e(person.bio)}</p>`:''}${person.linkedin?`<a href="${e(person.linkedin)}" target="_blank" rel="noopener noreferrer">LinkedIn <span aria-hidden="true">↗</span><span class="visually-hidden"> for ${e(person.name)}</span></a>`:''}</div></article>`).join('')}</div></section>`;
 }
 
 function processSection(isPage = false) {
@@ -159,6 +175,7 @@ function initContact(){
 
 function bindPanelFeatures(host){
   initProductTabs();initContact();
+  const destroyServiceScreen=mountServiceScreen(host);
   let disposed=false,destroyArcade=()=>{};
   const destroyConcierge=mountConcierge(host);
   const arcade=host.querySelector('#site-arcade');
@@ -166,7 +183,7 @@ function bindPanelFeatures(host){
   // opened before the deploy can't fetch it. Reload once to pick up the new
   // build; the session flag stops a genuinely broken chunk from looping.
   if(arcade)import('./arcade.js').then(({mountArcade})=>{try{sessionStorage.removeItem('go-arcade-reloaded')}catch{}if(!disposed&&arcade.isConnected)destroyArcade=mountArcade(arcade)}).catch(()=>{let reloaded=false;try{reloaded=sessionStorage.getItem('go-arcade-reloaded')==='1';if(!reloaded)sessionStorage.setItem('go-arcade-reloaded','1')}catch{reloaded=true}if(!reloaded){location.reload();return}if(!disposed)arcade.innerHTML='<p>The arcade could not open. Explore our <a href="/products/">products</a> or <a href="/contact/">start a project</a>.</p>'});
-  return()=>{disposed=true;destroyArcade();destroyConcierge()};
+  return()=>{disposed=true;destroyArcade();destroyConcierge();destroyServiceScreen()};
 }
 export function mountSite(){
   const app=document.getElementById('app');if(!app)return;

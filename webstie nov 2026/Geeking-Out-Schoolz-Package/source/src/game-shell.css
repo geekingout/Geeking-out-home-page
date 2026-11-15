@@ -44,11 +44,11 @@ html:has(#world-shell) { scroll-behavior:auto;scroll-padding:0; }
 .game-brand strong { display:block;font:700 20px/1.05 var(--site-display);letter-spacing:.2px;text-transform:uppercase;color:#f6dccb;white-space:nowrap; }
 .game-brand small { display:block;margin-top:2px;font:500 11.5px/1.1 'Barlow',Arial,sans-serif;letter-spacing:.02em;color:#ff8a5c;white-space:nowrap; }
 .game-top-actions { display:flex;align-items:center;gap:9px;pointer-events:auto; }
-#world-shell .site-theme-toggle,.game-menu-trigger {
+#world-shell :is(.site-theme-toggle,.go-sound-toggle),.game-menu-trigger {
   min-width:48px;min-height:48px;width:48px;height:48px;margin:0;border:1px solid var(--game-hud-line);border-radius:6px;
   background:var(--game-glass);color:var(--game-hud-ink);backdrop-filter:blur(8px);box-shadow:0 3px 12px #100d1224;
 }
-#world-shell .site-theme-toggle:hover,.game-menu-trigger:hover { background:var(--game-glass-raised);color:var(--game-hud-ink); }
+#world-shell :is(.site-theme-toggle,.go-sound-toggle):hover,.game-menu-trigger:hover { background:var(--game-glass-raised);color:var(--game-hud-ink); }
 .game-menu-trigger { display:flex;align-items:center;justify-content:center;gap:11px;width:auto;padding:0 14px;font-size:13px;font-weight:600;letter-spacing:.2px; }
 .game-menu-trigger svg { width:17px;height:17px;flex-shrink:0; }
 .game-menu-trigger kbd { display:grid;place-content:center;width:22px;height:23px;border:1px solid #ff976c77;border-radius:3px;color:var(--game-hud-muted);font:500 10px var(--site-body); }
@@ -56,11 +56,12 @@ html:has(#world-shell) { scroll-behavior:auto;scroll-padding:0; }
 .game-start-cta svg { width:18px;height:18px;flex-shrink:0; }
 .game-start-cta:hover { background:#ff7036; }
 .game-start-cta:focus-visible { outline:3px solid #ff5a1f;outline-offset:4px; }
-/* ≤650px the topline has no room for a fourth control (the brand plus three
-   48px buttons already fill 375px) — the contact reach on phones is the 04
-   edge discovery and the panel toolbar's Start a project link. */
+/* ≤650px the topline has no room for a fifth control (the brand plus four
+   44px buttons already fill 375px — see the stepped collapse further down) —
+   the contact reach on phones is the 04 edge discovery and the panel
+   toolbar's Start a project link. */
 @media(max-width:650px) { .game-start-cta { display:none; } }
-.game-shell :is(.game-brand,.game-menu-trigger,.site-theme-toggle,.game-discovery):focus-visible {
+.game-shell :is(.game-brand,.game-menu-trigger,.site-theme-toggle,.go-sound-toggle,.game-discovery):focus-visible {
   outline:3px solid #ff5a1f;outline-offset:4px;
 }
 .game-live-status { display:flex;align-items:center;gap:7px;font-size:8px;letter-spacing:1.1px;line-height:1.5;text-transform:uppercase;color:var(--game-hud-muted); }
@@ -202,6 +203,7 @@ html:has(#world-shell) { scroll-behavior:auto;scroll-padding:0; }
   .game-brand small { font-size:10px;letter-spacing:0;margin-top:2px; }
   .game-top-actions { gap:7px; }
   #world-shell .site-theme-toggle { width:44px;height:44px;min-width:44px;min-height:44px;font-size:23px; }
+  #world-shell .go-sound-toggle { width:44px;height:44px;min-width:44px;min-height:44px; }
   .game-menu-trigger { min-height:44px;height:44px;padding:0 11px;gap:8px;font-size:11px; }
   .game-menu-trigger kbd { display:none; }
   .game-menu-trigger svg { width:16px;height:16px; }
