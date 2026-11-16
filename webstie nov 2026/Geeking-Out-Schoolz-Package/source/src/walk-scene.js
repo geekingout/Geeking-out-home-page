@@ -194,7 +194,9 @@ export async function mountWalkScene(stage){
       occlusion=new StoreAmbientOcclusion(scene,camera,1,1);occlusion.blendIntensity=.72;occlusion.updateGtaoMaterial({radius:.38,thickness:.8,distanceExponent:1.6,samples:8});occlusion.updatePdMaterial({radius:5,samples:8});composer.addPass(occlusion);
       antialias=new SMAAPass();composer.addPass(antialias);output=new OutputPass();composer.addPass(output);
     }
-    const resize=()=>{const {width,height}=stage.getBoundingClientRect();if(!width||!height)return;renderer.setSize(width,height);camera.aspect=width/height;camera.fov=width<650?64:54;camera.updateProjectionMatrix();if(composer){composer.setSize(width,height);occlusion.setSize(Math.ceil(width*.8),Math.ceil(height*.8));occlusion.enabled=width>=850;}needsFrame=true;};
+    // Lens: baseFov follows the layout; zoom narrows it for the push-in before a panel opens.
+    let baseFov=54,zoom=1,focusAnim=null;
+    const resize=()=>{const {width,height}=stage.getBoundingClientRect();if(!width||!height)return;renderer.setSize(width,height);camera.aspect=width/height;baseFov=width<650?64:54;camera.fov=baseFov*zoom;camera.updateProjectionMatrix();if(composer){composer.setSize(width,height);occlusion.setSize(Math.ceil(width*.8),Math.ceil(height*.8));occlusion.enabled=width>=850;}needsFrame=true;};
     const ro=new ResizeObserver(resize);ro.observe(stage);cleanup.push(()=>ro.disconnect());resize();
     const observer=new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;if(!visible)clearInput();lastTime=0},{threshold:.03});observer.observe(stage);cleanup.push(()=>observer.disconnect());
     const focus=()=>{if(suspended())return;keyboardReleased=false;canvas.focus({preventScroll:true})};
@@ -202,7 +204,14 @@ export async function mountWalkScene(stage){
     on(document,'world-overlay-change',event=>{
       stage.dataset.suspended=String(Boolean(event.detail?.open));
       clearInput();lastTime=0;lastDraw=0;needsFrame=true;
-      if(!suspended())focus();
+      if(!suspended()){
+        // Back from a panel: the lens eases out again; the visitor keeps facing the station.
+        if(zoom!==1){
+          if(reduced.matches){focusAnim?.resolve?.();focusAnim=null;zoom=1;camera.fov=baseFov;camera.updateProjectionMatrix()}
+          else focusAnim={start:performance.now(),dur:480,fromYaw:yaw,toYaw:yaw,fromPitch:pitch,toPitch:pitch,fromZoom:zoom,toZoom:1,resolve:null};
+        }
+        focus();
+      }
     });
     const resetButton=stage.querySelector('.world-reset');if(resetButton)on(resetButton,'click',resetView);
     const sceneRay=new THREE.Raycaster(),scenePointer=new THREE.Vector2();
@@ -320,6 +329,33 @@ export async function mountWalkScene(stage){
     }
     function startTour(){if(suspended())return;tour.active=true;tourCard.hidden=false;tourStart.hidden=true;stage.dataset.touring='true';showStop(0,{focusTitle:true});sfx('click')}
     function endTour(){if(!tour.active)return;tour.active=false;tourCard.hidden=true;tourStart.hidden=false;delete stage.dataset.touring;cancelAuto()}
+    // Push-in before a panel opens (game-shell.js waits on detail.wait). The camera turns
+    // to the panel's station when it is in view from here — inside the store and within
+    // a dozen metres, or the greeter from the sidewalk — and narrows the lens either way,
+    // so every page opens as a step into the store rather than a box over it. Nothing
+    // walks: a turn and a lens change cannot clip through a wall. Reduced motion skips it.
+    const panelStations={services:['services'],products:['products'],team:['team'],about:['products'],testimonials:['testimonials'],connect:['connect'],contact:['desk-concierge'],concierge:['concierge','desk-concierge'],arcade:['arcade-breakout','arcade-invaders']};
+    on(document,'world-focus',event=>{
+      const detail=event.detail||{};
+      if(suspended()||!visible||document.hidden||reduced.matches||stage.dataset.failed==='true'||stage.dataset.rendered!=='true')return;
+      cancelAuto();clearInput();
+      const inside=camera.position.z<.8;let target=null,best=Infinity;
+      for(const id of panelStations[detail.key]||[]){
+        const station=stations.find(candidate=>candidate.id===id);if(!station)continue;
+        const range=camera.position.distanceTo(station.anchor);
+        if((inside?station.anchor.z<.8:station.outside)&&range<12&&range<best){best=range;target=station.anchor}
+      }
+      let toYaw=yaw,toPitch=pitch;
+      if(target){
+        const dx=target.x-camera.position.x,dz=target.z-camera.position.z;
+        const turn=angleDelta(Math.atan2(-dx,-dz),yaw);
+        if(Math.abs(turn)<2.4){toYaw=yaw+turn;toPitch=THREE.MathUtils.clamp(Math.atan2(target.y-camera.position.y,Math.hypot(dx,dz)),-.35,.3)}
+      }
+      const turning=Math.abs(toYaw-yaw)>.05;
+      focusAnim?.resolve?.();
+      detail.wait=new Promise(resolve=>{focusAnim={start:performance.now(),dur:turning?760:420,fromYaw:yaw,toYaw,fromPitch:pitch,toPitch,fromZoom:zoom,toZoom:.8,resolve}});
+      needsFrame=true;
+    });
     on(tourStart,'click',startTour);
     on(q('.world-tour-close'),'click',()=>{endTour();focus()});
     on(q('.world-tour-back'),'click',()=>{if(tour.index>0)showStop(tour.index-1)});
@@ -393,6 +429,14 @@ export async function mountWalkScene(stage){
       yaw=targetYaw=step.yaw;
       if(step.dx||step.dz){const next=slideMove(camera.position,step.dx,step.dz);camera.position.x=next.x;camera.position.z=next.z}
       if(!paused&&!axes.forward&&!axes.turn&&(auto.path.length||auto.look))followAuto(dt);
+      if(focusAnim){
+        const t=Math.min(1,(performance.now()-focusAnim.start)/focusAnim.dur),e=t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+        yaw=targetYaw=focusAnim.fromYaw+(focusAnim.toYaw-focusAnim.fromYaw)*e;
+        targetPitch=focusAnim.fromPitch+(focusAnim.toPitch-focusAnim.fromPitch)*e;
+        zoom=focusAnim.fromZoom+(focusAnim.toZoom-focusAnim.fromZoom)*e;camera.fov=baseFov*zoom;camera.updateProjectionMatrix();
+        needsFrame=true;
+        if(t>=1){const done=focusAnim.resolve;focusAnim=null;done?.()}
+      }
       pitch=targetPitch;camera.rotation.set(pitch,yaw,0,'YXZ');
       if(marker.visible)marker.scale.setScalar(1+Math.sin(time*.006)*.08);
       stride+=Math.hypot(camera.position.x-beforeX,camera.position.z-beforeZ);if(stride>.66){stride=0;sfx('step')}

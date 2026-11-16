@@ -28,8 +28,9 @@ export function mountGameShell({renderPanel,bindFeatures}){
     document.dispatchEvent(new CustomEvent('world-overlay-change',{detail:{open}}));
   };
   function rememberForm(){const form=content.querySelector('#site-contact-form');if(form)drafts.set('contact',Object.fromEntries(new FormData(form)));}
+  let flight=0;
   function show(key){
-    rememberForm();cleanFeatures();cleanSpecial();
+    flight++;rememberForm();cleanFeatures();cleanSpecial();
     current=key;currentGame=key==='arcade'?arcadeGameFromSearch(location.search):null;
     if(!key){
       if(dialog.open)dialog.close();dialog.dataset.panel='';content.innerHTML='';suspend(false);
@@ -58,7 +59,19 @@ export function mountGameShell({renderPanel,bindFeatures}){
   function navigate(key,{replace=false,game=undefined}={}){
     const url=panelHref(key,location.search,game);
     if(url!==location.pathname+location.search+location.hash)history[replace?'replaceState':'pushState']({worldPanel:key},'',url);
-    if(current!==key||!dialog.open||(key==='arcade'&&currentGame!==arcadeGameFromSearch(location.search)))show(key);
+    if(!(current!==key||!dialog.open||(key==='arcade'&&currentGame!==arcadeGameFromSearch(location.search))))return;
+    // From the open store, the camera pushes in first (walk-scene.js answers world-focus
+    // with detail.wait); panel-to-panel, closing and back/forward stay instant. The
+    // timeout keeps a panel from waiting on a scene that stopped drawing.
+    if(key&&!dialog.open&&mounted){
+      const focus=new CustomEvent('world-focus',{detail:{key,wait:null}});document.dispatchEvent(focus);
+      if(focus.detail.wait){
+        const token=++flight;
+        Promise.race([focus.detail.wait,new Promise(resolve=>setTimeout(resolve,1100))]).then(()=>{if(token===flight)show(key)});
+        return;
+      }
+    }
+    show(key);
   }
   on(document,'click',event=>{
     if(event.defaultPrevented||event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;

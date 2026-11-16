@@ -22,13 +22,13 @@
 }
 .game-dialog .store-panel-lead {
   color: var(--store-panel-muted);
-  font-size: 14px;
+  font-size: 17px;
   line-height: 1.7;
   margin: 0 0 24px;
 }
 .game-dialog .store-panel-kicker {
   color: var(--store-panel-muted);
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 1.4px;
   line-height: 1.6;
@@ -41,7 +41,7 @@
 .game-dialog .store-panel a:hover { color: var(--store-panel-orange); }
 .game-dialog .store-menu-intro { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 13px 20px; margin-bottom: 24px; }
 .game-dialog .store-menu-intro .store-panel-lead { margin: 0; }
-.game-dialog .store-menu-home { display: inline-flex; align-items: center; gap: 11px; font-size: 12px; color: var(--store-panel-text); white-space: nowrap; }
+.game-dialog .store-menu-home { display: inline-flex; align-items: center; gap: 11px; font-size: 15px; color: var(--store-panel-text); white-space: nowrap; }
 .game-dialog .store-menu-home > span { color: var(--store-panel-orange); }
 .game-dialog .store-menu-stations {
   display: grid;
@@ -80,16 +80,16 @@
   margin-top: 0;
 }
 .game-dialog .store-station-copy h3 {
-  font: 600 33px/.98 var(--site-display);
+  font: 600 36px/.98 var(--site-display);
   letter-spacing: -.2px;
   color: var(--store-panel-text);
 }
 .game-dialog .store-station-copy > div > span {
   color: var(--store-panel-orange);
-  font-size: 22px;
+  font-size: 25px;
 }
 .game-dialog .store-station-copy p {
-  font-size: 12px;
+  font-size: 15px;
   line-height: 1.65;
   color: var(--store-panel-muted);
   margin-top: 12px;
@@ -110,10 +110,10 @@
   padding: 15px 0;
   color: var(--store-panel-text);
 }
-.game-dialog .store-shortcuts strong { font-size: 14px; font-weight: 500; line-height: 1.4; }
+.game-dialog .store-shortcuts strong { font-size: 17px; font-weight: 500; line-height: 1.4; }
 .game-dialog .store-shortcuts small {
   display: block;
-  font-size: 11px;
+  font-size: 14px;
   line-height: 1.5;
   color: var(--store-panel-muted);
   margin-top: 4px;
@@ -136,7 +136,7 @@
 .game-dialog .store-about-copy h3 em { color: var(--store-panel-orange); }
 .game-dialog .store-about-copy > p {
   color: var(--store-panel-muted);
-  font-size: 13px;
+  font-size: 16px;
   line-height: 1.85;
   margin-top: 13px;
 }
@@ -151,7 +151,7 @@
   align-items: center;
   gap: 12px;
   color: var(--store-panel-text);
-  font-size: 12px;
+  font-size: 15px;
   font-weight: 600;
 }
 .game-dialog .store-inline-actions a > span { color: var(--store-panel-orange); }
@@ -167,10 +167,10 @@
 .game-dialog .store-partner-badge { display: grid; place-content: center; }
 .game-dialog .store-partner-badge img { width: 144px; height: 144px; object-fit: contain; filter: drop-shadow(0 7px 14px #0b100c24); }
 .game-dialog .store-partner-copy { min-width: 0; }
-.game-dialog .store-partner-copy .store-panel-kicker { display: block; color: var(--store-panel-orange); font-size: 8px; }
+.game-dialog .store-partner-copy .store-panel-kicker { display: block; color: var(--store-panel-orange); font-size: 12px; }
 .game-dialog .store-partner-copy h3 { margin: 10px 0 17px; color: var(--store-panel-text); font: 600 clamp(29px,3.4vw,41px)/1.02 var(--site-display); letter-spacing: -.3px; }
-.game-dialog .store-partner-verify { display: inline-flex; align-items: center; gap: 18px; color: var(--store-panel-muted); font-size: 12px; line-height: 1.5; }
-.game-dialog .store-partner-verify > span { color: var(--store-panel-orange); font-size: 17px; }
+.game-dialog .store-partner-verify { display: inline-flex; align-items: center; gap: 18px; color: var(--store-panel-muted); font-size: 15px; line-height: 1.5; }
+.game-dialog .store-partner-verify > span { color: var(--store-panel-orange); font-size: 19px; }
 .game-dialog .store-about-facts {
   display: grid;
   grid-template-columns: repeat(4,minmax(0,1fr));
@@ -182,11 +182,11 @@
 .game-dialog .store-about-facts > div { display: flex; flex-direction: column-reverse; align-items: flex-start; gap: 9px; }
 .game-dialog .store-about-facts dd {
   margin: 0;
-  font: 600 36px/1 var(--site-display);
+  font: 600 39px/1 var(--site-display);
   color: var(--store-panel-text);
   letter-spacing: -.3px;
 }
-.game-dialog .store-about-facts dt { font-size: 11px; line-height: 1.65; color: var(--store-panel-muted); }
+.game-dialog .store-about-facts dt { font-size: 14px; line-height: 1.65; color: var(--store-panel-muted); }
 .game-dialog .store-about-next {
   display: flex;
   align-items: center;
@@ -196,13 +196,13 @@
   padding-top: 23px;
   margin-top: 27px;
 }
-.game-dialog .store-about-next > p { max-width: 310px; font-size: 12px; line-height: 1.7; color: var(--store-panel-muted); }
+.game-dialog .store-about-next > p { max-width: 310px; font-size: 15px; line-height: 1.7; color: var(--store-panel-muted); }
 .game-dialog .store-panel-action {
   display: inline-flex;
   align-items: center;
   justify-content: space-between;
   gap: 24px;
-  font-size: 12px;
+  font-size: 15px;
   font-weight: 600;
   padding: 12px 16px;
   min-height: 44px;
@@ -214,11 +214,11 @@
 .game-dialog .store-panel-action > span { color: var(--store-panel-orange); }
 .game-dialog .store-reviews { max-width: 940px; margin: auto; }
 .game-dialog .studio-feedback-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 17px; }
-.game-dialog .studio-feedback-label { color: var(--store-panel-muted); font: 500 9px/1.5 'IBM Plex Mono',monospace; letter-spacing: 1.6px; }
+.game-dialog .studio-feedback-label { color: var(--store-panel-muted); font: 500 12px/1.5 'IBM Plex Mono',monospace; letter-spacing: 1.6px; }
 .game-dialog .store-review-navigation { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
-.game-dialog .store-review-navigation button { display: grid; place-content: center; width: 44px; height: 44px; min-height: 44px; padding: 0; border: 1px solid var(--store-panel-border); border-radius: 5px; background: transparent; color: var(--store-panel-text); font: 400 21px/1 var(--site-body); transition: background .16s, border-color .16s; }
+.game-dialog .store-review-navigation button { display: grid; place-content: center; width: 44px; height: 44px; min-height: 44px; padding: 0; border: 1px solid var(--store-panel-border); border-radius: 5px; background: transparent; color: var(--store-panel-text); font: 400 24px/1 var(--site-body); transition: background .16s, border-color .16s; }
 .game-dialog .store-review-navigation button:hover { background: var(--store-panel-raised); border-color: var(--store-panel-orange); }
-.game-dialog .store-review-count { min-width: 48px; color: var(--store-panel-muted); text-align: center; font: 500 11px/1.5 monospace; }
+.game-dialog .store-review-count { min-width: 48px; color: var(--store-panel-muted); text-align: center; font: 500 14px/1.5 monospace; }
 .game-dialog .studio-feedback-track { display: grid; grid-template-columns: repeat(10,minmax(0,1fr)); gap: 5px; margin-bottom: 21px; }
 .game-dialog .studio-feedback-track span { height: 3px; border-radius: 1px; background: var(--store-panel-border); }
 .game-dialog .studio-feedback-track .is-current { background: #ff5a1f; }
@@ -226,29 +226,29 @@
 .game-dialog .store-review { position: relative; margin: 0; padding: 23px 29px 25px; border: 1px solid var(--store-panel-border); border-radius: 7px; background: var(--store-panel-raised); color: var(--store-panel-text); overflow: hidden; animation: studio-feedback-arrive .24s ease both; }
 .game-dialog .store-review::before { content: ''; position: absolute; top: 0; right: 0; width: 200px; height: 100px; background-image: linear-gradient(#ff5a1f18 1px,transparent 1px),linear-gradient(90deg,#ff5a1f18 1px,transparent 1px); background-size: 17px 17px; mask-image: linear-gradient(225deg,#000,transparent 85%); pointer-events: none; }
 .game-dialog .studio-feedback-record { position: relative; display: flex; align-items: center; justify-content: space-between; height: 36px; margin-bottom: 10px; }
-.game-dialog .studio-feedback-record>span { color: #ff5a1f; font: 600 62px/1 var(--site-display); transform: translateY(10px); }
+.game-dialog .studio-feedback-record>span { color: #ff5a1f; font: 600 67px/1 var(--site-display); transform: translateY(10px); }
 .game-dialog .studio-feedback-record svg { width: 108px; height: 31px; stroke: var(--store-panel-border); stroke-width: 1; }
 .game-dialog .studio-feedback-record svg circle { fill: #ff5a1f; stroke: #ff5a1f; }
 .game-dialog .store-review blockquote { position: relative; color: var(--store-panel-text); margin: 0; font: 500 clamp(23px,2.6vw,34px)/1.35 var(--site-body); letter-spacing: -.5px; text-wrap: pretty; }
 .game-dialog .store-review figcaption { display: flex; align-items: center; gap: 13px; margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--store-panel-border); }
 .game-dialog .store-review figcaption>span:last-child { min-width: 0; overflow-wrap: anywhere; }
-.game-dialog .store-review-avatar { display: grid; place-content: center; width: 39px; height: 39px; flex-shrink: 0; border: 1px solid var(--store-panel-border); border-radius: 5px; background: var(--store-panel-surface); color: var(--store-panel-text); font: 500 23px/1 var(--site-display); }
-.game-dialog .store-review figcaption strong { display: block; color: var(--store-panel-text); font-size: 13px; font-weight: 600; line-height: 1.5; }
-.game-dialog .store-review figcaption small { display: block; color: var(--store-panel-muted); font-size: 11px; line-height: 1.6; margin-top: 3px; }
+.game-dialog .store-review-avatar { display: grid; place-content: center; width: 39px; height: 39px; flex-shrink: 0; border: 1px solid var(--store-panel-border); border-radius: 5px; background: var(--store-panel-surface); color: var(--store-panel-text); font: 500 26px/1 var(--site-display); }
+.game-dialog .store-review figcaption strong { display: block; color: var(--store-panel-text); font-size: 16px; font-weight: 600; line-height: 1.5; }
+.game-dialog .store-review figcaption small { display: block; color: var(--store-panel-muted); font-size: 14px; line-height: 1.6; margin-top: 3px; }
 @keyframes studio-feedback-arrive { from { opacity: .3; transform: translateY(5px); } to { opacity: 1; transform: none; } }
 @media(max-width:650px) {
   .game-dialog .studio-feedback-toolbar { gap: 10px; margin-bottom: 15px; }
-  .game-dialog .studio-feedback-label { font-size: 7px; letter-spacing: 1px; }
+  .game-dialog .studio-feedback-label { font-size: 11px; letter-spacing: 1px; }
   .game-dialog .store-review-navigation { gap: 7px; }
-  .game-dialog .store-review-count { min-width: 43px; font-size: 10px; }
+  .game-dialog .store-review-count { min-width: 43px; font-size: 13px; }
   .game-dialog .studio-feedback-track { gap: 4px; margin-bottom: 17px; }
   .game-dialog .store-review { padding: 17px 18px 21px; }
-  .game-dialog .store-review blockquote { font-size: 24px; line-height: 1.4; letter-spacing: -.35px; }
+  .game-dialog .store-review blockquote { font-size: 27px; line-height: 1.4; letter-spacing: -.35px; }
   .game-dialog .store-review figcaption { gap: 10px; margin-top: 22px; padding-top: 17px; }
   .game-dialog .studio-feedback-record { margin-bottom: 12px; }
   .game-dialog .studio-feedback-record svg { width: 79px; }
 }
-@media(max-width:370px) { .game-dialog .store-review blockquote { font-size: 22px; } }
+@media(max-width:370px) { .game-dialog .store-review blockquote { font-size: 25px; } }
 @media(prefers-reduced-motion:reduce) { .game-dialog .store-review { animation: none; } .game-dialog .store-review-navigation button { transition: none; } }
 .game-dialog .store-contact-channels { display: grid; gap: 11px; }
 .game-dialog .store-contact-channels > a {
@@ -265,14 +265,14 @@
 .game-dialog .store-contact-channels > a > span:last-child { margin-left: auto; color: var(--store-panel-orange); }
 .game-dialog .store-contact-channels > a > span:nth-child(2) { min-width: 0; flex: 1; }
 .game-dialog .store-channel-symbol {
-  font: 500 29px/1 var(--site-display);
+  font: 500 31px/1 var(--site-display);
   color: var(--store-panel-orange);
   width: 31px;
   text-align: center;
   flex-shrink: 0;
 }
-.game-dialog .store-contact-channels small { display: block; font-size: 9px; line-height: 1.5; letter-spacing: 1px; color: var(--store-panel-muted); }
-.game-dialog .store-contact-channels strong { display: block; font-size: 18px; font-weight: 500; line-height: 1.4; margin-top: 6px; overflow-wrap: anywhere; }
+.game-dialog .store-contact-channels small { display: block; font-size: 12px; line-height: 1.5; letter-spacing: 1px; color: var(--store-panel-muted); }
+.game-dialog .store-contact-channels strong { display: block; font-size: 20px; font-weight: 500; line-height: 1.4; margin-top: 6px; overflow-wrap: anywhere; }
 .game-dialog .store-social-grid {
   display: grid;
   grid-template-columns: repeat(3,minmax(0,1fr));
@@ -288,13 +288,13 @@
   border: 1px solid var(--store-panel-border);
   border-radius: 4px;
   color: var(--store-panel-text);
-  font-size: 13px;
+  font-size: 16px;
   min-height: 57px;
 }
 .game-dialog .store-social-grid a > span:last-child { margin-left: auto; color: var(--store-panel-orange); }
 .game-dialog .store-social-grid a > span:nth-child(2) { min-width: 0; overflow-wrap: anywhere; line-height: 1.5; }
-.game-dialog .store-network-symbol { width: 28px; flex-shrink: 0; color: var(--store-panel-orange); font: 600 23px/1 var(--site-display); text-align: center; }
-.game-dialog .store-connect-foot { border-top: 1px solid var(--store-panel-border); margin-top: 26px; padding-top: 20px; display: flex; justify-content: space-between; gap: 20px; font-size: 12px; }
+.game-dialog .store-network-symbol { width: 28px; flex-shrink: 0; color: var(--store-panel-orange); font: 600 26px/1 var(--site-display); text-align: center; }
+.game-dialog .store-connect-foot { border-top: 1px solid var(--store-panel-border); margin-top: 26px; padding-top: 20px; display: flex; justify-content: space-between; gap: 20px; font-size: 15px; }
 .game-dialog .store-connect-foot a { display: inline-flex; align-items: center; gap: 12px; color: var(--store-panel-text); }
 .game-dialog .store-connect-foot a > span { color: var(--store-panel-orange); }
 
@@ -314,64 +314,64 @@
 @media(max-width:900px) {
   .game-dialog .store-menu-stations { gap: 12px; }
   .game-dialog .store-station-copy { padding: 15px 13px 17px; }
-  .game-dialog .store-station-copy h3 { font-size: 28px; }
-  .game-dialog .store-station-copy p { font-size: 11px; }
+  .game-dialog .store-station-copy h3 { font-size: 30px; }
+  .game-dialog .store-station-copy p { font-size: 14px; }
   .game-dialog .store-about-story { grid-template-columns: minmax(0,.85fr) minmax(0,1.15fr); gap: 23px; }
   .game-dialog .store-about-facts { gap: 18px; }
   .game-dialog .store-partner-link { gap: 23px; padding: 19px 23px; }
   .game-dialog .store-social-grid { gap: 10px; }
-  .game-dialog .store-social-grid a { gap: 8px; padding: 14px 10px; font-size: 12px; }
+  .game-dialog .store-social-grid a { gap: 8px; padding: 14px 10px; font-size: 15px; }
   .game-dialog .store-network-symbol { width: 24px; }
 }
 @media(max-width:650px) {
   .game-dialog .game-panel-content .store-panel { padding: 21px 18px 25px; }
-  .game-dialog .store-panel-lead { font-size: 13px; margin-bottom: 19px; }
+  .game-dialog .store-panel-lead { font-size: 16px; margin-bottom: 19px; }
   .game-dialog .store-menu-stations { grid-template-columns: 1fr; gap: 20px; }
   .game-dialog .store-station-card .world-illustration { aspect-ratio: 16/9; }
   .game-dialog .store-station-copy { padding: 18px 17px 22px; }
-  .game-dialog .store-station-copy h3 { font-size: 35px; }
-  .game-dialog .store-station-copy p { font-size: 13px; }
+  .game-dialog .store-station-copy h3 { font-size: 38px; }
+  .game-dialog .store-station-copy p { font-size: 16px; }
   .game-dialog .store-shortcuts { grid-template-columns: 1fr; margin-top: 23px; }
   .game-dialog .store-shortcuts a { padding: 16px 0; }
-  .game-dialog .store-shortcuts strong { font-size: 15px; }
-  .game-dialog .store-shortcuts small { font-size: 12px; }
+  .game-dialog .store-shortcuts strong { font-size: 17px; }
+  .game-dialog .store-shortcuts small { font-size: 15px; }
   .game-dialog .store-about-story { grid-template-columns: 1fr; gap: 25px; }
-  .game-dialog .store-about-copy h3 { font-size: 37px; line-height: 1.04; }
-  .game-dialog .store-about-copy > p { font-size: 14px; line-height: 1.85; }
+  .game-dialog .store-about-copy h3 { font-size: 40px; line-height: 1.04; }
+  .game-dialog .store-about-copy > p { font-size: 17px; line-height: 1.85; }
   .game-dialog .store-inline-actions { gap: 18px 23px; }
-  .game-dialog .store-inline-actions a { font-size: 13px; }
+  .game-dialog .store-inline-actions a { font-size: 16px; }
   .game-dialog .store-partner { margin-top: 25px; }
   .game-dialog .store-partner-link { grid-template-columns: 98px minmax(0,1fr); gap: 18px; padding: 18px; }
   .game-dialog .store-partner-badge img { width: 98px; height: 98px; }
-  .game-dialog .store-partner-copy .store-panel-kicker { font-size: 6px; letter-spacing: 1px; }
-  .game-dialog .store-partner-copy h3 { font-size: 30px; margin: 8px 0 12px; }
-  .game-dialog .store-partner-verify { font-size: 10px; gap: 9px; }
+  .game-dialog .store-partner-copy .store-panel-kicker { font-size: 11px; letter-spacing: 1px; }
+  .game-dialog .store-partner-copy h3 { font-size: 32px; margin: 8px 0 12px; }
+  .game-dialog .store-partner-verify { font-size: 13px; gap: 9px; }
   .game-dialog .store-about-facts { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 24px 22px; padding-top: 23px; margin-top: 27px; }
-  .game-dialog .store-about-facts dd { font-size: 35px; }
-  .game-dialog .store-about-facts dt { font-size: 11px; }
+  .game-dialog .store-about-facts dd { font-size: 38px; }
+  .game-dialog .store-about-facts dt { font-size: 14px; }
   .game-dialog .store-about-next { flex-direction: column; align-items: flex-start; }
-  .game-dialog .store-about-next > p { font-size: 13px; }
-  .game-dialog .store-panel-action { font-size: 13px; }
+  .game-dialog .store-about-next > p { font-size: 16px; }
+  .game-dialog .store-panel-action { font-size: 16px; }
   .game-dialog .store-contact-channels > a { gap: 11px; padding: 17px 13px; }
-  .game-dialog .store-channel-symbol { font-size: 25px; width: 23px; }
-  .game-dialog .store-contact-channels small { font-size: 8px; }
-  .game-dialog .store-contact-channels strong { font-size: 15px; }
+  .game-dialog .store-channel-symbol { font-size: 27px; width: 23px; }
+  .game-dialog .store-contact-channels small { font-size: 12px; }
+  .game-dialog .store-contact-channels strong { font-size: 17px; }
   .game-dialog .store-social-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; margin-top: 21px; }
-  .game-dialog .store-social-grid a { font-size: 12px; min-height: 54px; gap: 7px; padding: 13px 10px; }
-  .game-dialog .store-network-symbol { font-size: 21px; width: 22px; }
-  .game-dialog .store-connect-foot { font-size: 12px; gap: 16px; flex-wrap: wrap; }
+  .game-dialog .store-social-grid a { font-size: 15px; min-height: 54px; gap: 7px; padding: 13px 10px; }
+  .game-dialog .store-network-symbol { font-size: 24px; width: 22px; }
+  .game-dialog .store-connect-foot { font-size: 15px; gap: 16px; flex-wrap: wrap; }
   .game-dialog .game-panel-content .site-section { padding: 23px 18px; }
   .game-dialog .game-panel-content .site-page-intro { padding: 23px 18px; }
   .game-dialog .game-panel-content .hero-stats { padding: 22px 18px; }
-  .game-dialog .game-panel-content .site-page-intro h1 { font-size: 57px; }
+  .game-dialog .game-panel-content .site-page-intro h1 { font-size: 62px; }
   .game-dialog .game-panel-content .contact-form-area { padding: 22px 17px; }
-  .game-dialog .game-panel-content .section-heading h2 { font-size: 39px; }
+  .game-dialog .game-panel-content .section-heading h2 { font-size: 42px; }
 }
 @media(max-width:370px) {
   .game-dialog .store-partner-link { grid-template-columns: 79px minmax(0,1fr); gap: 13px; padding: 16px 13px; }
   .game-dialog .store-partner-badge img { width: 79px; height: 79px; }
-  .game-dialog .store-partner-copy h3 { font-size: 27px; }
-  .game-dialog .store-partner-verify { font-size: 9px; gap: 5px; }
+  .game-dialog .store-partner-copy h3 { font-size: 29px; }
+  .game-dialog .store-partner-verify { font-size: 12px; gap: 5px; }
 }
 @media(prefers-reduced-motion:reduce) {
   .game-dialog .store-station-card { transition: none; }
