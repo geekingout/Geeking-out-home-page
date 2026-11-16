@@ -1,12 +1,18 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { clone as cloneSkeleton } from 'three/addons/utils/SkeletonUtils.js';
 import { createGuideBot } from './guide-bot.js';
 
 // Realistically textured adult humans from Amazon's Sumerian Hosts collection.
 // Geometry, facial rig, UVs, photographic skin/fabric maps, and original PBR maps
 // are retained. See public/models/STAFF-ASSET-LICENSE.txt (CC BY-SA 4.0).
-const loader = new GLTFLoader();
+// The .glb files are compressed (2026-11-16, 12 MB → 3.7 MB, 7.6 → 2.6 MB on
+// the wire): textures resized to ≤1024px and re-encoded as WebP, redundant
+// animation keys resampled away, geometry and animation meshopt-compressed —
+// hence the decoder. Re-run with @gltf-transform/cli resize → webp →
+// resample → meshopt after replacing a model.
+const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 const sources = new Map();
 const modelUrls = {
   cristine: '/models/staff-real-cristine.glb',

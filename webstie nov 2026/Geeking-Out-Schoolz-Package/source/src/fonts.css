@@ -3,57 +3,57 @@
   font-style: normal;
   font-weight: 400;
   font-display: swap;
-  src: url(/fonts/7cHpv4kjgoGqM7EPCw.ttf) format('truetype');
+  src: url(/fonts/7cHpv4kjgoGqM7EPCw.woff2) format('woff2');
 }
 @font-face {
   font-family: 'Barlow';
   font-style: normal;
   font-weight: 500;
   font-display: swap;
-  src: url(/fonts/7cHqv4kjgoGqM7E3_-gc4A.ttf) format('truetype');
+  src: url(/fonts/7cHqv4kjgoGqM7E3_-gc4A.woff2) format('woff2');
 }
 @font-face {
   font-family: 'Barlow';
   font-style: normal;
   font-weight: 600;
   font-display: swap;
-  src: url(/fonts/7cHqv4kjgoGqM7E30-8c4A.ttf) format('truetype');
+  src: url(/fonts/7cHqv4kjgoGqM7E30-8c4A.woff2) format('woff2');
 }
 @font-face {
   font-family: 'Barlow';
   font-style: normal;
   font-weight: 700;
   font-display: swap;
-  src: url(/fonts/7cHqv4kjgoGqM7E3t-4c4A.ttf) format('truetype');
+  src: url(/fonts/7cHqv4kjgoGqM7E3t-4c4A.woff2) format('woff2');
 }
 @font-face {
   font-family: 'Barlow Condensed';
   font-style: normal;
   font-weight: 500;
   font-display: swap;
-  src: url(/fonts/HTxwL3I-JCGChYJ8VI-L6OO_au7B4-Lw_3E.ttf) format('truetype');
+  src: url(/fonts/HTxwL3I-JCGChYJ8VI-L6OO_au7B4-Lw_3E.woff2) format('woff2');
 }
 @font-face {
   font-family: 'Barlow Condensed';
   font-style: normal;
   font-weight: 600;
   font-display: swap;
-  src: url(/fonts/HTxwL3I-JCGChYJ8VI-L6OO_au7B4873_3E.ttf) format('truetype');
+  src: url(/fonts/HTxwL3I-JCGChYJ8VI-L6OO_au7B4873_3E.woff2) format('woff2');
 }
 @font-face {
   font-family: 'Barlow Condensed';
   font-style: normal;
   font-weight: 700;
   font-display: swap;
-  src: url(/fonts/HTxwL3I-JCGChYJ8VI-L6OO_au7B46r2_3E.ttf) format('truetype');
+  src: url(/fonts/HTxwL3I-JCGChYJ8VI-L6OO_au7B46r2_3E.woff2) format('woff2');
 }
 @font-face {
   font-family: 'Barlow Condensed';
   font-style: normal;
   font-weight: 800;
   font-display: swap;
-  src: url(/fonts/HTxwL3I-JCGChYJ8VI-L6OO_au7B47b1_3E.ttf) format('truetype');
+  src: url(/fonts/HTxwL3I-JCGChYJ8VI-L6OO_au7B47b1_3E.woff2) format('woff2');
 }
 
-@font-face { font-family: 'IBM Plex Mono'; font-style: normal; font-weight: 400; font-display: swap; src: url(/fonts/ibm-plex-mono-400.ttf) format('truetype'); }
-@font-face { font-family: 'IBM Plex Mono'; font-style: normal; font-weight: 500; font-display: swap; src: url(/fonts/ibm-plex-mono-500.ttf) format('truetype'); }
+@font-face { font-family: 'IBM Plex Mono'; font-style: normal; font-weight: 400; font-display: swap; src: url(/fonts/ibm-plex-mono-400.woff2) format('woff2'); }
+@font-face { font-family: 'IBM Plex Mono'; font-style: normal; font-weight: 500; font-display: swap; src: url(/fonts/ibm-plex-mono-500.woff2) format('woff2'); }

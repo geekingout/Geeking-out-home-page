@@ -12,10 +12,11 @@ export function mountTheme(){
     }
     document.dispatchEvent(new CustomEvent('site-theme-change',{detail:{theme:dark?'dark':'day'}}));
   };
-  apply(document.documentElement.dataset.siteTheme||'day');
+  // Dark is the default (2026-11-15); daylight only for visitors who chose it.
+  apply(document.documentElement.dataset.siteTheme||'dark');
   window.addEventListener('pageshow',event=>{
     if(!event.persisted)return;
-    try{apply(localStorage.getItem('geeking-out-theme')==='dark'?'dark':'day')}catch{}
+    try{apply(localStorage.getItem('geeking-out-theme')==='day'?'day':'dark')}catch{}
   });
   button?.addEventListener('click',()=>{
     const theme=document.documentElement.dataset.siteTheme==='dark'?'day':'dark';

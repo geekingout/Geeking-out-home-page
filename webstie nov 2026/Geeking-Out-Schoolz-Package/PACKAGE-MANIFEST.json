@@ -1,6 +1,6 @@
 {
   "name": "Geeking Out — Schoolz hosting package",
-  "generatedAt": "2026-11-15T01:20:26.749Z",
+  "generatedAt": "2026-11-16T18:39:30.131Z",
   "sourceRevision": "ff194291f0f0340d5e79bbec631f2acff0cb6f32",
   "origin": "https://geekingout.net",
   "searchIndexingEnabled": true,
@@ -95,8 +95,8 @@
     },
     {
       "path": "source/index.html",
-      "bytes": 2740,
-      "sha256": "348bab8bcb6cfaddbf7bed81b23f424bf663f9258f55620bfa9d8d29c613d78a"
+      "bytes": 2748,
+      "sha256": "3a17ad007ebe5965cc13592acfa5f1f82563bdf3ca6820d555a1f566e0e19b15"
     },
     {
       "path": "source/package-lock.json",
@@ -114,24 +114,24 @@
       "sha256": "16067d593d413705f68f4499f5ebb4c6b3cc04437773391e9f4400721429350c"
     },
     {
-      "path": "source/public/fonts/7cHpv4kjgoGqM7EPCw.ttf",
-      "bytes": 82624,
-      "sha256": "a35caa4687f434d66453c1fe423d7074cfa9fd7ab80c19b0780f3862887d2fc9"
+      "path": "source/public/fonts/7cHpv4kjgoGqM7EPCw.woff2",
+      "bytes": 25576,
+      "sha256": "a437da0de44144ad0933abaaf820e7234f0b7b02d16eaf3e52808f6221e6070f"
     },
     {
-      "path": "source/public/fonts/7cHqv4kjgoGqM7E30-8c4A.ttf",
-      "bytes": 85876,
-      "sha256": "c15439e7a03af5714282ec1780ff7b0214ec6a7db96300b54928dbcd2569ca0c"
+      "path": "source/public/fonts/7cHqv4kjgoGqM7E30-8c4A.woff2",
+      "bytes": 26292,
+      "sha256": "b5631a04429a122332865ebf3ef86a337ae049459580f07dd06f49db88d47c51"
     },
     {
-      "path": "source/public/fonts/7cHqv4kjgoGqM7E3_-gc4A.ttf",
-      "bytes": 81924,
-      "sha256": "91c841fdfa8e7b94ffedbb983a363947ba6ed720f3bbf0c71d48b618053655bc"
+      "path": "source/public/fonts/7cHqv4kjgoGqM7E3_-gc4A.woff2",
+      "bytes": 25384,
+      "sha256": "aa189de981dbb50a3c4303a7ddfc36f420a30484066b7c28b898ef0e56788071"
     },
     {
-      "path": "source/public/fonts/7cHqv4kjgoGqM7E3t-4c4A.ttf",
-      "bytes": 85776,
-      "sha256": "74103fd6d41bc32c63aa2e6eb3db619ddb80ce9ca1b1420d5548a23b8ee5d154"
+      "path": "source/public/fonts/7cHqv4kjgoGqM7E3t-4c4A.woff2",
+      "bytes": 26260,
+      "sha256": "da3c103321b077e0be92271607d938f3d54cbe50d5dfeec9f7d25a2db9222901"
     },
     {
       "path": "source/public/fonts/Barlow-OFL.txt",
@@ -144,24 +144,24 @@
       "sha256": "186d750eb496a4c17a76385f82be6aea2ac1cf2de074a811d63786cf374ea73f"
     },
     {
-      "path": "source/public/fonts/HTxwL3I-JCGChYJ8VI-L6OO_au7B4-Lw_3E.ttf",
-      "bytes": 81448,
-      "sha256": "cc9fb2539cf27df48255982e896d28f544483537cdb41f9fabd741af8992d719"
+      "path": "source/public/fonts/HTxwL3I-JCGChYJ8VI-L6OO_au7B4-Lw_3E.woff2",
+      "bytes": 24924,
+      "sha256": "84fd010b12ec69d6c7cc39fbb7d2ac64da5de55ae4c08dc86c7965afd76dfa16"
     },
     {
-      "path": "source/public/fonts/HTxwL3I-JCGChYJ8VI-L6OO_au7B46r2_3E.ttf",
-      "bytes": 87120,
-      "sha256": "7dde307fa887fc65ff5830cfada77a7decc5dae8d3c816c9d39ba3f1af1c4ed7"
+      "path": "source/public/fonts/HTxwL3I-JCGChYJ8VI-L6OO_au7B46r2_3E.woff2",
+      "bytes": 26104,
+      "sha256": "19580e51a4b6e305036321598d382f4ffaf19cc4dce8d9ac0531a0de12a48f1e"
     },
     {
-      "path": "source/public/fonts/HTxwL3I-JCGChYJ8VI-L6OO_au7B47b1_3E.ttf",
-      "bytes": 87556,
-      "sha256": "73bc9e17231e9073780d3c81574c7253cecd5645c93544df1a935054b39a364f"
+      "path": "source/public/fonts/HTxwL3I-JCGChYJ8VI-L6OO_au7B47b1_3E.woff2",
+      "bytes": 25996,
+      "sha256": "fd058f21119ad0d619b042dfc7f80c9701603f43111c7fd5d0d5e6c9fc0ce42b"
     },
     {
-      "path": "source/public/fonts/HTxwL3I-JCGChYJ8VI-L6OO_au7B4873_3E.ttf",
-      "bytes": 86636,
-      "sha256": "0d85af813fc3ed87db0c6265515689b2eef5cbaf7aab17922528dfc95a2cd73f"
+      "path": "source/public/fonts/HTxwL3I-JCGChYJ8VI-L6OO_au7B4873_3E.woff2",
+      "bytes": 25908,
+      "sha256": "bcb615d448647b110d6dd01effc87e2bf709fc8301bc2bdabc9fb8bbca694f78"
     },
     {
       "path": "source/public/fonts/IBMPlexMono-OFL.txt",
@@ -169,14 +169,14 @@
       "sha256": "7e6b2818edbd8f6a01ae80641cc8f16a51080d08fb4e532be3a0b6f74adb07da"
     },
     {
-      "path": "source/public/fonts/ibm-plex-mono-400.ttf",
-      "bytes": 128692,
-      "sha256": "5cbc4288c3489acb668caf9bb59fcab8767f961575ad74c1366c40bc43a8cde3"
+      "path": "source/public/fonts/ibm-plex-mono-400.woff2",
+      "bytes": 24080,
+      "sha256": "c71904c57a8fe84ab048f15bdd6e062dbaf77f79fdacddfa38bedd94734c0937"
     },
     {
-      "path": "source/public/fonts/ibm-plex-mono-500.ttf",
-      "bytes": 129796,
-      "sha256": "249a8ba4a836742e86a7465dcfa30ea433a8c50b5d1ec7eaeecab28403409760"
+      "path": "source/public/fonts/ibm-plex-mono-500.woff2",
+      "bytes": 24488,
+      "sha256": "b87ab9c61e3e177a00af52b5d8ed0eca34b0f82006361a24a0626390ac48690e"
     },
     {
       "path": "source/public/images/claude-partner-badge.png",
@@ -350,18 +350,18 @@
     },
     {
       "path": "source/public/models/staff-real-cristine.glb",
-      "bytes": 3893000,
-      "sha256": "d7784609190b912cd160f24b0d31c2d915baf42a68ee8aea686d7a35bf528db8"
+      "bytes": 1095068,
+      "sha256": "92ebf3d6e06643fae47f4461beec9d566169b45f496608941d46e1f5ad58b9db"
     },
     {
       "path": "source/public/models/staff-real-jay.glb",
-      "bytes": 4131696,
-      "sha256": "7b8b4f2cab20da254b42607b77c210120859b75346e96e856027bdb91f13b85a"
+      "bytes": 1233736,
+      "sha256": "7b32faeab94cc1dcd1d99daf58538089a65ecbdd96437efcded2c93552e1929d"
     },
     {
       "path": "source/public/models/staff-real-preston.glb",
-      "bytes": 4259856,
-      "sha256": "964e9b67e4cfa9cb7c30ab74288b0e395dbbdda1dfd138a0d7ec65bd4f5c95e7"
+      "bytes": 1423160,
+      "sha256": "da0e9f98bd3f8c2ae335ccd2380464e50f6aa6f2fe51a979d3ff130018370a1f"
     },
     {
       "path": "source/public/models/walk-cristine.json",
@@ -414,9 +414,9 @@
       "sha256": "1333dfb56d2ea4bc87b0aa614d4223ee1aded51ae75e9ba3e4e58499668cb095"
     },
     {
-      "path": "source/public/pbr/urban-courtyard-1k.hdr",
-      "bytes": 1651460,
-      "sha256": "3b6f830575bde91b549e854be39fdefe635787d0477d2a1fc3039fb1e60ba1c7"
+      "path": "source/public/pbr/urban-courtyard-512.hdr",
+      "bytes": 422573,
+      "sha256": "f41d7cfe8a4be53813e270335786afc43c6dd94908dffc456bccd1bafcd97246"
     },
     {
       "path": "source/public/pbr/wood_floor-color.webp",
@@ -505,8 +505,8 @@
     },
     {
       "path": "source/src/characters.js",
-      "bytes": 12509,
-      "sha256": "7c9a790b998d0a3e09fb074c407c7e75f53bca7fb5a6c6f859a87be017825304"
+      "bytes": 12984,
+      "sha256": "070b9f05d7ee98d283bc58074e7e7d4b9ed41dd068db971a0aa7f3f73c6a9851"
     },
     {
       "path": "source/src/concierge.css",
@@ -545,8 +545,8 @@
     },
     {
       "path": "source/src/fonts.css",
-      "bytes": 1773,
-      "sha256": "6ddc47197b4b8bc12c628e0f0ec2bfbfbc555ae0165f3d1bbb440051c3823cda"
+      "bytes": 1763,
+      "sha256": "d706bbfa1cef52e35d769f4d1bfabc410beffc2db8a1b0ce763b5278027d17a3"
     },
     {
       "path": "source/src/game-routes.js",
@@ -560,8 +560,8 @@
     },
     {
       "path": "source/src/game-shell.js",
-      "bytes": 13182,
-      "sha256": "c5586acdb8a99c16bf33af6f1a2b42496b09b93eba9f37c1707f41a52fd9ae7d"
+      "bytes": 13189,
+      "sha256": "149147af7c83aa28d3df8af7b39461a2064a89e4bd8e82f8280d3bfa48455c92"
     },
     {
       "path": "source/src/guide-bot.js",
@@ -655,8 +655,8 @@
     },
     {
       "path": "source/src/site.js",
-      "bytes": 34192,
-      "sha256": "c22c601535ac33f3a5ca54521001ebba259dce2e4536e02a87b46f7b777706e7"
+      "bytes": 34199,
+      "sha256": "2be725a5717c8699dc97b756e3aff7ccbd2bd8888040c60296d30249bcb66e65"
     },
     {
       "path": "source/src/station-icons.css",
@@ -700,8 +700,8 @@
     },
     {
       "path": "source/src/theme.js",
-      "bytes": 1362,
-      "sha256": "08b21f29fe53bcbbf95951be4a96ea2a88883997aed172409b9ebbc90c945a49"
+      "bytes": 1442,
+      "sha256": "7c1316763beabb860c6348898ce79cee9ae8045b9a548ecbc9dc9b1d5f5f6359"
     },
     {
       "path": "source/src/walk-controls.js",
@@ -710,8 +710,8 @@
     },
     {
       "path": "source/src/walk-scene.js",
-      "bytes": 32503,
-      "sha256": "553e12f6fd2d0da55eddbcf53564c83ca85d01ac4204ea22a00ab0f4f93a1753"
+      "bytes": 32504,
+      "sha256": "2a260e69e80e40c9167d62607b464605a692d6fd727ff9c3d840db3331f56b2c"
     },
     {
       "path": "source/src/world.js",
@@ -810,28 +810,23 @@
     },
     {
       "path": "website/404.html",
-      "bytes": 12167,
-      "sha256": "57d43e7d62965be4212940b57f7498972af1fc28799c9cb53fbbf1a22c8af433"
+      "bytes": 12182,
+      "sha256": "7dd6b54fab369ae43412e8470ed006550b86e6346ba8ab9b8cff1601426d9cec"
     },
     {
       "path": "website/about/index.html",
-      "bytes": 16351,
-      "sha256": "e01bdd1ba875031298c766ac0e598d8fe5300b42498705500bbc239a5044804d"
+      "bytes": 16366,
+      "sha256": "e5963b54465432a0ee08e10247036eb56685844c46a74851d437958176013fa0"
     },
     {
       "path": "website/accessible/index.html",
       "bytes": 33493,
-      "sha256": "e24325ded2157348e23755374d45330fcdaf3af0651e429d08dc0fd3cce664c6"
+      "sha256": "466d67ac765f8e41388f6a599f1265d431014a26b43e8df4e60a592a908dcb6f"
     },
     {
       "path": "website/arcade/index.html",
-      "bytes": 12451,
-      "sha256": "500b6fa9673670eb685de502b6f79f4f7a060dd8ab0a4219ee8de9e58be214a0"
-    },
-    {
-      "path": "website/assets/accessible-BTtzTB_1.js",
-      "bytes": 2464,
-      "sha256": "21a99f6cd04c3751b578b82ec43a8d40391698ff21f4a05e89abee5ff2349b7a"
+      "bytes": 12466,
+      "sha256": "7ff2239081f141c8c2cfb473259b9dbaee96d6284170e7ba3f6a91a962bf1566"
     },
     {
       "path": "website/assets/accessible-DKa6iRSl.css",
@@ -839,29 +834,34 @@
       "sha256": "c51640f475a342a9b988552b450d5593d0efcb18bf2a6d9025524fb75c16d7b9"
     },
     {
+      "path": "website/assets/accessible-DYjWQS4i.js",
+      "bytes": 2464,
+      "sha256": "52c39e51b11e528bc5a96fb5f178ce86341b1e821bb130ab3b3181ec786df3c6"
+    },
+    {
       "path": "website/assets/arcade-3mzSDqL3.css",
       "bytes": 7032,
       "sha256": "c710202fec30b07ade1cc7681af29f7e61c1a11bdb24725cd1e3bd67d6a55cdd"
     },
     {
-      "path": "website/assets/arcade-DnCc9XO9.js",
+      "path": "website/assets/arcade-B2f4vCdG.js",
       "bytes": 21365,
-      "sha256": "506a31a0df6f91d76a4023990bbdf6720384723018e3d7a7e743971a3ed5231e"
+      "sha256": "2b529a7c8e7b7e209169d9613e3f774b66dafda39898703411a7c3211fda3797"
     },
     {
-      "path": "website/assets/beacon-B1pF5egC.css",
-      "bytes": 1523,
-      "sha256": "914c5cfc5c31e4303e80e3278d1c7431f64196efb0f73906fb16a135a89b1489"
+      "path": "website/assets/beacon-5gV_KQA2.css",
+      "bytes": 1513,
+      "sha256": "5ae86b8d180318a0ab531ebc2ad17f9253040514fc7c3514e958648ab4e7f9c3"
     },
     {
-      "path": "website/assets/beacon-CA15emrN.js",
+      "path": "website/assets/beacon-B6w_69vM.js",
       "bytes": 3383,
       "sha256": "5a0aea5ded61e4bd0f7d9dabbc5c66826e1fe49ee6486b2c489dc51afdc57531"
     },
     {
-      "path": "website/assets/main-CBBmPi5c.js",
-      "bytes": 118406,
-      "sha256": "fe6168267e246927b83eaae47bfc81c9bf3ace3fa8b1e500696853a58a08f4fc"
+      "path": "website/assets/main-Cf_vmhnv.js",
+      "bytes": 118413,
+      "sha256": "193cf852e5dd5aba2d1a1d1dede6ea400a9a341f9185ce67a09428af3b3833d2"
     },
     {
       "path": "website/assets/main-Cfp_-ELR.css",
@@ -869,14 +869,14 @@
       "sha256": "0b9e152349b9a9bb7d0cc6ddb5fe9da2cbcd1cbac1a7cbc06bbf18875967b738"
     },
     {
-      "path": "website/assets/three-BgDctZIZ.js",
-      "bytes": 747578,
-      "sha256": "62e712e99dcfe7050d1a15597f06dbf0a1864a36601c85fed5d3f65c56fdce3d"
+      "path": "website/assets/three-bkdW9dx2.js",
+      "bytes": 769653,
+      "sha256": "316c8fa078b281bd406ac08b3dc8174295abf20e9453ed5c4204417fc724fa42"
     },
     {
-      "path": "website/assets/walk-scene-BAoddMNd.js",
-      "bytes": 82648,
-      "sha256": "ca8cb5899fdde74bcc9a23a252ca5bf9b378064aef39f6fe3293dcd47385c145"
+      "path": "website/assets/walk-scene-BGVUoyf_.js",
+      "bytes": 82699,
+      "sha256": "8d0520e7bdfadb57038e6870e2f084ab8af9fa7bbca4f3a5d26e9baa3e831ce5"
     },
     {
       "path": "website/brand/favicon.png",
@@ -885,43 +885,43 @@
     },
     {
       "path": "website/concierge/index.html",
-      "bytes": 15754,
-      "sha256": "189d112c20436cd19dfe458b1a2f643d7f97c501d52b562a885ba237df508024"
+      "bytes": 15769,
+      "sha256": "613a3fd8cd4accbca280d0093dbec29bcafa486899a178b8480d48ad3f4a0e84"
     },
     {
       "path": "website/connect/index.html",
-      "bytes": 14476,
-      "sha256": "b2b308de80bbb39dea54d6f56e78ba61df87f90db9f4d36249bc22dd5e481de7"
+      "bytes": 14491,
+      "sha256": "ece426b8e98ae5d068ffd05d0bc890336628a549f6a978a47f939266513467a6"
     },
     {
       "path": "website/contact/index.html",
-      "bytes": 14886,
-      "sha256": "c0f8489db5bd6e32c21a12e0e9e82408759bac70fd5ce2d652b97b65f8804514"
+      "bytes": 14901,
+      "sha256": "b8b6b6becc4d124141477a199b0d8a63d20f92ea7948904a9647c0dec8083f49"
     },
     {
       "path": "website/faq/index.html",
-      "bytes": 17234,
-      "sha256": "7f3f93ce828c235d25d4ca0bb8a54b040fa49736ea2e3031e1e12c6d350c0741"
+      "bytes": 17249,
+      "sha256": "b638960776885c0e77b08bb8c3dafdc368a5ffaca869a99a38e2b7e70c36fd6b"
     },
     {
-      "path": "website/fonts/7cHpv4kjgoGqM7EPCw.ttf",
-      "bytes": 82624,
-      "sha256": "a35caa4687f434d66453c1fe423d7074cfa9fd7ab80c19b0780f3862887d2fc9"
+      "path": "website/fonts/7cHpv4kjgoGqM7EPCw.woff2",
+      "bytes": 25576,
+      "sha256": "a437da0de44144ad0933abaaf820e7234f0b7b02d16eaf3e52808f6221e6070f"
     },
     {
-      "path": "website/fonts/7cHqv4kjgoGqM7E30-8c4A.ttf",
-      "bytes": 85876,
-      "sha256": "c15439e7a03af5714282ec1780ff7b0214ec6a7db96300b54928dbcd2569ca0c"
+      "path": "website/fonts/7cHqv4kjgoGqM7E30-8c4A.woff2",
+      "bytes": 26292,
+      "sha256": "b5631a04429a122332865ebf3ef86a337ae049459580f07dd06f49db88d47c51"
     },
     {
-      "path": "website/fonts/7cHqv4kjgoGqM7E3_-gc4A.ttf",
-      "bytes": 81924,
-      "sha256": "91c841fdfa8e7b94ffedbb983a363947ba6ed720f3bbf0c71d48b618053655bc"
+      "path": "website/fonts/7cHqv4kjgoGqM7E3_-gc4A.woff2",
+      "bytes": 25384,
+      "sha256": "aa189de981dbb50a3c4303a7ddfc36f420a30484066b7c28b898ef0e56788071"
     },
     {
-      "path": "website/fonts/7cHqv4kjgoGqM7E3t-4c4A.ttf",
-      "bytes": 85776,
-      "sha256": "74103fd6d41bc32c63aa2e6eb3db619ddb80ce9ca1b1420d5548a23b8ee5d154"
+      "path": "website/fonts/7cHqv4kjgoGqM7E3t-4c4A.woff2",
+      "bytes": 26260,
+      "sha256": "da3c103321b077e0be92271607d938f3d54cbe50d5dfeec9f7d25a2db9222901"
     },
     {
       "path": "website/fonts/Barlow-OFL.txt",
@@ -934,24 +934,24 @@
       "sha256": "186d750eb496a4c17a76385f82be6aea2ac1cf2de074a811d63786cf374ea73f"
     },
     {
-      "path": "website/fonts/HTxwL3I-JCGChYJ8VI-L6OO_au7B4-Lw_3E.ttf",
-      "bytes": 81448,
-      "sha256": "cc9fb2539cf27df48255982e896d28f544483537cdb41f9fabd741af8992d719"
+      "path": "website/fonts/HTxwL3I-JCGChYJ8VI-L6OO_au7B4-Lw_3E.woff2",
+      "bytes": 24924,
+      "sha256": "84fd010b12ec69d6c7cc39fbb7d2ac64da5de55ae4c08dc86c7965afd76dfa16"
     },
     {
-      "path": "website/fonts/HTxwL3I-JCGChYJ8VI-L6OO_au7B46r2_3E.ttf",
-      "bytes": 87120,
-      "sha256": "7dde307fa887fc65ff5830cfada77a7decc5dae8d3c816c9d39ba3f1af1c4ed7"
+      "path": "website/fonts/HTxwL3I-JCGChYJ8VI-L6OO_au7B46r2_3E.woff2",
+      "bytes": 26104,
+      "sha256": "19580e51a4b6e305036321598d382f4ffaf19cc4dce8d9ac0531a0de12a48f1e"
     },
     {
-      "path": "website/fonts/HTxwL3I-JCGChYJ8VI-L6OO_au7B47b1_3E.ttf",
-      "bytes": 87556,
-      "sha256": "73bc9e17231e9073780d3c81574c7253cecd5645c93544df1a935054b39a364f"
+      "path": "website/fonts/HTxwL3I-JCGChYJ8VI-L6OO_au7B47b1_3E.woff2",
+      "bytes": 25996,
+      "sha256": "fd058f21119ad0d619b042dfc7f80c9701603f43111c7fd5d0d5e6c9fc0ce42b"
     },
     {
-      "path": "website/fonts/HTxwL3I-JCGChYJ8VI-L6OO_au7B4873_3E.ttf",
-      "bytes": 86636,
-      "sha256": "0d85af813fc3ed87db0c6265515689b2eef5cbaf7aab17922528dfc95a2cd73f"
+      "path": "website/fonts/HTxwL3I-JCGChYJ8VI-L6OO_au7B4873_3E.woff2",
+      "bytes": 25908,
+      "sha256": "bcb615d448647b110d6dd01effc87e2bf709fc8301bc2bdabc9fb8bbca694f78"
     },
     {
       "path": "website/fonts/IBMPlexMono-OFL.txt",
@@ -959,14 +959,14 @@
       "sha256": "7e6b2818edbd8f6a01ae80641cc8f16a51080d08fb4e532be3a0b6f74adb07da"
     },
     {
-      "path": "website/fonts/ibm-plex-mono-400.ttf",
-      "bytes": 128692,
-      "sha256": "5cbc4288c3489acb668caf9bb59fcab8767f961575ad74c1366c40bc43a8cde3"
+      "path": "website/fonts/ibm-plex-mono-400.woff2",
+      "bytes": 24080,
+      "sha256": "c71904c57a8fe84ab048f15bdd6e062dbaf77f79fdacddfa38bedd94734c0937"
     },
     {
-      "path": "website/fonts/ibm-plex-mono-500.ttf",
-      "bytes": 129796,
-      "sha256": "249a8ba4a836742e86a7465dcfa30ea433a8c50b5d1ec7eaeecab28403409760"
+      "path": "website/fonts/ibm-plex-mono-500.woff2",
+      "bytes": 24488,
+      "sha256": "b87ab9c61e3e177a00af52b5d8ed0eca34b0f82006361a24a0626390ac48690e"
     },
     {
       "path": "website/images/claude-partner-badge.png",
@@ -1115,8 +1115,8 @@
     },
     {
       "path": "website/index.html",
-      "bytes": 12268,
-      "sha256": "1fb6df11e090175d0bad45af8e325d7c3bfe5b3906e48e03554101af766544e9"
+      "bytes": 12283,
+      "sha256": "5d7fcc052568a257c188ec69dd14345575880dafbd17cb51e03bcfd30bee6f9e"
     },
     {
       "path": "website/logo.svg",
@@ -1145,18 +1145,18 @@
     },
     {
       "path": "website/models/staff-real-cristine.glb",
-      "bytes": 3893000,
-      "sha256": "d7784609190b912cd160f24b0d31c2d915baf42a68ee8aea686d7a35bf528db8"
+      "bytes": 1095068,
+      "sha256": "92ebf3d6e06643fae47f4461beec9d566169b45f496608941d46e1f5ad58b9db"
     },
     {
       "path": "website/models/staff-real-jay.glb",
-      "bytes": 4131696,
-      "sha256": "7b8b4f2cab20da254b42607b77c210120859b75346e96e856027bdb91f13b85a"
+      "bytes": 1233736,
+      "sha256": "7b32faeab94cc1dcd1d99daf58538089a65ecbdd96437efcded2c93552e1929d"
     },
     {
       "path": "website/models/staff-real-preston.glb",
-      "bytes": 4259856,
-      "sha256": "964e9b67e4cfa9cb7c30ab74288b0e395dbbdda1dfd138a0d7ec65bd4f5c95e7"
+      "bytes": 1423160,
+      "sha256": "da0e9f98bd3f8c2ae335ccd2380464e50f6aa6f2fe51a979d3ff130018370a1f"
     },
     {
       "path": "website/models/walk-cristine.json",
@@ -1209,9 +1209,9 @@
       "sha256": "1333dfb56d2ea4bc87b0aa614d4223ee1aded51ae75e9ba3e4e58499668cb095"
     },
     {
-      "path": "website/pbr/urban-courtyard-1k.hdr",
-      "bytes": 1651460,
-      "sha256": "3b6f830575bde91b549e854be39fdefe635787d0477d2a1fc3039fb1e60ba1c7"
+      "path": "website/pbr/urban-courtyard-512.hdr",
+      "bytes": 422573,
+      "sha256": "f41d7cfe8a4be53813e270335786afc43c6dd94908dffc456bccd1bafcd97246"
     },
     {
       "path": "website/pbr/wood_floor-color.webp",
@@ -1230,23 +1230,23 @@
     },
     {
       "path": "website/philosophy/index.html",
-      "bytes": 15761,
-      "sha256": "220e2cc69a8900ba81767716adc573ed08bdeae91f0d23eee1e942c5c27fd0a0"
+      "bytes": 15776,
+      "sha256": "0afc299d16872e37551fd3ecc4e6774952656d9e142341b7accb10f3a7f82ace"
     },
     {
       "path": "website/privacy/index.html",
-      "bytes": 14256,
-      "sha256": "f633daeeed863e37708adb03c1026cd118291553e5c02e1a3cfae470dd71cd78"
+      "bytes": 14271,
+      "sha256": "5e4c5de750abde9570f0a4b54233e49f2fcb1b38ed14ddda2752d5bab14f9d58"
     },
     {
       "path": "website/process/index.html",
-      "bytes": 16256,
-      "sha256": "6d680bfa7846296667734d71122cc040134b475c2a7964e4d2199aa7e22ebf45"
+      "bytes": 16271,
+      "sha256": "3fe30dd1e3631b48227a0e7ce36a92212c83e02cf5898dfee3944b5156ef22cb"
     },
     {
       "path": "website/products/index.html",
-      "bytes": 29104,
-      "sha256": "85cbddb7cf2a474e3eaf934f7049a4ee2c6aef191774d99473460031bebedf7c"
+      "bytes": 29119,
+      "sha256": "fcad0a8374905cfd521f77cfd838e470e26ecc6090209373403e07bac418e5a8"
     },
     {
       "path": "website/robots.txt",
@@ -1255,8 +1255,8 @@
     },
     {
       "path": "website/services/index.html",
-      "bytes": 19074,
-      "sha256": "ee6bb260ddcc7e7712c4a986ae30684b8e5785e5ea44925b677660baba487ae5"
+      "bytes": 19089,
+      "sha256": "4401ca444af004c52ada2cb5fae544be01ce4e13f5199b6c6db0d9ea9eed0002"
     },
     {
       "path": "website/sitemap.xml",
@@ -1270,18 +1270,18 @@
     },
     {
       "path": "website/team/index.html",
-      "bytes": 14720,
-      "sha256": "70a144d16b93fef64b33a819a0f89d44af2db0752b35485a70235e6f7e9d803b"
+      "bytes": 14735,
+      "sha256": "dde329ff09915cc4e2fe20cda0ba6af549200579a2eeed72b7c55f187dfc8dc7"
     },
     {
       "path": "website/terms/index.html",
-      "bytes": 15908,
-      "sha256": "9d30a393a7a482ec319b43c188c0907af81c4c45def87dd5eef663d204e3ef7e"
+      "bytes": 15923,
+      "sha256": "3c99f9a00ecb0effc4d8791aac3cecbd040039247b809d295aea592e8ab4ea32"
     },
     {
       "path": "website/testimonials/index.html",
-      "bytes": 21248,
-      "sha256": "dc408d4d0e6488308d23bf223f5f465204b6add50236b9d0b71d25ee1cde13b5"
+      "bytes": 21263,
+      "sha256": "a483f1bc58ae81d07070ce2fb8def41a8347517d7ef8af3fc57dcdc4015582be"
     },
     {
       "path": "website/third-party/THREE-LICENSE.txt",

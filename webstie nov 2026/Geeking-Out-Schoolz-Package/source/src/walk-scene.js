@@ -98,7 +98,7 @@ export async function mountWalkScene(stage){
     preloadRealMaterials().then(()=>{if(!disposed){stage.dataset.materials=String(applyRealMaterials(scene));needsFrame=true}}).catch(error=>console.warn('Some store surface maps could not load.',error));
     const pmrem=new THREE.PMREMGenerator(renderer),room=new RoomEnvironment();
     scene.environment=pmrem.fromScene(room,.04).texture;room.dispose();
-    new HDRLoader().loadAsync('/pbr/urban-courtyard-1k.hdr').then(city=>{
+    new HDRLoader().loadAsync('/pbr/urban-courtyard-512.hdr').then(city=>{
       if(disposed){city.dispose();return}
       city.mapping=THREE.EquirectangularReflectionMapping;citySky=city;
       scene.environment?.dispose();scene.environment=pmrem.fromEquirectangular(city).texture;
