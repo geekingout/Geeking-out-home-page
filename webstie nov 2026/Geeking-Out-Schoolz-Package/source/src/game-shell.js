@@ -39,7 +39,7 @@ export function mountGameShell({renderPanel,bindFeatures}){
       const definition=renderPanel(key);
       title.textContent=definition.title;kicker.textContent=definition.kicker;desc.textContent=definition.desc||'';desc.hidden=!definition.desc;
       content.innerHTML=definition.html;content.scrollTop=0;dialog.dataset.panel=key;
-      const draft=drafts.get(key),form=content.querySelector('#site-contact-form');
+      const draft=drafts.get('contact'),form=content.querySelector('#site-contact-form');
       if(draft&&form)for(const [name,value]of Object.entries(draft))if(form.elements[name])form.elements[name].value=value;
       cleanFeatures=bindFeatures(content)||(()=>{});cleanSpecial=bindSpecialPanel(content,key)||(()=>{});
       suspend(true);

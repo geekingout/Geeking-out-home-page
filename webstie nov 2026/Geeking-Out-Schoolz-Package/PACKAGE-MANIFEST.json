@@ -1,6 +1,6 @@
 {
   "name": "Geeking Out — Schoolz hosting package",
-  "generatedAt": "2026-11-16T19:32:42.893Z",
+  "generatedAt": "2026-11-16T19:59:25.621Z",
   "sourceRevision": "ff194291f0f0340d5e79bbec631f2acff0cb6f32",
   "origin": "https://geekingout.net",
   "searchIndexingEnabled": true,
@@ -560,8 +560,8 @@
     },
     {
       "path": "source/src/game-shell.js",
-      "bytes": 13839,
-      "sha256": "f9a5ef33efe4a3a000e5173ebf095b261ab76276da5a192174166c8acda23691"
+      "bytes": 13845,
+      "sha256": "f4b62c49b0eab61769b9216375e784983830bf382f308697ee91058ad96c7522"
     },
     {
       "path": "source/src/guide-bot.js",
@@ -610,8 +610,8 @@
     },
     {
       "path": "source/src/panels-extra.css",
-      "bytes": 2830,
-      "sha256": "1bcd619fc61868bc5cdfb2e662e580dfa5d2e2fdd32382ea473ea6bb9a5508e5"
+      "bytes": 3821,
+      "sha256": "8e2a847b7dea36d4a6f98066e0298675421711889a70e061cb8e681bc90b3119"
     },
     {
       "path": "source/src/product-shots.css",
@@ -655,8 +655,8 @@
     },
     {
       "path": "source/src/site.js",
-      "bytes": 34199,
-      "sha256": "2be725a5717c8699dc97b756e3aff7ccbd2bd8888040c60296d30249bcb66e65"
+      "bytes": 34737,
+      "sha256": "c1b5763aeb7146e87d4cadb619361c3e17e1ded0e37ebcd416c4fef1d441bc54"
     },
     {
       "path": "source/src/station-icons.css",
@@ -811,12 +811,12 @@
     {
       "path": "website/404.html",
       "bytes": 12182,
-      "sha256": "327a151a8dd4e30271680249660e7c102792e0cc62c7326fa0dc6fa6ef050484"
+      "sha256": "7b20a0d4abe8d3b624e023a9c8ce6c37432d0eed812d8f71cd7c0b17083756ab"
     },
     {
       "path": "website/about/index.html",
       "bytes": 16366,
-      "sha256": "03d01dfd8226374753722e20d0bc62c37ca97323fae060f42e966aeb24446837"
+      "sha256": "f1fb1c4fbd2e228db7715589210a5679e5b13960b3398ce173bcd67d502f33a1"
     },
     {
       "path": "website/accessible/index.html",
@@ -826,7 +826,7 @@
     {
       "path": "website/arcade/index.html",
       "bytes": 12466,
-      "sha256": "bf4973cfbcb8fd9058a84668e67d49bcd83a3ed121eb394cf4e71b119e7e2782"
+      "sha256": "fecd99c5397c33ce36ca8393dbb897d7e43a7d65b557d0be166c6fbd96bfa829"
     },
     {
       "path": "website/assets/accessible-DKa6iRSl.css",
@@ -839,14 +839,14 @@
       "sha256": "52c39e51b11e528bc5a96fb5f178ce86341b1e821bb130ab3b3181ec786df3c6"
     },
     {
+      "path": "website/assets/arcade-CaDJt6_c.js",
+      "bytes": 21365,
+      "sha256": "578ca791baaa1fd17c968563bf9acca9de6edcc9198568d44afe53333666b5a4"
+    },
+    {
       "path": "website/assets/arcade-DnwP2wIv.css",
       "bytes": 7059,
       "sha256": "e1158225f7fac1c1fa6d7b7f1d6a6dcaf2dc2c4fe448e7ef9f0bc0161ef4480b"
-    },
-    {
-      "path": "website/assets/arcade-W2pzX_AX.js",
-      "bytes": 21365,
-      "sha256": "57590367bbf6bcc50f4888ae1b0456f7b4cc36cd43fe45bb6b13a5e7f9b10e9e"
     },
     {
       "path": "website/assets/beacon-5gV_KQA2.css",
@@ -859,14 +859,14 @@
       "sha256": "5a0aea5ded61e4bd0f7d9dabbc5c66826e1fe49ee6486b2c489dc51afdc57531"
     },
     {
-      "path": "website/assets/main-ChZU4CZd.css",
-      "bytes": 174896,
-      "sha256": "a9d53dea31272675605e7c5566333823555e17a7e46ff32216cab21712834414"
+      "path": "website/assets/main-CYvr4ABn.css",
+      "bytes": 175766,
+      "sha256": "bae058597dff5e03b009228f04aa8992953674280a48e33b39a75f77eb799fcd"
     },
     {
-      "path": "website/assets/main-GnkuvUkA.js",
-      "bytes": 118660,
-      "sha256": "7d0e5a2fe85d1c15ef0b4d1c9b6dcbd4ee91d5805cb7622638bad8a150080aea"
+      "path": "website/assets/main-D_titlOA.js",
+      "bytes": 118992,
+      "sha256": "bfe65d2f6ce8f6662840f3b835749294cea4c52749dfb9a7cf6267e7fbc5f536"
     },
     {
       "path": "website/assets/three-bkdW9dx2.js",
@@ -874,9 +874,9 @@
       "sha256": "316c8fa078b281bd406ac08b3dc8174295abf20e9453ed5c4204417fc724fa42"
     },
     {
-      "path": "website/assets/walk-scene-9jx6mpAi.js",
+      "path": "website/assets/walk-scene-CYqZwC8b.js",
       "bytes": 84197,
-      "sha256": "521c37cad2b2f3bc62ac41855e88428ce34ee8bf41345f871ba0c9c897956d60"
+      "sha256": "058e5d018dea5d8ee993357e3845a4cff56e35405976f120fd19082bcbd96641"
     },
     {
       "path": "website/brand/favicon.png",
@@ -886,22 +886,22 @@
     {
       "path": "website/concierge/index.html",
       "bytes": 15769,
-      "sha256": "902a43aab0ce2781767af339a5c549486dd0abc961afa8c78f960eb68ff18b23"
+      "sha256": "e5b6f52c805fb74d6f402bfa2e0c8437b547b650026a85c421a753f799290cc7"
     },
     {
       "path": "website/connect/index.html",
-      "bytes": 14491,
-      "sha256": "5ac47ca9c76de01e8c2381a8eb187a4e1ddc384ab9db9abdf7e7e682618effc0"
+      "bytes": 16579,
+      "sha256": "c0e40eab965e0a9eafe03000fb6955e423c23c840fcaad52f93415b0a272bbdb"
     },
     {
       "path": "website/contact/index.html",
       "bytes": 14901,
-      "sha256": "22e01fc20bf6346d48f6d6060582c3184e07e8450a53282c27491f9d7c575061"
+      "sha256": "fbe6151b38fd7ee44890ac2376f14bbfeffd3b95d6ffd13e25e56eca6518ab34"
     },
     {
       "path": "website/faq/index.html",
       "bytes": 17249,
-      "sha256": "e195659af09d9b93a32bce53488693ee16222d69dca331a2003ce242feb38732"
+      "sha256": "583701a8889e902fdd787f84d2425a275c7a4a724b29d537fc139e5e829d1bae"
     },
     {
       "path": "website/fonts/7cHpv4kjgoGqM7EPCw.woff2",
@@ -1116,7 +1116,7 @@
     {
       "path": "website/index.html",
       "bytes": 12283,
-      "sha256": "9c0997eca54bb209823e4f25547eb8b9294ce19f7ce10e9b07930a5b192cb01d"
+      "sha256": "eaa1934b22e0c7aa580094e33b9d8767ec2e17994585f5341423fa63c2bb0c82"
     },
     {
       "path": "website/logo.svg",
@@ -1231,22 +1231,22 @@
     {
       "path": "website/philosophy/index.html",
       "bytes": 15776,
-      "sha256": "e6482edd650ee13551761f10bf2a8d868f0923d3c9d475b9b61abf670dcfe024"
+      "sha256": "1cb2e4a04d9b84768ca86496d4f48da92ed8437da27f9a909db7f0c7e3f2f518"
     },
     {
       "path": "website/privacy/index.html",
       "bytes": 14271,
-      "sha256": "c5823fc3bf792d707e4276a3d278f179d42f6d72f1c0d4cee88238946739ebf5"
+      "sha256": "148461d4b0c1ba1d2eed078d980f311cb1b51d3496e777809a73ca22ae68e510"
     },
     {
       "path": "website/process/index.html",
       "bytes": 16271,
-      "sha256": "b663a03a0093869f57615346d69b189382603dd8f363f14f2c4d2f70587ad748"
+      "sha256": "196fcba9ce5642125a28d878d9021be735a2fd3313aa2e2685feaa9e3a3d1cf1"
     },
     {
       "path": "website/products/index.html",
       "bytes": 29119,
-      "sha256": "1186529b6a8fbd1a50ef5a30d141e409202ced15662871aecbedd0fbaebb3372"
+      "sha256": "d3a13f753dc38821e7ec1da05a5d63000801141fdf8835a37c9de4b45e958832"
     },
     {
       "path": "website/robots.txt",
@@ -1256,7 +1256,7 @@
     {
       "path": "website/services/index.html",
       "bytes": 19089,
-      "sha256": "e6853f74427f26fc5e2d8ef62a60ad7c5d6e53df6fca954d7e6b2715996a4d9f"
+      "sha256": "05ec78cb5ca772cfcff4ba3732df1414ce246e9a6568c44d86ac1b27da632106"
     },
     {
       "path": "website/sitemap.xml",
@@ -1271,17 +1271,17 @@
     {
       "path": "website/team/index.html",
       "bytes": 14735,
-      "sha256": "d5a441e7a3f770a38eff7f5cf59b343077e85506602d0c53eb792030f359db89"
+      "sha256": "e336b1376aca3adc5a785aa48792cd820a14bb506d5b714bea3bde6e5e4e5aa9"
     },
     {
       "path": "website/terms/index.html",
       "bytes": 15923,
-      "sha256": "cdca7ae5e401742e3a8bcb2aace9f1c6506d030c464ecc9e3e4c2bb3e4b6c5c8"
+      "sha256": "78e73eaecbe26cee32440e98d598b0272d1bd1e331faf7af26341f8c431acd43"
     },
     {
       "path": "website/testimonials/index.html",
       "bytes": 21263,
-      "sha256": "823ce6a2486c241693ce52de46d853e2f190d43d060bde2639eaf11b0becb770"
+      "sha256": "548393d3b6ab7b7b36a962cbb631c3362aace09f5a6d369aadc072fa89d4ef7a"
     },
     {
       "path": "website/third-party/THREE-LICENSE.txt",
