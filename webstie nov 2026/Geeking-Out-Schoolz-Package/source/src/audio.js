@@ -18,12 +18,18 @@ const DEFAULTS=Object.freeze({music:false,sfx:false,volume:.6});
 
 // ── Tempo and timing ─────────────────────────────────────────────────────
 const BPM=78,STEPS=16,STEP=60/BPM/4,BAR=STEP*STEPS,SWING=.27;
-const LOOKAHEAD=.3,TICK_MS=70;
+// A bar (about 3 s) is scheduled up to 1.2 s before it plays. The old 0.3 s
+// window was shorter than a busy frame of the 3D store on a slower machine: the
+// scheduler missed its bar, the bar was dropped, and the music stuttered or
+// seemed never to start.
+const LOOKAHEAD=1.2,TICK_MS=120;
 
-// Outside, the shop's music is heard through the glass (lowpassed, quieter)
-// under the street; inside, the street drops to a murmur.
+// Outside, the shop's music is heard through the open door (softened, a little
+// quieter) over the street; inside, the street drops to a murmur. Everyone starts
+// on the sidewalk, so it must be plainly music there: at half volume through a
+// 650 Hz filter it was a muffled thump under traffic, and read as "not playing".
 const AREAS={
-  sidewalk:{amb:1,music:.5,wall:650},
+  sidewalk:{amb:.75,music:.85,wall:2600},
   store:{amb:.1,music:1,wall:16000},
   studio:{amb:.05,music:.85,wall:11000},
 };
@@ -72,7 +78,7 @@ function ensureContext(){
   if(ctx)return ctx;
   const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;
   try{ctx=new AC({latencyHint:'balanced'})}catch{try{ctx=new AC()}catch{return null}}
-  buildGraph();
+  buildGraph();setSession();
   return ctx;
 }
 
@@ -158,6 +164,13 @@ function makeBrown(seconds){
 }
 
 const volumeGain=()=>state.volume**2*1.4;
+
+// iOS Safari routes Web Audio through the ringer: with the silent switch on, the
+// music "plays" without a sound. Music the visitor switched on is playback audio
+// (like a video), so it ignores the switch; effects alone stay ambient and respect it.
+function setSession(){
+  try{if(navigator.audioSession)navigator.audioSession.type=state.music?'playback':'ambient'}catch{}
+}
 
 // ── Voices ───────────────────────────────────────────────────────────────
 // Every scheduled music source is tracked so it can be cut when music stops.
@@ -305,7 +318,9 @@ function scheduleBar(t){
     const r=Math.random();mode=section==='float'?(r<.45?'comp':r<.85?'motif':'arp'):(r<.25?'comp':r<.85?'motif':'arp');
     if(!motif.length||chance(.7))motif=newMotif();
   }
-  if(section==='float'&&chance(.5)&&mode!=='comp')comp(chord,t,0,.32);
+  // The very first bar strikes a chord on the downbeat, so switching music on is
+  // heard at once rather than after a pad has slowly swelled in.
+  if(section==='float'&&mode!=='comp'&&(n===0||chance(.5)))comp(chord,t,0,n===0?.45:.32);
   if(mode==='comp'){
     if(k%2===0||chance(.3))comp(chord,t,pick([0,0,2,3]),.4);
     if(chance(.35))keyNote(pool[pool.length-1-Math.floor(Math.random()*3)],stepTime(t,pick([6,8,10])),.5,STEP*4);
@@ -347,7 +362,7 @@ function startMusic(){
   musicOn=true;
   const now=ctx.currentTime;
   // Turned back on before the old bar finished: carry on from where it was.
-  if(!(nextBarTime>now&&nextBarTime<now+BAR+.5)){barCount=0;section='float';motif=[];progression=0;nextBarTime=now+.12}
+  if(!(nextBarTime>now&&nextBarTime<now+BAR+.5)){barCount=0;section='float';motif=[];progression=0;nextBarTime=now+.05}
   if(!(nextCarTime>now))nextCarTime=now+rand(4,9);
   startAmbience();
   if(!timer)tick();
@@ -363,12 +378,12 @@ function stopMusic(){
 }
 
 // ── Levels and lifecycle ─────────────────────────────────────────────────
-function applyLevels(){
+function applyLevels(rise=.9){
   if(!ctx)return;
   const now=ctx.currentTime,a=AREAS[area],on=state.music?1:0;
   nodes.master.gain.setTargetAtTime(volumeGain(),now,.05);
   nodes.musicGate.gain.cancelScheduledValues(now);
-  nodes.musicGate.gain.setTargetAtTime(on*a.music,now,on?.9:.25);
+  nodes.musicGate.gain.setTargetAtTime(on*a.music,now,on?rise:.25);
   nodes.ambGate.gain.cancelScheduledValues(now);
   nodes.ambGate.gain.setTargetAtTime(on*a.amb,now,on?.9:.25);
   nodes.wall.frequency.setTargetAtTime(a.wall,now,.7);
@@ -376,7 +391,8 @@ function applyLevels(){
 function apply(){
   renderUI();
   if(!ctx)return;
-  applyLevels();
+  setSession();
+  applyLevels(.2);
   if(state.music)startMusic();else stopMusic();
   clearTimeout(suspendTimer);suspendTimer=null;
   if(anythingOn()){

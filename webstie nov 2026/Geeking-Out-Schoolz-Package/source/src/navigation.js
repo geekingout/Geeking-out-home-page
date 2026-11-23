@@ -61,6 +61,26 @@ const point = (x, z) => ({ x: ORIGIN_X + x * CELL, z: ORIGIN_Z + z * CELL });
 const cell = p => ({ x: Math.round((p.x - ORIGIN_X) / CELL), z: Math.round((p.z - ORIGIN_Z) / CELL) });
 const walkable = (x, z) => { const p = point(x, z); return canStand(p.x, p.z, .34); };
 
+// The grid route zigzags in 45° steps every 45 cm, and a walker following it
+// slows and swings at each corner, which reads as stutter. String-pulling keeps
+// only the corners that matter: from each kept point, jump to the farthest later
+// waypoint reachable in a straight line at walking clearance (checked every 5 cm).
+function clearLine(a, b, radius = .3) {
+  const steps = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.z - a.z) / .05));
+  for (let i = 1; i <= steps; i++) if (!canStand(a.x + (b.x - a.x) * i / steps, a.z + (b.z - a.z) * i / steps, radius)) return false;
+  return true;
+}
+export function smoothPath(start, path) {
+  const out = [];
+  let from = start, i = 0;
+  while (i < path.length) {
+    let j = path.length - 1;
+    while (j > i && !clearLine(from, path[j])) j--;
+    out.push(path[j]); from = path[j]; i = j + 1;
+  }
+  return out;
+}
+
 export function findPath(start, goal) {
   if (!canStand(goal.x, goal.z, .34)) return [];
   const first = cell(start);
@@ -93,7 +113,7 @@ export function findPath(start, goal) {
         if (!cursor) return [];
       }
       path.push({ x: goal.x, z: goal.z });
-      return path;
+      return smoothPath(start, path);
     }
     closed.add(ck);
     for (const [dx,dz] of directions) {

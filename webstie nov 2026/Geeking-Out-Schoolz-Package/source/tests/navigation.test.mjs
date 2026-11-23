@@ -27,6 +27,14 @@ test('each destination can route to every other destination around furniture',()
   }
 });
 
+test('routes are string-pulled: a few straight legs, not a 45° grid zigzag',()=>{
+  // Front door to the studio crosses the whole store; on the raw 45 cm grid it was ~50 waypoints.
+  const path=findPath({x:2.2,z:6.2},{x:-1.6,z:-16.9});
+  assert.ok(path.length>0&&path.length<=8,`${path.length} waypoints`);
+  // Open floor to open floor in plain sight is one straight leg.
+  assert.equal(findPath({x:0,z:-1.2},{x:0,z:-9}).length,1);
+});
+
 test('unreachable destinations outside the map return no route',()=>{
   assert.deepEqual(findPath(destinations.outside,{x:500,z:500}),[]);assert.deepEqual(findPath(destinations.entrance,{x:0,z:-13}),[]);
 });

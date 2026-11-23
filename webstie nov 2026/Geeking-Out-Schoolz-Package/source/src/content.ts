@@ -205,6 +205,7 @@ export const SOCIAL = [
     { label: 'LinkedIn', href: 'https://www.linkedin.com/company/geeking-out' },
     { label: 'Discord', href: 'https://discord.gg/qBzwhed3PB' },
     { label: 'PayPal', href: 'https://www.paypal.me/geekingout' },
+    { label: 'Stripe', href: 'https://stripe.com/@geekingout' },
     { label: 'YouTube', href: 'https://www.youtube.com/channel/UCf3hpUGNU7ZFwTp6KW5L7dQ' },
 ];
 

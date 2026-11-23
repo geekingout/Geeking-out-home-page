@@ -94,16 +94,16 @@ export async function mountWalkScene(stage){
     on(document,'site-theme-change',applyTheme);applyTheme();
     // Draw the actual world immediately. Textured people, surfaces and city
     // lighting arrive progressively; there is no image standing in for 3D.
-    preloadCharacters().then(()=>{needsFrame=true}).catch(error=>console.warn('Some store characters could not load.',error));
-    preloadRealMaterials().then(()=>{if(!disposed){stage.dataset.materials=String(applyRealMaterials(scene));needsFrame=true}}).catch(error=>console.warn('Some store surface maps could not load.',error));
+    const progressiveLoads=[];progressiveLoads.push(preloadCharacters().then(()=>{needsFrame=true}).catch(error=>console.warn('Some store characters could not load.',error)));
+    progressiveLoads.push(preloadRealMaterials().then(()=>{if(!disposed){stage.dataset.materials=String(applyRealMaterials(scene));needsFrame=true}}).catch(error=>console.warn('Some store surface maps could not load.',error)));
     const pmrem=new THREE.PMREMGenerator(renderer),room=new RoomEnvironment();
     scene.environment=pmrem.fromScene(room,.04).texture;room.dispose();
-    new HDRLoader().loadAsync('/pbr/urban-courtyard-512.hdr').then(city=>{
+    progressiveLoads.push(new HDRLoader().loadAsync('/pbr/urban-courtyard-512.hdr').then(city=>{
       if(disposed){city.dispose();return}
       city.mapping=THREE.EquirectangularReflectionMapping;citySky=city;
       scene.environment?.dispose();scene.environment=pmrem.fromEquirectangular(city).texture;
       scene.environmentRotation.y=.5;scene.backgroundRotation.y=.5;applyTheme();
-    }).catch(()=>{}).finally(()=>pmrem.dispose());
+    }).catch(()=>{}).finally(()=>pmrem.dispose()));
     world=createWorld(scene);
     const stationNav=stage.querySelector('.world-station-links');
     const stationCue=stage.querySelector('.world-station-cue');
@@ -189,13 +189,32 @@ export async function mountWalkScene(stage){
       }
     }
 
+    const AO_BLEND=.72;let aoBlend=AO_BLEND;
     if(!mobile.matches&&stage.clientWidth>=850&&(navigator.deviceMemory||8)>=6){
       composer=new EffectComposer(renderer);composer.addPass(new RenderPass(scene,camera));
-      occlusion=new StoreAmbientOcclusion(scene,camera,1,1);occlusion.blendIntensity=.72;occlusion.updateGtaoMaterial({radius:.38,thickness:.8,distanceExponent:1.6,samples:8});occlusion.updatePdMaterial({radius:5,samples:8});composer.addPass(occlusion);
+      occlusion=new StoreAmbientOcclusion(scene,camera,1,1);occlusion.blendIntensity=AO_BLEND;occlusion.updateGtaoMaterial({radius:.38,thickness:.8,distanceExponent:1.6,samples:8});occlusion.updatePdMaterial({radius:5,samples:8});composer.addPass(occlusion);
       antialias=new SMAAPass();composer.addPass(antialias);output=new OutputPass();composer.addPass(output);
     }
     // Lens: baseFov follows the layout; zoom narrows it for the push-in before a panel opens.
     let baseFov=54,zoom=1,focusAnim=null;
+    // Adaptive quality: a machine that can't hold ~40fps steps its resolution down in
+    // quarter steps toward 1x, then drops ambient occlusion — a slightly softer image
+    // instead of a store that lags. Only ever down, never back up, so it can't oscillate.
+    // It is judged on the median frame of each second, so texture uploads and model arrivals
+    // (single long frames) don't count, and only once the progressive loads have settled.
+    let pixelRatio=renderer.getPixelRatio(),aoOff=false,perfStart=0,perfLast=0,perfSlow=0,loadsSettled=false;
+    const perfFrames=[];
+    stage.dataset.pixelRatio=String(pixelRatio);
+    Promise.allSettled(progressiveLoads).then(()=>setTimeout(()=>{loadsSettled=true},2500));
+    function adaptQuality(time,measuring){
+      if(!measuring||!loadsSettled){perfStart=0;return}
+      if(!perfStart){perfStart=perfLast=time;perfFrames.length=0;return}
+      perfFrames.push(time-perfLast);perfLast=time;if(time-perfStart<1000)return;
+      perfFrames.sort((a,b)=>a-b);const median=perfFrames[perfFrames.length>>1];perfStart=time;perfFrames.length=0;
+      perfSlow=median>25?perfSlow+1:0;if(perfSlow<2)return;perfSlow=0;
+      if(pixelRatio>1){pixelRatio=Math.max(1,pixelRatio-.25);renderer.setPixelRatio(pixelRatio);composer?.setPixelRatio(pixelRatio);resize();stage.dataset.pixelRatio=String(pixelRatio)}
+      else if(occlusion&&!aoOff){aoOff=true;stage.dataset.occlusion='off'}
+    }
     const resize=()=>{const {width,height}=stage.getBoundingClientRect();if(!width||!height)return;renderer.setSize(width,height);camera.aspect=width/height;baseFov=width<650?64:54;camera.fov=baseFov*zoom;camera.updateProjectionMatrix();if(composer){composer.setSize(width,height);occlusion.setSize(Math.ceil(width*.8),Math.ceil(height*.8));occlusion.enabled=width>=850;}needsFrame=true;};
     const ro=new ResizeObserver(resize);ro.observe(stage);cleanup.push(()=>ro.disconnect());resize();
     const observer=new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;if(!visible)clearInput();lastTime=0},{threshold:.03});observer.observe(stage);cleanup.push(()=>observer.disconnect());
@@ -277,15 +296,26 @@ export async function mountWalkScene(stage){
       if(tour.active)endTour();
       return walkTo({x:floorHit.x,z:floorHit.z});
     }
+    // Eased steering: the turn slows as it closes on its heading (an exponential
+    // approach, never faster than maxRate), so the camera settles instead of snapping.
+    const ease=(err,dt,rate,maxRate)=>Math.sign(err)*Math.min(Math.abs(err),Math.max(.2*dt,Math.min(maxRate*dt,Math.abs(err)*(1-Math.exp(-rate*dt)))));
+    const lookAngles=look=>{const dx=look.x-camera.position.x,dz=look.z-camera.position.z;return {yaw:Math.atan2(-dx,-dz),pitch:THREE.MathUtils.clamp(Math.atan2(look.y-camera.position.y,Math.hypot(dx,dz)),-.5,.4)}};
     function followAuto(dt){
       if(auto.path.length){
         const next=auto.path[0],dx=next.x-camera.position.x,dz=next.z-camera.position.z,dist=Math.hypot(dx,dz);
         if(dist<.14){auto.path.shift();if(!auto.path.length){marker.visible=false;if(!auto.look){const done=auto.done;auto.done=null;done?.()}}return}
-        const err=angleDelta(Math.atan2(-dx,-dz),yaw);
-        yaw=targetYaw=yaw+THREE.MathUtils.clamp(err,-4.2*dt,4.2*dt);
-        pitch=targetPitch=pitch+THREE.MathUtils.clamp(.03-pitch,-dt,dt);
-        if(Math.abs(err)<1.1){
-          const speed=WALK_SPEED*(auto.tour?1.35:1.15)*Math.min(1,dist/.6+.4),k=Math.min(dist,speed*dt)/dist;
+        // Speed follows the distance left to the destination, not to the next waypoint,
+        // so the walk is one glide that slows once, at the end.
+        let remaining=dist;for(let i=1;i<auto.path.length;i++)remaining+=Math.hypot(auto.path[i].x-auto.path[i-1].x,auto.path[i].z-auto.path[i-1].z);
+        const moveErr=angleDelta(Math.atan2(-dx,-dz),yaw);
+        // On the final approach the head turns to the stop's subject while the feet finish
+        // the walk, so arriving and looking are one motion rather than walk, stop, turn.
+        const approach=auto.look&&auto.path.length===1&&remaining<1.6;
+        const face=approach?lookAngles(auto.look):{yaw:yaw+moveErr,pitch:.03};
+        yaw=targetYaw=yaw+ease(angleDelta(face.yaw,yaw),dt,approach?4:7,4.2);
+        pitch=targetPitch=pitch+ease(face.pitch-pitch,dt,4,1.2);
+        if(approach||Math.abs(moveErr)<1.1){
+          const speed=WALK_SPEED*(auto.tour?1.35:1.15)*Math.min(1,remaining/1.2+.25),k=Math.min(dist,speed*dt)/dist;
           const moved=slideMove(camera.position,dx*k,dz*k);
           if(Math.hypot(moved.x-camera.position.x,moved.z-camera.position.z)<1e-4){auto.stuck+=dt;if(auto.stuck>.7)cancelAuto()}else auto.stuck=0;
           camera.position.x=moved.x;camera.position.z=moved.z;
@@ -293,10 +323,9 @@ export async function mountWalkScene(stage){
         return;
       }
       if(auto.look){
-        const {x,y,z}=auto.look,dx=x-camera.position.x,dz=z-camera.position.z;
-        const err=angleDelta(Math.atan2(-dx,-dz),yaw),pitchErr=THREE.MathUtils.clamp(Math.atan2(y-camera.position.y,Math.hypot(dx,dz)),-.5,.4)-pitch;
-        yaw=targetYaw=yaw+THREE.MathUtils.clamp(err,-3*dt,3*dt);pitch=targetPitch=pitch+THREE.MathUtils.clamp(pitchErr,-1.2*dt,1.2*dt);
-        if(Math.abs(err)<.015&&Math.abs(pitchErr)<.015){auto.look=null;const done=auto.done;auto.done=null;done?.()}
+        const face=lookAngles(auto.look),err=angleDelta(face.yaw,yaw),pitchErr=face.pitch-pitch;
+        yaw=targetYaw=yaw+ease(err,dt,5,3);pitch=targetPitch=pitch+ease(pitchErr,dt,5,1.2);
+        if(Math.abs(err)<.02&&Math.abs(pitchErr)<.02){auto.look=null;const done=auto.done;auto.done=null;done?.()}
       }
     }
 
@@ -420,11 +449,23 @@ export async function mountWalkScene(stage){
       if(!visible||document.hidden||stage.dataset.failed==='true'){lastTime=0;return}
       const paused=suspended();
       if(paused&&!needsFrame){lastTime=0;return}
-      if(mobile.matches&&!needsFrame&&time-lastDraw<32)return;
+      // Phones idle at 30fps to save battery, but a moving camera always gets every frame.
+      const moving=!paused&&Boolean(auto.path.length||auto.look||focusAnim||keys.size||moves.size||(input.down&&input.dragged));
+      if(mobile.matches&&!needsFrame&&!moving&&time-lastDraw<32)return;
+      adaptQuality(time,!paused&&lastTime>0&&(moving||!mobile.matches));
       const dt=paused?0:lastTime?Math.min((time-lastTime)/1000,.1):1/60;lastTime=paused?0:time;lastDraw=time;
       const axes=paused?{forward:0,turn:0}:readWalkAxes(keys,moves);
       const beforeX=camera.position.x,beforeZ=camera.position.z;
-      if(occlusion)occlusion.enabled=stage.clientWidth>=850&&!axes.forward&&!axes.turn;
+      // Ambient occlusion is the costliest pass, and its noise shimmers on a moving
+      // camera: it fades out while the view moves (keys, touch pad, tap-to-walk, the
+      // tour, the push-in) and back in once it settles, rather than popping.
+      if(occlusion){
+        const aoTarget=stage.clientWidth>=850&&!moving&&!aoOff?AO_BLEND:0;
+        aoBlend+=(aoTarget-aoBlend)*Math.min(1,(dt||1/60)*(aoTarget?3:10));
+        if(Math.abs(aoTarget-aoBlend)<.005)aoBlend=aoTarget;
+        occlusion.blendIntensity=aoBlend;occlusion.enabled=aoBlend>.005;
+        if(aoBlend!==aoTarget)needsFrame=true;
+      }
       const step=walkStep(axes,yaw,dt);
       yaw=targetYaw=step.yaw;
       if(step.dx||step.dz){const next=slideMove(camera.position,step.dx,step.dz);camera.position.x=next.x;camera.position.z=next.z}
