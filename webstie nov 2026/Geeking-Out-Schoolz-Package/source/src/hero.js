@@ -1,4 +1,5 @@
 import './hero.css';
+import { mountWelcome } from './welcome.js';
 
 export const heroMarkup = `<div class="world-stage" aria-label="Walk through our NYC-inspired virtual storefront">
   <div class="world-canvas" aria-label="3D store view"></div>
@@ -16,6 +17,8 @@ export function mountHero(){
   if(!container)return;
   if(!container.querySelector('.world-stage'))container.innerHTML=heroMarkup;
   const stage=container.querySelector('.world-stage');
+  // Plain HTML, so first-time visitors read where they are while the scene is still loading.
+  mountWelcome(stage);
   import('./walk-scene.js').then(({mountWalkScene})=>mountWalkScene(stage)).catch(error=>{
     console.error('Unable to load the storefront scene:',error);
     stage.dataset.failed='true';
