@@ -1,33 +1,60 @@
 import './concierge.css';
+import { validateContact, sendLead, conversationSummary } from './lead.js';
 
-const session = { messages: [], draft: '', draftMode: 'text', readControls: false };
+// Lead-first (2026-12-04): visitors are not clients yet, so the panel asks one
+// question and, once the guide has answered, offers a name-and-email card that
+// sends the conversation itself to the team. Everything else stays out of view.
+const session = { messages: [], draft: '', draftMode: 'text', openedAt: 0, lead: { state: 'hidden', name: '', email: '', sentTo: '', sentName: '' } };
 const mounts = new WeakMap();
 // The one off-site destination the guide may offer: Schoolz, for school visitors. Opens in a new tab.
 const allowedExternal = new Set(['https://schoolz.me']);
 const allowedPaths = new Set(['/', '/services/', '/products/', '/team/', '/about/', '/testimonials/', '/connect/', '/philosophy/', '/process/', '/faq/', '/arcade/', '/contact/', '/terms/', '/privacy/', '/concierge/']);
+// Starters name the visitor's problem, not our menu, and send at once.
 const suggestions = [
-  ['Find a starting point', 'Which services are a good place to start for my business?'],
-  ['Automate a workflow', 'What kinds of business workflows can Geeking Out automate?'],
-  ['Explore our products', 'Give me a quick overview of your products and who they are for.'],
-  ['Start a project', 'How do I start a project with your team?'],
+  ['Automate a workflow', 'We have a repetitive workflow we want to automate. Where would you start?'],
+  ['Build an app or site', 'I need a website or app built. How would you approach it?'],
+  ['Add AI to my business', 'How could AI agents help a business like mine?'],
 ];
+const HEADING = 'What are you trying to build?';
+const FOLLOW_UP = 'Ask a follow-up';
+// The CMS form pipeline silently drops a submission made under 3 s after the
+// form opened (its bot speed trap). A fast visitor with autofill must not lose
+// a lead to it, so a quick send waits out the difference; the elapsed time it
+// reports is still the real one.
+const MIN_FILL_MS = 3200;
+const COUNT_FROM = 1800;
 const escape = value => String(value).replace(/[&<>"']/g, character => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[character]));
-const guideIcon = '<svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect x="5" y="9" width="22" height="16" rx="6"/><path d="M16 5v4M11 16h2M19 16h2M11 29h10"/><circle cx="16" cy="4" r="1"/></svg>';
 const micIcon = '<svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><rect x="7" y="2" width="6" height="11" rx="3"/><path d="M4 9v1a6 6 0 0 0 12 0V9M10 16v3M7 19h6"/></svg>';
 
 export function renderConcierge() {
-  return `<section class="store-panel concierge-panel" data-concierge aria-label="Ask the Geeking Out concierge">
-    <p class="concierge-lead">Ask about our services, products, or pricing — or describe your project and the guide will point you the right way.</p>
+  return `<section class="store-panel concierge-panel" data-concierge data-started="false" aria-label="Ask the Geeking Out concierge">
     <div class="concierge-log" data-concierge-log role="log" aria-label="Conversation" aria-live="polite" aria-relevant="additions" aria-atomic="false" tabindex="0"></div>
     <div class="concierge-typing" data-concierge-typing hidden aria-hidden="true"><span></span><span></span><span></span><small>Thinking through your question…</small></div>
     <nav class="concierge-result-links" data-concierge-result-links aria-label="Suggested places in the store" hidden></nav>
-    <form class="concierge-form" data-concierge-form><label for="concierge-question">Your question</label><textarea id="concierge-question" name="question" rows="3" maxlength="2000" enterkeyhint="send" placeholder="What are you curious about?" aria-describedby="concierge-input-help concierge-count" required></textarea><div class="concierge-input-meta"><span id="concierge-input-help">Enter to send · Shift + Enter for a new line</span><span id="concierge-count" data-concierge-count>0 / 2000</span></div><div class="concierge-compose-actions"><div class="concierge-voice-actions"><button class="concierge-secondary" type="button" data-concierge-mic aria-describedby="concierge-voice-help" hidden>${micIcon}<span data-concierge-mic-label>Use voice</span></button><button class="concierge-text-button" type="button" data-concierge-cancel-voice hidden>Cancel dictation</button></div><button class="concierge-send" type="submit" data-concierge-send>Send <span aria-hidden="true">↗</span></button></div></form>
+    <section class="concierge-leadcard" data-concierge-leadcard aria-labelledby="concierge-lead-title" hidden>
+      <form data-concierge-leadform novalidate>
+        <div class="concierge-leadcard-head"><p class="concierge-leadcard-title" id="concierge-lead-title">Want the team to take a look?</p><button class="concierge-text-button" type="button" data-concierge-lead-dismiss>Not now</button></div>
+        <p class="concierge-leadcard-sub">We’ll send them this conversation, so there’s nothing to retype.</p>
+        <div class="concierge-leadcard-fields">
+          <div><label class="concierge-sr" for="concierge-lead-name">Your name</label><input id="concierge-lead-name" name="name" autocomplete="name" maxlength="120" placeholder="Your name" required aria-describedby="concierge-lead-name-error"><span class="concierge-field-error" id="concierge-lead-name-error" data-concierge-lead-error="name"></span></div>
+          <div><label class="concierge-sr" for="concierge-lead-email">Email address</label><input id="concierge-lead-email" name="email" type="email" inputmode="email" autocomplete="email" maxlength="254" placeholder="you@company.com" required aria-describedby="concierge-lead-email-error"><span class="concierge-field-error" id="concierge-lead-email-error" data-concierge-lead-error="email"></span></div>
+          <button class="concierge-lead-send" type="submit" data-concierge-lead-send>Have someone reach out</button>
+        </div>
+        <div class="concierge-honeypot" aria-hidden="true"><label for="concierge-lead-website">Website</label><input id="concierge-lead-website" name="website" tabindex="-1" autocomplete="off"></div>
+        <p class="concierge-lead-status" data-concierge-lead-status role="status" aria-live="polite"></p>
+      </form>
+      <p class="concierge-leadcard-done" data-concierge-lead-done tabindex="-1" hidden></p>
+    </section>
+    <form class="concierge-form" data-concierge-form>
+      <label class="concierge-heading" for="concierge-question" data-concierge-heading>${HEADING}</label>
+      <p class="concierge-sub">Our AI guide answers right away. Someone from the team can follow up if you’d like.</p>
+      <div class="concierge-field"><textarea id="concierge-question" name="question" rows="3" maxlength="2000" enterkeyhint="send" placeholder="Describe your project or ask a question" aria-describedby="concierge-input-help" required></textarea><button class="concierge-mic" type="button" data-concierge-mic aria-label="Dictate your question" title="Dictate your question" aria-pressed="false" hidden>${micIcon}</button></div>
+      <span class="concierge-sr" id="concierge-input-help">Enter to send. Shift and Enter for a new line.</span>
+      <div class="concierge-compose-actions"><span class="concierge-count" data-concierge-count aria-live="polite" hidden></span><button class="concierge-text-button" type="button" data-concierge-cancel-voice hidden>Cancel dictation</button><button class="concierge-send" type="submit" data-concierge-send>Ask <span aria-hidden="true">↗</span></button></div>
+    </form>
     <p class="concierge-status" data-concierge-status role="status" aria-live="polite" aria-atomic="true"></p>
-    <div class="concierge-empty" data-concierge-empty><p>Not sure where to start?</p><div class="concierge-starters">${suggestions.map(([label, question]) => `<button type="button" data-concierge-starter="${escape(question)}">${escape(label)}</button>`).join('')}</div></div>
-    <div class="concierge-audio-settings"><label data-concierge-read-option hidden><input type="checkbox" data-concierge-read-toggle> Show read-aloud controls</label><button class="concierge-text-button" type="button" data-concierge-stop-reading hidden>Stop reading</button></div>
-    <p class="concierge-voice-note" id="concierge-voice-help" data-concierge-voice-note>Checking voice options…</p>
-    <div class="concierge-fineprint"><p class="concierge-disclosure">AI answers can be mistaken. Messages are sent to Anthropic. <a href="/privacy/">Privacy policy</a></p><span class="concierge-session-note">Chat clears when you reload.</span><button type="button" class="concierge-text-button" data-concierge-clear>Clear conversation</button></div>
-    <nav class="concierge-shortcuts" aria-label="Explore without chatting"><a href="/services/">Services</a><a href="/products/">Products</a><a class="concierge-shortcut-team" href="/contact/">Talk to the team <span aria-hidden="true">↗</span></a></nav>
+    <div class="concierge-starters" data-concierge-empty>${suggestions.map(([label, question]) => `<button type="button" data-concierge-starter="${escape(question)}">${escape(label)}</button>`).join('')}</div>
+    <div class="concierge-fineprint"><span>AI answers can be wrong. Messages go to Anthropic.</span><a href="/privacy/">Privacy</a><button type="button" class="concierge-text-button" data-concierge-talk hidden>Talk to a person</button><button type="button" class="concierge-text-button" data-concierge-stop-reading hidden>Stop reading</button><button type="button" class="concierge-text-button" data-concierge-clear hidden>Start over</button></div>
   </section>`;
 }
 
@@ -64,34 +91,56 @@ export function mountConcierge(host) {
   const root = host?.matches?.('[data-concierge]') ? host : host?.querySelector?.('[data-concierge]');
   if (!root) return () => {};
   mounts.get(root)?.();
+  if (!session.openedAt) session.openedAt = Date.now();
   const find = key => root.querySelector(`[data-concierge-${key}]`);
-  const log = find('log'), form = find('form'), input = form.querySelector('textarea');
+  const log = find('log'), form = find('form'), input = form.querySelector('textarea'), heading = find('heading');
   const status = find('status'), send = find('send'), empty = find('empty'), typing = find('typing');
-  const count = find('count'), resultLinks = find('result-links'), mic = find('mic'), micLabel = find('mic-label');
-  const cancelVoice = find('cancel-voice'), readToggle = find('read-toggle'), stopReading = find('stop-reading');
+  const count = find('count'), resultLinks = find('result-links'), mic = find('mic');
+  const cancelVoice = find('cancel-voice'), stopReading = find('stop-reading'), clear = find('clear'), talk = find('talk');
+  const leadCard = find('leadcard'), leadForm = find('leadform'), leadSend = find('lead-send'), leadStatus = find('lead-status'), leadDone = find('lead-done');
+  const leadName = leadForm.elements.name, leadEmail = leadForm.elements.email, leadTrap = leadForm.elements.website;
   const Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
   const speechOutput = Boolean(window.speechSynthesis && window.SpeechSynthesisUtterance);
-  let disposed = false, pending = null, recognition = null, listening = false, draftMode = session.draftMode;
+  let disposed = false, pending = null, recognition = null, listening = false, draftMode = session.draftMode, leadSending = false;
   let voiceBase = '', voiceBaseMode = 'text', voiceTranscript = '', voiceError = false, utterance = null;
   const listeners = [];
   const on = (element, event, callback) => { element.addEventListener(event, callback); listeners.push(() => element.removeEventListener(event, callback)); };
   const announce = (message, error = false) => { if (disposed) return; status.textContent = message; status.dataset.error = String(error); };
-  const saveDraft = () => { session.draft = input.value; session.draftMode = draftMode; count.textContent = `${input.value.length} / 2000`; };
+  const saveDraft = () => {
+    session.draft = input.value; session.draftMode = draftMode;
+    count.hidden = input.value.length < COUNT_FROM; count.textContent = `${input.value.length} / 2000`;
+  };
   const scrollLog = () => { log.scrollTop = log.scrollHeight; };
+  const renderLead = () => {
+    const { lead } = session, started = session.messages.length > 0;
+    leadCard.hidden = !started || !(lead.state === 'open' || lead.state === 'sent');
+    leadForm.hidden = lead.state === 'sent';
+    leadDone.hidden = lead.state !== 'sent';
+    if (lead.state === 'sent') leadDone.textContent = `Thanks, ${lead.sentName}. The team has this conversation and will write to ${lead.sentTo}.`;
+    talk.hidden = !started || lead.state !== 'dismissed';
+    leadSend.disabled = leadSending;
+    leadSend.textContent = leadSending ? 'Sending…' : 'Have someone reach out';
+  };
   const updateBusy = () => {
-    const busy = Boolean(pending);
+    const busy = Boolean(pending), started = session.messages.length > 0 || busy;
     input.disabled = busy || listening;
     send.disabled = listening;
-    send.textContent = busy ? 'Stop reply' : 'Send ↗';
+    send.innerHTML = busy ? 'Stop' : 'Ask <span aria-hidden="true">↗</span>';
     send.setAttribute('aria-label', busy ? 'Stop reply request' : 'Send question');
     mic.disabled = busy;
     mic.setAttribute('aria-pressed', String(listening));
-    micLabel.textContent = listening ? 'Finish dictation' : 'Use voice';
+    const micLabel = listening ? 'Finish dictation' : 'Dictate your question';
+    mic.setAttribute('aria-label', micLabel); mic.title = micLabel;
     cancelVoice.hidden = !listening;
     typing.hidden = !busy;
     root.dataset.busy = String(busy);
-    empty.hidden = session.messages.length > 0 || busy;
+    root.dataset.started = String(started);
+    heading.textContent = started ? FOLLOW_UP : HEADING;
+    input.placeholder = started ? 'Ask a follow-up' : 'Describe your project or ask a question';
+    empty.hidden = started;
+    clear.hidden = session.messages.length === 0;
     root.querySelectorAll('[data-concierge-starter]').forEach(button => button.disabled = busy || listening);
+    renderLead();
   };
   const focusComposer = () => { if (document.activeElement === document.body || form.contains(document.activeElement)) input.focus({ preventScroll: true }); };
   const appendLinks = (parent, links) => {
@@ -105,7 +154,7 @@ export function mountConcierge(host) {
     article.append(speaker, body);
     if (message.role === 'assistant') {
       if (message.links?.length) { const links = document.createElement('nav'); links.className = 'concierge-message-links'; links.setAttribute('aria-label', 'Places mentioned in this reply'); appendLinks(links, message.links); article.append(links); }
-      if (speechOutput && index !== null) { const read = document.createElement('button'); read.type = 'button'; read.className = 'concierge-read'; read.dataset.conciergeRead = String(index); read.textContent = 'Read reply'; read.hidden = !session.readControls; article.append(read); }
+      if (speechOutput && index !== null) { const read = document.createElement('button'); read.type = 'button'; read.className = 'concierge-read'; read.dataset.conciergeRead = String(index); read.textContent = 'Read aloud'; article.append(read); }
     }
     log.append(article); return article;
   };
@@ -132,22 +181,25 @@ export function mountConcierge(host) {
     input.value = request.text; draftMode = request.mode; saveDraft(); updateBusy();
     if (reason !== 'closed') { announce(reason === 'timeout' ? 'This reply took too long. Your question is ready to try again.' : 'Request stopped. Your question is ready to edit.', reason === 'timeout'); focusComposer(); }
   };
+  const leadError = (field, message = '') => {
+    const target = leadForm.querySelector(`[data-concierge-lead-error="${field}"]`); if (target) target.textContent = message;
+    const control = field === 'name' ? leadName : leadEmail; control.setAttribute('aria-invalid', String(Boolean(message)));
+  };
 
   input.value = session.draft; saveDraft();
+  leadName.value = session.lead.name; leadEmail.value = session.lead.email;
   // Restore the log silently; only genuinely new turns should be announced.
   log.setAttribute('aria-live', 'off'); session.messages.forEach(appendMessage); log.setAttribute('aria-live', 'polite');
   mic.hidden = !Speech;
-  find('voice-note').textContent = Speech ? 'Voice is optional. Your browser may use its own transcription service. Review the text before sending.' : 'Voice input is not supported in this browser. You can type your question instead.';
-  find('read-option').hidden = !speechOutput; readToggle.checked = session.readControls;
   updateBusy(); scrollLog();
 
   on(input, 'input', () => { if (!input.value.trim()) draftMode = 'text'; saveDraft(); });
   on(input, 'keydown', event => { if (event.key === 'Enter' && !event.shiftKey && !event.isComposing && event.keyCode !== 229) { event.preventDefault(); form.requestSubmit(); } });
   on(root, 'click', event => {
     const starter = event.target.closest?.('[data-concierge-starter]');
-    if (starter && root.contains(starter) && !pending && !listening) { input.value = starter.dataset.conciergeStarter; draftMode = 'text'; saveDraft(); announce('Edit the question if you like, then choose Send.'); input.focus({ preventScroll: true }); }
+    if (starter && root.contains(starter) && !pending && !listening) { input.value = starter.dataset.conciergeStarter; draftMode = 'text'; saveDraft(); form.requestSubmit(); return; }
     const read = event.target.closest?.('[data-concierge-read]');
-    if (!read || !root.contains(read) || !speechOutput || !session.readControls) return;
+    if (!read || !root.contains(read) || !speechOutput) return;
     const message = session.messages[Number(read.dataset.conciergeRead)]; if (!message || message.role !== 'assistant') return;
     cancelSpeech();
     const voice = new window.SpeechSynthesisUtterance(message.content); utterance = voice; voice.lang = document.documentElement.lang || 'en-US'; voice.rate = 1;
@@ -160,33 +212,68 @@ export function mountConcierge(host) {
     event.preventDefault(); if (disposed || listening) return;
     if (pending) { abortRequest(); return; }
     const text = input.value.trim(); if (!text) { input.focus(); return; }
-    if (text.length > 2000) { announce('Please keep your question to 2,000 characters.', true); return; }
+    if (text.length > 2000) { announce('Keep your question to 2,000 characters.', true); return; }
     cancelSpeech(); showResultLinks([]);
     const mode = draftMode, controller = new AbortController();
     const request = { controller, text, mode, article: appendMessage({ role: 'user', content: text }), timer: null };
     pending = request; request.timer = setTimeout(() => { if (pending === request) abortRequest('timeout'); }, 45000);
-    input.value = ''; draftMode = 'text'; saveDraft(); updateBusy(); scrollLog(); announce('Sending your question to Claude Haiku…');
+    input.value = ''; draftMode = 'text'; saveDraft(); updateBusy(); scrollLog(); announce('Sending your question to the guide…');
     try {
       const response = await fetch('/api/concierge', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, credentials: 'same-origin', signal: controller.signal, body: JSON.stringify({ messages: requestMessages(text), mode }) });
       const payload = await response.json().catch(() => null);
       if (disposed || pending !== request) return;
       if (!response.ok) {
-        const fallback = response.status === 503 ? 'The concierge is not available yet. You can still explore the store or contact the team.' : response.status === 429 ? 'The concierge is busy. Please wait a moment and try again.' : 'We couldn’t get a reply. Please try again or contact the team.';
+        const fallback = response.status === 503 ? 'The guide is not available yet. You can still explore the store or contact the team.' : response.status === 429 ? 'The guide is busy. Wait a moment and try again.' : 'We couldn’t get a reply. Try again or contact the team.';
         const error = new Error(typeof payload?.error?.message === 'string' ? payload.error.message.slice(0, 500) : fallback); error.links = safeLinks(payload?.links); throw error;
       }
-      if (!payload || typeof payload.reply !== 'string' || !payload.reply.trim() || payload.reply.length > 16000) throw new Error('The reply could not be read. Please try again or contact the team.');
+      if (!payload || typeof payload.reply !== 'string' || !payload.reply.trim() || payload.reply.length > 16000) throw new Error('The reply could not be read. Try again or contact the team.');
       const assistant = { role: 'assistant', content: payload.reply.trim(), links: safeLinks(payload.links) };
       session.messages.push({ role: 'user', content: text }, assistant);
       appendMessage(assistant, session.messages.length - 1);
-      pending = null; clearTimeout(request.timer); updateBusy(); scrollLog(); announce('Reply received from Claude Haiku.'); focusComposer();
+      const offering = session.lead.state === 'hidden';
+      if (offering) session.lead.state = 'open';
+      pending = null; clearTimeout(request.timer); updateBusy(); scrollLog();
+      announce(offering ? 'Reply received. To have the team follow up, leave your name and email above the question box.' : 'Reply received.');
+      focusComposer();
     } catch (error) {
       if (disposed || pending !== request) return;
       pending = null; clearTimeout(request.timer); request.article.remove(); input.value = text; draftMode = mode; saveDraft(); updateBusy();
       showResultLinks(error.links?.length ? error.links : [{ label: 'Talk to the team', href: '/contact/' }]);
-      const message = error instanceof TypeError ? 'We couldn’t connect to the concierge. Please try again.' : error.message || 'We couldn’t connect. Please try again.';
+      const message = error instanceof TypeError ? 'We couldn’t connect to the guide. Try again.' : error.message || 'We couldn’t connect. Try again.';
       announce(controller.signal.aborted ? 'Request stopped. Your question is ready to edit.' : message, true); focusComposer();
     }
   });
+  on(leadName, 'input', () => { session.lead.name = leadName.value; leadError('name'); });
+  on(leadEmail, 'input', () => { session.lead.email = leadEmail.value; leadError('email'); });
+  on(leadForm, 'submit', async event => {
+    event.preventDefault(); if (disposed || leadSending) return;
+    const name = leadName.value.trim(), email = leadEmail.value.trim();
+    const description = conversationSummary(session.messages, { host: location.host || 'geekingout.net' });
+    const errors = validateContact({ name, email, description });
+    leadError('name', errors.name || ''); leadError('email', errors.email || ''); leadStatus.textContent = '';
+    if (errors.name || errors.email) { (errors.name ? leadName : leadEmail).focus(); return; }
+    leadSending = true; renderLead();
+    try {
+      const wait = MIN_FILL_MS - (Date.now() - session.openedAt);
+      if (wait > 0) await new Promise(resolve => setTimeout(resolve, wait));
+      const result = await sendLead({ name, email, description, elapsedMs: Date.now() - session.openedAt, website: leadTrap.value });
+      if (disposed) return;
+      if (!result.ok) {
+        leadSending = false; renderLead();
+        for (const [field, message] of Object.entries(result.fields || {})) if (field === 'name' || field === 'email') leadError(field, message);
+        leadStatus.textContent = result.fields?.description ? 'The team couldn’t take this conversation as it is. Try again, or use the contact page.' : 'Check the highlighted field.';
+        return;
+      }
+      Object.assign(session.lead, { state: 'sent', sentName: name, sentTo: email });
+      leadSending = false; renderLead(); leadDone.focus({ preventScroll: true });
+    } catch (error) {
+      if (disposed) return;
+      leadSending = false; renderLead();
+      leadStatus.textContent = error?.name === 'AbortError' ? 'Sending took too long. Your details are still here, so try again.' : (error?.message || 'We couldn’t send that just now. Try again.');
+    }
+  });
+  on(find('lead-dismiss'), 'click', () => { session.lead.state = 'dismissed'; renderLead(); announce('No problem. Choose Talk to a person whenever you want the team to follow up.'); input.focus({ preventScroll: true }); });
+  on(talk, 'click', () => { session.lead.state = 'open'; renderLead(); leadName.focus(); });
   on(mic, 'click', () => {
     if (!Speech || pending || disposed) return;
     if (recognition) { stopDictation(); return; }
@@ -195,7 +282,7 @@ export function mountConcierge(host) {
     try { active = new Speech(); } catch { announce('Voice input is not available right now. You can type instead.', true); return; }
     recognition = active; active.lang = document.documentElement.lang || 'en-US'; active.continuous = false; active.interimResults = true; active.maxAlternatives = 1;
     listening = true; updateBusy(); announce('Requesting microphone access…');
-    active.onstart = () => { if (!disposed && recognition === active) announce('Listening. Choose Finish dictation when you are done.'); };
+    active.onstart = () => { if (!disposed && recognition === active) announce('Listening. Your browser may use its own transcription service. Choose the microphone again when you are done.'); };
     active.onresult = event => {
       if (disposed || recognition !== active) return;
       voiceTranscript = Array.from(event.results).map(result => result[0]?.transcript || '').join(' ').trim();
@@ -208,21 +295,17 @@ export function mountConcierge(host) {
     };
     active.onend = () => {
       if (disposed || recognition !== active) return; recognition = null; listening = false; updateBusy();
-      if (!voiceError) announce(voiceTranscript ? 'Review the transcript, then choose Send.' : 'No speech was detected. You can try again or type instead.');
+      if (!voiceError) announce(voiceTranscript ? 'Review the transcript, then choose Ask.' : 'No speech was detected. You can try again or type instead.');
       input.focus({ preventScroll: true });
     };
     try { active.start(); } catch { recognition = null; listening = false; updateBusy(); announce('Voice input could not start. You can type your question instead.', true); }
   });
   on(cancelVoice, 'click', () => stopDictation(true));
-  on(readToggle, 'change', () => {
-    session.readControls = readToggle.checked;
-    log.querySelectorAll('[data-concierge-read]').forEach(button => button.hidden = !session.readControls);
-    if (!session.readControls) cancelSpeech();
-    announce(session.readControls ? 'Read-aloud controls enabled. Choose Read reply on an answer to hear it.' : 'Read-aloud controls hidden.');
-  });
   on(stopReading, 'click', () => { cancelSpeech(); announce('Reading stopped.'); });
-  on(find('clear'), 'click', () => {
-    abortRequest(); stopDictation(true); cancelSpeech(); session.messages.length = 0; input.value = ''; draftMode = 'text'; saveDraft(); log.replaceChildren(); showResultLinks([]); updateBusy(); announce('Conversation cleared. Ask a new question whenever you are ready.'); input.focus({ preventScroll: true });
+  on(clear, 'click', () => {
+    abortRequest(); stopDictation(true); cancelSpeech(); session.messages.length = 0;
+    if (session.lead.state !== 'sent') session.lead.state = 'hidden';
+    input.value = ''; draftMode = 'text'; saveDraft(); log.replaceChildren(); showResultLinks([]); updateBusy(); announce('Conversation cleared. Ask a new question whenever you are ready.'); input.focus({ preventScroll: true });
   });
   const cleanup = () => {
     if (disposed) return;
