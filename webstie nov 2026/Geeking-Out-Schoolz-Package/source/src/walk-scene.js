@@ -392,6 +392,9 @@ export async function mountWalkScene(stage){
     on(tourCard,'keydown',event=>{if(event.key==='Escape'){event.stopPropagation();endTour();focus()}});
     on(q('.world-tour-open'),'click',event=>{const href=q('.world-tour-open').getAttribute('href');const navigation=new CustomEvent('world-navigate',{detail:{path:href},cancelable:true});if(!document.dispatchEvent(navigation))event.preventDefault()});
     if(new URLSearchParams(location.search).get('tour')==='1')setTimeout(startTour,600);
+    // The welcome card asks for the tour before the first frame may have drawn; it starts once there is a picture.
+    let tourQueued=false;
+    on(document,'world-tour-start',()=>{if(stage.dataset.rendered==='true')startTour();else tourQueued=true});
     on(canvas,'focus',()=>keyboardReleased=false);on(canvas,'blur',clearInput);
     on(canvas,'pointerdown',event=>{if(suspended()||event.button!==0)return;focus();input.down=true;input.id=event.pointerId;input.x=input.startX=event.clientX;input.y=input.startY=event.clientY;input.dragged=false;input.type=event.pointerType;canvas.style.cursor='grabbing';capturePointer(canvas,event.pointerId)});
     on(canvas,'pointermove',event=>{
@@ -485,7 +488,7 @@ export async function mountWalkScene(stage){
       updateStationLinks();
       if(!paused&&!reduced.matches)worldTime+=dt;world.update(worldTime,paused||reduced.matches,camera.position);if(composer)composer.render(dt);else renderer.render(scene,camera);
       needsFrame=false;
-      if(stage.dataset.rendered!=='true')stage.dataset.rendered='true';
+      if(stage.dataset.rendered!=='true'){stage.dataset.rendered='true';if(tourQueued){tourQueued=false;setTimeout(startTour,400)}}
       const area=camera.position.z>0?'sidewalk':camera.position.z<-15.5?'studio':'store';if(stage.dataset.area!==area){stage.dataset.area=area;document.dispatchEvent(new CustomEvent('store-area',{detail:{area}}))}
     }
     let stride=0,wasInside=camera.position.z<.8;
