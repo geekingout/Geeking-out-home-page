@@ -1,0 +1,40 @@
+.ar-root{--ar-paper:#d6c4a2;--ar-ink:#232225;--ar-orange:#ff5a1f;font-family:Barlow,Arial,sans-serif;color:var(--ar-ink)}.ar-selector{display:flex;gap:0;border-bottom:1px solid #d9d4c9;overflow-x:auto;margin:0 0 26px;padding:0}.ar-tab{flex:1;min-width:115px;text-align:left;border:0;border-bottom:3px solid transparent;padding:17px 16px;background:none;cursor:pointer;font:600 20px 'Barlow Condensed',Arial,sans-serif;white-space:nowrap;color:#6d6b68}.ar-tab small{display:block;font:500 12px Barlow,Arial,sans-serif;letter-spacing:1.6px;margin-bottom:7px;color:#8d8b88}.ar-tab[aria-selected=true]{border-bottom-color:var(--ar-orange);color:var(--ar-ink)}.ar-layout{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(210px,1fr);gap:34px}.ar-stage{min-width:0;background:#1a191c;border-radius:7px;overflow:hidden;align-self:start;border:1px solid #3c3b3e}.ar-scorebar{display:flex;justify-content:space-between;align-items:center;color:#d6c4a2;padding:16px 20px;border-bottom:1px solid #3d3c3f;font:500 13px Barlow,Arial,sans-serif;letter-spacing:1.4px}.ar-scorebar strong{font-family:'Barlow Condensed',Arial,sans-serif;font-size:22px;letter-spacing:1px;font-weight:600;color:#ff8a5c;margin-left:9px}.ar-canvas{display:block;width:100%;height:auto;aspect-ratio:4/3;touch-action:none;background:#1a191c;outline-offset:-4px}.ar-sidebar{padding-top:7px}.ar-kicker{font-size:12px;letter-spacing:1.6px;text-transform:uppercase;color:#9b572f;margin:0 0 12px}.ar-title{font:600 clamp(28px,4vw,43px)/1.04 'Barlow Condensed',Arial,sans-serif;margin:0 0 15px}.ar-how{font-size:16px;line-height:1.7;color:#716f6c;max-width:29em;margin:0 0 23px}.ar-keys{font-size:15px;line-height:1.7;padding:16px 0;border-top:1px solid #d9d4c9;border-bottom:1px solid #d9d4c9;margin-bottom:21px}.ar-keys strong{display:block;font-size:12px;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:7px}.ar-actions{display:flex;gap:9px;flex-wrap:wrap}.ar-play,.ar-reset{font:600 16px Barlow,Arial,sans-serif;border-radius:4px;min-height:43px;padding:11px 17px;cursor:pointer}.ar-play{border:1px solid var(--ar-orange);background:var(--ar-orange);color:#d6c4a2;flex:1}.ar-play:hover{background:#e64b13}.ar-reset{border:1px solid #c9c5b9;background:none;color:var(--ar-ink)}.ar-note{font-size:13px;line-height:1.7;color:#827c75;margin:18px 0 0}.ar-status{font-size:14px;color:#72706d;min-height:1.8em;margin:15px 0 0}.ar-pad{display:flex;gap:7px;align-items:center;justify-content:center;padding:13px 15px 16px;border-top:1px solid #3d3c3f}.ar-pad button{display:grid;place-items:center;min-width:47px;min-height:44px;border:1px solid #5e5c59;background:#302f32;color:#d6c4a2;border-radius:4px;font:600 19px Barlow,Arial,sans-serif;touch-action:none;user-select:none;cursor:pointer}.ar-pad button[data-key=Space]{font-size:14px;letter-spacing:1px;padding:0 18px;margin-left:12px}.ar-pad button:active{background:#ff5a1f;border-color:#ff5a1f}.ar-root button:focus-visible,.ar-canvas:focus-visible{outline:3px solid #ff5a1f;outline-offset:4px}.ar-canvas:focus-visible{outline-offset:-4px}@media(max-width:720px){.ar-layout{grid-template-columns:1fr;gap:20px}.ar-sidebar{padding-top:0}.ar-tab{min-width:92px;padding:13px 9px;font-size:19px}.ar-tab small{font-size:12px}.ar-how{max-width:none;margin-bottom:15px}.ar-title{font-size:35px}.ar-keys{margin-bottom:15px;padding:12px 0}.ar-scorebar{padding:12px 14px}.ar-note{margin-top:12px}.ar-selector{margin-bottom:20px}}@media(prefers-reduced-motion:reduce){.ar-root *{transition:none!important}}
+.ar-stage .ar-stage-actions{padding:11px 14px;margin:0;border-bottom:1px solid #63445b;background:#211b24;gap:9px}.ar-stage-actions .ar-play,.ar-stage-actions .ar-reset{min-height:44px}.ar-stage-actions .ar-reset{color:#edcdb9;border-color:#80566d}.ar-stage-actions .ar-play{color:#17151a}
+.game-dialog[data-panel=arcade] .ar-root .ar-canvas{width:min(100%,var(--ar-fit-width,100%));height:auto;margin-inline:auto;aspect-ratio:4/3}
+.game-dialog[data-panel=arcade] .ar-selector{margin-bottom:14px}
+.game-dialog[data-panel=arcade] .ar-tab{padding:10px 12px;font-size:19px}
+.game-dialog[data-panel=arcade] .ar-tab small{margin-bottom:4px;font-size:12px}
+.game-dialog[data-panel=arcade] .ar-scorebar{padding:9px 13px}
+.game-dialog[data-panel=arcade] .ar-stage-actions{padding:8px 12px}
+.game-dialog[data-panel=arcade] .ar-pad{padding:9px;gap:5px;flex-wrap:wrap}
+.game-dialog[data-panel=arcade] .ar-pad button{min-width:44px}
+@media(min-width:721px) and (hover:hover) and (pointer:fine){.game-dialog[data-panel=arcade] .ar-pad{display:none}}
+
+/* Touch play: thumbs on both sides, no callouts or text selection on long press */
+.ar-stage{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.ar-full-toggle{display:inline-grid;place-items:center;flex:0 0 auto;width:44px;padding:0!important}
+.ar-full-toggle svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ar-pad{justify-content:space-between}
+.ar-pad:has(.ar-pad-act:empty){justify-content:center}
+.ar-pad-group{display:flex;gap:8px;align-items:center}
+.ar-pad-act:empty{display:none}
+.ar-pad[data-layout=snake] .ar-pad-move{display:grid;grid-template-columns:repeat(3,auto);gap:6px}
+.ar-pad[data-layout=snake] [data-key=ArrowUp]{grid-area:1/2}
+.ar-pad[data-layout=snake] [data-key=ArrowLeft]{grid-area:2/1}
+.ar-pad[data-layout=snake] [data-key=ArrowDown]{grid-area:2/2}
+.ar-pad[data-layout=snake] [data-key=ArrowRight]{grid-area:2/3}
+.ar-pad .ar-pad-act button[data-key=Space]{margin-left:0}
+@media (pointer:coarse){.ar-pad button,.game-dialog[data-panel=arcade] .ar-pad button{min-width:60px;min-height:56px;font-size:27px;border-radius:12px}.ar-pad button[data-key=Space],.game-dialog[data-panel=arcade] .ar-pad button[data-key=Space]{min-width:88px;font-size:16px}.game-dialog[data-panel=arcade] .ar-pad{padding:12px 16px}}
+/* Full screen: the native API where it exists, the same layout as a fixed overlay where it doesn't (iPhone Safari) */
+.ar-stage.ar-full{position:fixed;inset:0;align-self:stretch;justify-self:stretch;z-index:2147483000;display:flex;flex-direction:column;margin:0;border:0;border-radius:0;background:#141416;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);touch-action:none;overscroll-behavior:contain}
+.ar-stage.ar-full:fullscreen{width:100%;height:100%}
+.ar-root .ar-stage.ar-full .ar-canvas,.game-dialog[data-panel=arcade] .ar-root .ar-stage.ar-full .ar-canvas{flex:0 0 auto;width:var(--ar-fit-width,100%);margin:auto}
+.ar-stage.ar-full .ar-pad{padding:12px 18px 16px}
+.ar-root .ar-stage.ar-full .ar-canvas{max-width:100%}
+/* The dialog keeps its arrive animation's transform, which would trap a fixed child inside the panel */
+.game-dialog:has(.ar-stage.ar-full){transform:none!important;animation:none!important}
+html.ar-fullscreen-open,html.ar-fullscreen-open body{overflow:hidden}
+@media (orientation:landscape){.ar-stage.ar-full .ar-pad,.game-dialog[data-panel=arcade] .ar-stage.ar-full .ar-pad{position:absolute;left:0;right:0;bottom:0;justify-content:space-between;border:0;background:none;pointer-events:none;padding:0 calc(18px + env(safe-area-inset-right)) calc(18px + env(safe-area-inset-bottom)) calc(18px + env(safe-area-inset-left))}.ar-stage.ar-full .ar-pad button{pointer-events:auto}}
+
+/* Tabs size to their labels and the row scrolls, so a cabinet label never runs into the next tab. */
+.ar-tab{flex:1 0 auto}

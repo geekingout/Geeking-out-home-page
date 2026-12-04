@@ -1,0 +1,80 @@
+/* Opt-in only: the server-rendered page is always readable before this module runs. */
+:root[data-page-motion=ready] .motion-word {
+  display: inline-block;
+  transform-origin: 50% 100%;
+  backface-visibility: hidden;
+}
+:root[data-page-motion=ready] [data-motion-item=heading] { perspective: 850px; }
+:root[data-page-motion=ready] [data-motion-item=visual] { transform-origin: 50% 65%; }
+/* Signals move through the illustrated workshop; the architecture stays still. */
+:root[data-page-motion=ready] .scene-flow {
+  stroke-dasharray: 7 13;
+  animation: studio-flow 3.2s linear infinite;
+}
+:root[data-page-motion=ready] .scene-signal {
+  animation: studio-signal 3.8s cubic-bezier(.4,0,.2,1) infinite;
+}
+:root[data-page-motion=ready] .scene-node {
+  animation: studio-node 4.8s ease-in-out infinite;
+}
+:root[data-page-motion=ready] .scene-glow {
+  animation: studio-glow 4.2s ease-in-out infinite;
+}
+:root[data-page-motion=ready] .scene-signal:nth-of-type(2n),
+:root[data-page-motion=ready] .scene-node:nth-of-type(2n) { animation-delay: -1.6s; }
+:root[data-page-motion=ready] .scene-signal:nth-of-type(3n),
+:root[data-page-motion=ready] .scene-node:nth-of-type(3n) { animation-delay: -2.9s; }
+:root[data-page-motion=ready] :is(.scene-flow, .scene-signal, .scene-node, .scene-glow) { animation-play-state: paused; }
+:root[data-page-motion=ready] [data-motion-active=true] :is(.scene-flow, .scene-signal, .scene-node, .scene-glow) { animation-play-state: running; }
+:root[data-page-motion=ready][data-motion-paused=true] :is(.scene-flow, .scene-signal, .scene-node, .scene-glow) { animation-play-state: paused; }
+
+/* Deliberate hover depth follows the physical desks and signs in the hero. */
+@media (hover: hover) and (pointer: fine) {
+  :root[data-page-motion=ready] .chapter-visual .scene-art {
+    transform-origin: 50% 60%;
+    transition: transform 900ms cubic-bezier(.16,1,.3,1);
+  }
+  :root[data-page-motion=ready] .chapter-visual:hover .scene-art {
+    transform: translate3d(0,-2px,0) scale(1.018);
+  }
+  :root[data-page-motion=ready] .team-person-avatar {
+    transition: transform 420ms cubic-bezier(.16,1,.3,1), box-shadow 420ms ease;
+  }
+  :root[data-page-motion=ready] .team-person:hover .team-person-avatar {
+    transform: translate3d(0,-4px,0) rotate(-2deg);
+    box-shadow: 0 8px 0 #17171914;
+  }
+  :root[data-page-motion=ready] .service-row summary h3,
+  :root[data-page-motion=ready] .faq-item summary h3 {
+    transition: transform 340ms cubic-bezier(.16,1,.3,1), color 220ms ease;
+  }
+  :root[data-page-motion=ready] .service-row summary:hover h3,
+  :root[data-page-motion=ready] .faq-item summary:hover h3 { transform: translateX(4px); }
+  :root[data-page-motion=ready] .product-art .mini-app,
+  :root[data-page-motion=ready] .product-art .ues-phone {
+    transition: filter 500ms ease;
+  }
+  :root[data-page-motion=ready] .product-art:hover .mini-app,
+  :root[data-page-motion=ready] .product-art:hover .ues-phone { filter: drop-shadow(0 9px 10px #17171920); }
+}
+
+@keyframes studio-flow { to { stroke-dashoffset: -40; } }
+@keyframes studio-signal {
+  0%, 14%, 100% { opacity: .4; }
+  35%, 52% { opacity: 1; }
+  70% { opacity: .65; }
+}
+@keyframes studio-node {
+  0%, 18%, 100% { opacity: .72; }
+  39%, 57% { opacity: 1; }
+}
+@keyframes studio-glow {
+  0%, 100% { opacity: .25; }
+  45%, 60% { opacity: .68; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root .motion-word { transform: none !important; opacity: 1 !important; }
+  :root [data-motion-item] { transform: none !important; opacity: 1 !important; }
+  :root :is(.scene-flow, .scene-signal, .scene-node, .scene-glow) { animation: none !important; }
+}

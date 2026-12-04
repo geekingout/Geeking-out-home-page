@@ -1,0 +1,10 @@
+node_modules/
+source/node_modules/
+source/dist/
+source/.render/
+.wrangler/
+backend/.env
+.env*
+!.env.example
+.DS_Store
+*.log

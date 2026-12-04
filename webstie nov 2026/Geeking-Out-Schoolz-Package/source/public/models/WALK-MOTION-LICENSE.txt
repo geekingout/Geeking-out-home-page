@@ -1,0 +1,29 @@
+AUTHORED WALK MOTION / RETARGETED ADAPTATIONS
+
+Motion source: Walk_Loop, Universal Animation Library (March 2025), Quaternius.
+Official creator and CC0 license statement:
+https://quaternius.com/packs/universalanimationlibrary.html
+Standard archive originally distributed at:
+https://quaternius.itch.io/universal-animation-library
+Archived source used (Standard archive, 2025-06-10):
+https://github.com/J-Ponzo/gltf-universal-animation-library
+Source files: glTF/AnimationLibrary_Godot_Standard.gltf and .bin.
+Original CC0 dedication retained in UNIVERSAL-WALK-CC0.txt.
+
+Adaptations: walk-cristine.json, walk-jay.json, walk-preston.json.
+The actual authored 1.333-second walk was sampled at 30 fps. Global bone rotations
+and joint directions were retargeted to the Amazon Sumerian Hosts human rigs,
+calibrating source/target bone axes, preserving relative anatomy, and grounding
+supporting footwear. The result is an additive quaternion animation, not a set
+of procedural sine-driven leg or hand reaching targets. The runtime phases it
+by traveled distance (meters), blends to relaxed idle when stopped, and anchors
+supporting forefeet during central stance to limit visible foot slide.
+
+Target rigs: Amazon Sumerian Hosts, Amazon.com, Inc. or its affiliates.
+https://github.com/aws-samples/amazon-sumerian-hosts
+These target-rig adaptations are licensed CC BY-SA 4.0, consistently with the
+original Sumerian character asset license. See SUMERIAN-ASSET-LICENSE.txt.
+https://creativecommons.org/licenses/by-sa/4.0/
+
+This motion source does not replace the realistic human geometry or textures.
+Application source code is separate from the attributed model/motion assets.

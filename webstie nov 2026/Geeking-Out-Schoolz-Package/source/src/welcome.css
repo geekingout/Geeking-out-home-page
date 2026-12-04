@@ -1,0 +1,41 @@
+/* The first-visit welcome card: paper on the dark street, the same material as the tour card. */
+.world-welcome{position:absolute;z-index:7;left:max(28px,4vw);bottom:max(84px,9vh);width:min(540px,calc(100% - 40px));padding:26px 28px 24px;border:1px solid #1419142e;border-radius:20px;background:#fffaf0;color:#141914;box-shadow:0 18px 50px #0d0f0d66,0 1px 0 #ffffff80 inset;font-family:'Barlow',Arial,sans-serif;transition:opacity .25s ease,transform .25s ease}
+.world-welcome.is-leaving{opacity:0;transform:translateY(8px);pointer-events:none}
+.world-welcome-kicker{margin:0 0 14px;font:600 11px/1 'IBM Plex Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:#6b4a3a}
+.world-welcome h2{margin:0 0 12px;font:700 clamp(36px,3.6vw,50px)/.96 'Barlow Condensed',Arial,sans-serif;letter-spacing:-.005em;color:#141914;outline:none}
+.world-welcome h2 em{font-style:normal;color:#ff5a1f}
+.world-welcome-line{margin:0;max-width:48ch;font:400 15.5px/1.5 'Barlow',Arial,sans-serif;color:#2c2f2c}
+.world-welcome-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:18px}
+.world-welcome-actions>button{display:inline-flex;align-items:center;gap:9px;min-height:46px;padding:0 17px;border:1px solid #141914;border-radius:999px;background:none;color:#141914;font:700 14px/1 'Barlow',Arial,sans-serif;letter-spacing:.01em;cursor:pointer;white-space:nowrap}
+.world-welcome-tour{padding-left:9px!important;background:#141914!important;color:#fffaf0!important}
+.world-welcome-walk{border-color:#14191433!important}
+.world-welcome-actions>button:hover,.world-welcome-actions>button:focus-visible{background:#ff5a1f!important;border-color:#ff5a1f!important;color:#141914!important}
+.world-welcome-tour:hover .world-tour-play,.world-welcome-tour:focus-visible .world-tour-play{background:#141914}
+.world-welcome-tour:hover .world-tour-play::before,.world-welcome-tour:focus-visible .world-tour-play::before{border-left-color:#ff5a1f}
+.world-welcome-actions>button:focus-visible,.world-welcome-foot a:focus-visible{outline:3px solid #ff5a1f;outline-offset:3px}
+.world-welcome-foot{margin:16px 0 0;font:400 12.5px/1.4 'Barlow',Arial,sans-serif;color:#66655d}
+.world-welcome-foot a{color:#141914;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#ff5a1f}
+.world-welcome-foot a:hover{color:#ff5a1f}
+
+/* While the card is up, the street is quiet: no walking hints, markers or rails competing with the choice. */
+.world-stage[data-welcome=true] :is(.world-tour-start,.world-instructions,.world-station-cue,.world-guide-bubble,.world-reset,.world-movement){display:none!important}
+#world-shell:has(.world-stage[data-welcome=true]) :is(.game-edge-nav,.game-a11y-link){display:none}
+
+@media(max-width:650px){
+  .world-welcome{left:12px;right:12px;bottom:12px;width:auto;padding:20px 18px 18px;border-radius:18px}
+  .world-welcome-kicker{font-size:10px;margin-bottom:12px}
+  .world-welcome-place{display:none}
+  .world-welcome h2{font-size:34px}
+  .world-welcome-line{font-size:14.5px}
+  .world-welcome-actions{margin-top:16px}
+  .world-welcome-actions>button{min-height:44px;padding:0 14px;font-size:13.5px}
+  .world-welcome-foot{margin-top:14px;font-size:12px}
+  #world-shell:has(.world-stage[data-welcome=true]) .go-sound{display:none}
+}
+@media(max-height:600px) and (min-width:651px){
+  .world-welcome{bottom:20px;padding:18px 22px 18px}
+  .world-welcome-line{display:none}
+  .world-welcome h2{font-size:34px;margin-bottom:0}
+  .world-welcome-actions{margin-top:14px}
+}
+@media(prefers-reduced-motion:reduce){.world-welcome{transition:none}}
