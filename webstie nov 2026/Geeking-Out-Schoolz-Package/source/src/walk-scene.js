@@ -5,7 +5,7 @@ import { preloadCharacters } from './characters.js';
 import { preloadRealMaterials, applyRealMaterials } from './real-materials.js';
 import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
 import { slideMove, findPath, ARCADE_NOOK } from './navigation.js';
-import { walkingIntentForKey, canClaimSceneKeys, readWalkAxes, walkStep, WALK_SPEED } from './walk-controls.js';
+import { walkingIntentForKey, canClaimSceneKeys, readWalkAxes, walkStep, joystickAxes, WALK_SPEED } from './walk-controls.js';
 import { TOUR } from './content.ts';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -36,13 +36,15 @@ export async function mountWalkScene(stage){
   let keyboardReleased=false,nearestStation=null;
   let yaw=.34,pitch=.045,targetYaw=yaw,targetPitch=pitch;
   const input={down:false,id:null,x:0,y:0,startX:0,startY:0,dragged:false,type:''};
+  // The phone joystick's analog axes; id is the pointer holding it, null when at rest.
+  const stick={forward:0,turn:0,id:null};let resetStick=()=>{stick.forward=stick.turn=0;stick.id=null};
   let renderer,world,scene,camera,composer,occlusion,antialias,output,citySky;
   const cleanup=[];
   const on=(el,event,fn,options)=>{el.addEventListener(event,fn,options);cleanup.push(()=>el.removeEventListener(event,fn,options))};
   const suspended=()=>stage.dataset.suspended==='true';
   const releasePointer=id=>{const element=pointerCaptures.get(id);pointerCaptures.delete(id);if(element?.hasPointerCapture(id))element.releasePointerCapture(id)};
   const capturePointer=(element,id)=>{element.setPointerCapture(id);pointerCaptures.set(id,element)};
-  const clearInput=()=>{keys.clear();heldCodes.clear();moves.clear();input.down=false;input.id=null;for(const id of [...pointerCaptures.keys()])releasePointer(id);if(renderer)renderer.domElement.style.cursor=''};
+  const clearInput=()=>{keys.clear();heldCodes.clear();moves.clear();resetStick();input.down=false;input.id=null;for(const id of [...pointerCaptures.keys()])releasePointer(id);if(renderer)renderer.domElement.style.cursor=''};
   const explore=()=>hero.classList.add('is-exploring');
   const fail=error=>{if(error)console.error('Unable to render the storefront:',error);stage.dataset.failed='true';clearInput()};
   try{
@@ -446,6 +448,23 @@ export async function mountWalkScene(stage){
       on(button,'keyup',event=>{if(event.key===' '||event.key==='Enter')moves.delete(button.dataset.worldMove)});
       on(button,'blur',()=>moves.delete(button.dataset.worldMove));
     }
+    // Phones walk with a thumb joystick instead of the four buttons (which stay for
+    // keyboards and screen readers). Press anywhere on the pad: the knob jumps under the
+    // thumb, so a press-and-hold works without dragging; release springs it back.
+    const joystick=stage.querySelector('.world-joystick'),knob=joystick?.querySelector('.world-joystick-knob');
+    if(joystick&&knob){
+      const aim=event=>{
+        const rect=joystick.getBoundingClientRect(),reach=rect.width*.36;
+        let dx=event.clientX-(rect.left+rect.width/2),dy=event.clientY-(rect.top+rect.height/2);
+        const distance=Math.hypot(dx,dy);if(distance>reach){dx*=reach/distance;dy*=reach/distance}
+        knob.style.setProperty('--x',`${dx}px`);knob.style.setProperty('--y',`${dy}px`);
+        const axes=joystickAxes(dx,dy,reach);stick.forward=axes.forward;stick.turn=axes.turn;
+      };
+      resetStick=()=>{stick.forward=stick.turn=0;stick.id=null;joystick.dataset.active='false';knob.style.removeProperty('--x');knob.style.removeProperty('--y')};
+      on(joystick,'pointerdown',event=>{if(suspended()||stick.id!==null)return;event.preventDefault();cancelAuto();focus();try{capturePointer(joystick,event.pointerId)}catch{}stick.id=event.pointerId;joystick.dataset.active='true';aim(event);explore()});
+      on(joystick,'pointermove',event=>{if(event.pointerId===stick.id)aim(event)});
+      for(const type of ['pointerup','pointercancel','lostpointercapture'])on(joystick,type,event=>{if(event.pointerId!==stick.id)return;resetStick();releasePointer(event.pointerId)});
+    }
     on(canvas,'webglcontextlost',event=>{event.preventDefault();fail()});
     function render(time){
       if(disposed)return;frame=requestAnimationFrame(render);
@@ -453,11 +472,11 @@ export async function mountWalkScene(stage){
       const paused=suspended();
       if(paused&&!needsFrame){lastTime=0;return}
       // Phones idle at 30fps to save battery, but a moving camera always gets every frame.
-      const moving=!paused&&Boolean(auto.path.length||auto.look||focusAnim||keys.size||moves.size||(input.down&&input.dragged));
+      const moving=!paused&&Boolean(auto.path.length||auto.look||focusAnim||keys.size||moves.size||stick.id!==null||(input.down&&input.dragged));
       if(mobile.matches&&!needsFrame&&!moving&&time-lastDraw<32)return;
       adaptQuality(time,!paused&&lastTime>0&&(moving||!mobile.matches));
       const dt=paused?0:lastTime?Math.min((time-lastTime)/1000,.1):1/60;lastTime=paused?0:time;lastDraw=time;
-      const axes=paused?{forward:0,turn:0}:readWalkAxes(keys,moves);
+      const axes=paused?{forward:0,turn:0}:readWalkAxes(keys,moves,stick);
       const beforeX=camera.position.x,beforeZ=camera.position.z;
       // Ambient occlusion is the costliest pass, and its noise shimmers on a moving
       // camera: it fades out while the view moves (keys, touch pad, tap-to-walk, the

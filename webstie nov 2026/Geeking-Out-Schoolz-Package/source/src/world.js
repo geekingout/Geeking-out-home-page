@@ -577,17 +577,17 @@ export function createWorld(scene) {
     update(time,paused,visitor){
       const dt=previousWorldTime===null?0:Math.max(0,time-previousWorldTime);previousWorldTime=time;
       if(!paused){
-        // Acknowledge arrivals with a small, slow turn; keep facing the entrance
-        // when someone passes behind or comes into the guide's personal space.
+        // The guide follows the visitor: she turns to face them wherever they stand in
+        // the store or the doorway, and settles back to the entrance once they leave.
         let guideTarget=guideRestYaw;
         if(visitor){
           const dx=visitor.x-greeter.group.position.x,dz=visitor.z-greeter.group.position.z,distance=Math.hypot(dx,dz);
-          const interest=THREE.MathUtils.smoothstep(distance,1.5,2.4)*(1-THREE.MathUtils.smoothstep(distance,3.8,5.2))*THREE.MathUtils.smoothstep(dz,.25,1.1);
+          const interest=THREE.MathUtils.smoothstep(distance,.45,.9)*(1-THREE.MathUtils.smoothstep(distance,14,18));
           const offset=THREE.MathUtils.euclideanModulo(Math.atan2(dx,dz)-guideRestYaw+Math.PI,Math.PI*2)-Math.PI;
-          guideTarget+=THREE.MathUtils.clamp(offset,-.55,.55)*interest;
+          guideTarget+=offset*interest;
         }
-        const facingDt=Math.min(dt,.1),facingError=guideTarget-greeter.group.rotation.y;
-        if(Math.abs(facingError)>.015)greeter.group.rotation.y+=THREE.MathUtils.clamp(facingError*(1-Math.exp(-facingDt*1.5)),-facingDt*.3,facingDt*.3);
+        const facingDt=Math.min(dt,.1),facingError=THREE.MathUtils.euclideanModulo(guideTarget-greeter.group.rotation.y+Math.PI,Math.PI*2)-Math.PI;
+        if(Math.abs(facingError)>.015)greeter.group.rotation.y+=THREE.MathUtils.clamp(facingError*(1-Math.exp(-facingDt*4)),-facingDt*2.2,facingDt*2.2);
         for(const canopy of windCanopies){canopy.group.rotation.z=Math.sin(time*.53+canopy.phase)*.014;canopy.group.rotation.x=Math.sin(time*.37+canopy.phase)*.01}
         for(const vehicle of vehicles)if(vehicle.moving){vehicle.group.position.x=THREE.MathUtils.euclideanModulo(vehicle.initialX+time*vehicle.speed*vehicle.direction+30,60)-30;for(const wheel of vehicle.wheels)wheel.rotation.z=-time*vehicle.speed/.36}
         for(const pedestrian of pedestrians){const point=sidewalkRoute(pedestrian.offset+time*pedestrian.speed,pedestrian.z);const distance=Math.hypot(point.x-pedestrian.person.group.position.x,point.z-pedestrian.person.group.position.z);pedestrian.person.walkSpeed=dt>0?Math.min(1.5,distance/dt):0;pedestrian.person.group.position.set(point.x,0,point.z);pedestrian.person.group.rotation.y=point.heading;pedestrian.shadow.position.x=point.x;pedestrian.shadow.position.z=point.z}

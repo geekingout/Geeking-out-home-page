@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { walkingIntentForKey, canClaimSceneKeys, readWalkAxes, walkStep, WALK_SPEED } from '../src/walk-controls.js';
+import { walkingIntentForKey, canClaimSceneKeys, readWalkAxes, walkStep, joystickAxes, WALK_SPEED } from '../src/walk-controls.js';
 
 test('four arrow keys and WASD walk forward/back and turn, without strafing', () => {
   for (const key of ['ArrowUp','w','W','KeyW']) assert.equal(walkingIntentForKey(key),'forward');
@@ -45,4 +45,16 @@ test('one second of walking covers the same WALK_SPEED meters at 10 fps and 60 f
   assert.ok(Math.abs(distanceAtFps(60)-WALK_SPEED)<1e-10);
   assert.ok(Math.abs(distanceAtFps(10)-distanceAtFps(60))<1e-10);
   assert.deepEqual(walkStep({forward:0,turn:0},.5,.1),{yaw:.5,dx:0,dz:0});
+});
+
+test('the phone joystick walks up, turns sideways, scales with the push and rests at zero', () => {
+  assert.deepEqual(joystickAxes(0,0,40),{forward:0,turn:0});
+  assert.deepEqual(joystickAxes(3,-3,40),{forward:0,turn:0});
+  const up=joystickAxes(0,-40,40);assert.equal(up.forward,1);assert.equal(up.turn,0);
+  assert.equal(joystickAxes(0,40,40).forward,-1);
+  assert.equal(joystickAxes(-40,0,40).turn,1);assert.equal(joystickAxes(40,0,40).turn,-1);
+  const half=joystickAxes(0,-20,40);assert.ok(half.forward>0&&half.forward<1);
+  const mostlyUp=joystickAxes(8,-38,40);assert.ok(mostlyUp.forward>.9);assert.ok(Math.abs(mostlyUp.turn)<.1);
+  assert.deepEqual(readWalkAxes(new Set(['forward']),new Set(),up),{forward:1,turn:0});
+  assert.deepEqual(readWalkAxes(new Set(),new Set(),{forward:.5,turn:-.25}),{forward:.5,turn:-.25});
 });

@@ -14,11 +14,31 @@ export function canClaimSceneKeys({ visible, released, focus, modified = false }
   return visible && !released && !modified && (focus === 'canvas' || focus === 'body');
 }
 
-export function readWalkAxes(keys, touches = new Set()) {
+const clampAxis = value => Math.max(-1, Math.min(1, value)) || 0;
+
+/** Keys, the touch buttons and the phone joystick add up; each axis stays within -1..1. */
+export function readWalkAxes(keys, touches = new Set(), stick = null) {
   const has = intent => keys.has(intent) || touches.has(intent);
   return {
-    forward: Number(has('forward')) - Number(has('backward')),
-    turn: Number(has('left')) - Number(has('right')),
+    forward: clampAxis(Number(has('forward')) - Number(has('backward')) + (stick?.forward || 0)),
+    turn: clampAxis(Number(has('left')) - Number(has('right')) + (stick?.turn || 0)),
+  };
+}
+
+/**
+ * The phone joystick: the knob's offset from the centre (screen pixels, y down) becomes
+ * analog axes. Up walks forward, sideways turns, and the further the push the faster.
+ * A small dead zone stops a resting thumb from drifting, and the turn is eased so a
+ * mostly-forward push walks straight instead of swerving.
+ */
+export function joystickAxes(dx, dy, reach, deadzone = .15) {
+  const distance = Math.hypot(dx, dy);
+  if (!(reach > 0) || distance <= deadzone * reach) return { forward: 0, turn: 0 };
+  const strength = Math.min(1, (distance / reach - deadzone) / (1 - deadzone));
+  const turn = -dx / distance * strength;
+  return {
+    forward: clampAxis(-dy / distance * strength),
+    turn: clampAxis(Math.sign(turn) * Math.abs(turn) ** 1.5),
   };
 }
 
