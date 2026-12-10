@@ -1,6 +1,6 @@
 {
   "name": "Geeking Out — Schoolz hosting package",
-  "generatedAt": "2026-12-10T04:42:44.605Z",
+  "generatedAt": "2026-12-10T04:57:21.032Z",
   "sourceRevision": "ff194291f0f0340d5e79bbec631f2acff0cb6f32",
   "origin": "https://geekingout.net",
   "searchIndexingEnabled": true,
@@ -247,11 +247,6 @@
       "path": "source/public/images/legacy/glasses.webp",
       "bytes": 24024,
       "sha256": "2019fd480e36f013816c0e92da0ffa44b3495acc7f1d0977bdf1d5d6d73c1118"
-    },
-    {
-      "path": "source/public/images/legacy/oracle-badge.webp",
-      "bytes": 40582,
-      "sha256": "499adfded30abc0484616753a4ecb7e660320a2d68ad285ce12201dc9a4f0937"
     },
     {
       "path": "source/public/images/legacy/patch.webp",
@@ -850,8 +845,8 @@
     },
     {
       "path": "source/src/web-pages.js",
-      "bytes": 31056,
-      "sha256": "f7b4edac35520848ebe9860f50fa3725ab509ec7447aad0b4b4da59147c476bc"
+      "bytes": 30879,
+      "sha256": "6ea9b623812b01578ef1019438d5351b9c852201f791d15e4277276593f1f511"
     },
     {
       "path": "source/src/web.css",
@@ -890,8 +885,8 @@
     },
     {
       "path": "source/tests/concierge.test.mjs",
-      "bytes": 5813,
-      "sha256": "24a0802a616533da53c644061b010f8d5e8559e6a0a1a328badcdba54232d8f2"
+      "bytes": 5918,
+      "sha256": "df49e5a04288147b1780f7a96ef91c04cf6d97c5b8ac1b923c11f766daf56327"
     },
     {
       "path": "source/tests/game-routes.test.mjs",
@@ -990,8 +985,8 @@
     },
     {
       "path": "website/about/index.html",
-      "bytes": 25379,
-      "sha256": "1ba6cddb3ee7ee7c0c7d0c562a16a206691921f2c445e7621ca1445d183958a5"
+      "bytes": 25017,
+      "sha256": "317c75708f7d3c32dc6b14ed62ca0f56ed1829db1450125964868c27548220d0"
     },
     {
       "path": "website/accessible/index.html",
@@ -1222,11 +1217,6 @@
       "path": "website/images/legacy/glasses.webp",
       "bytes": 24024,
       "sha256": "2019fd480e36f013816c0e92da0ffa44b3495acc7f1d0977bdf1d5d6d73c1118"
-    },
-    {
-      "path": "website/images/legacy/oracle-badge.webp",
-      "bytes": 40582,
-      "sha256": "499adfded30abc0484616753a4ecb7e660320a2d68ad285ce12201dc9a4f0937"
     },
     {
       "path": "website/images/legacy/patch.webp",
