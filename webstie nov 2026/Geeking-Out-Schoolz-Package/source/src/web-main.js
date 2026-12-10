@@ -95,9 +95,64 @@ function initArcade() {
   });
 }
 
+// The guide button on every page (2026-12-10). The guide loads on first open; if its
+// chunk is gone after a deploy, the guide's own page takes over.
+function initGuideButton() {
+  const root = document.querySelector('[data-guide]');
+  if (!root) return;
+  const toggle = root.querySelector('[data-guide-toggle]'), panel = root.querySelector('#go-guide-panel'), slot = root.querySelector('[data-guide-slot]');
+  let loaded = false;
+  const focusInput = () => slot.querySelector('textarea')?.focus();
+  const set = open => {
+    toggle.setAttribute('aria-expanded', String(open));
+    panel.hidden = !open;
+    root.classList.toggle('is-open', open);
+    if (!open) return;
+    if (loaded) { focusInput(); return; }
+    loaded = true;
+    import('./concierge.js').then(({ renderConcierge, mountConcierge }) => {
+      slot.innerHTML = renderConcierge();
+      mountConcierge(slot.querySelector('[data-concierge]'));
+      focusInput();
+    }).catch(() => location.assign('/concierge/'));
+  };
+  toggle.addEventListener('click', () => set(toggle.getAttribute('aria-expanded') !== 'true'));
+  root.querySelector('[data-guide-close]').addEventListener('click', () => { set(false); toggle.focus(); });
+  addEventListener('keydown', event => { if (event.key === 'Escape' && !panel.hidden) { set(false); toggle.focus(); } });
+}
+
+// The team's glasses (2026-12-10): the eyes follow the pointer and blink now and
+// then. Nothing moves under reduced motion, and without a mouse the hint stays hidden.
+function initTeam() {
+  const faces = [...document.querySelectorAll('.pg-portrait')].filter(face => face.querySelector('.pg-specs'));
+  if (!faces.length || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (matchMedia('(hover: hover) and (pointer: fine)').matches) document.querySelector('[data-team-hint]')?.removeAttribute('hidden');
+  let point = null, frame = 0;
+  const look = () => {
+    frame = 0;
+    for (const face of faces) {
+      const box = face.querySelector('.pg-specs').getBoundingClientRect();
+      const dx = point.x - (box.left + box.width / 2), dy = point.y - (box.top + box.height / 2);
+      const reach = Math.min(1, Math.hypot(dx, dy) / 180), angle = Math.atan2(dy, dx);
+      face.style.setProperty('--px', `${(Math.cos(angle) * 9 * reach).toFixed(2)}px`);
+      face.style.setProperty('--py', `${(Math.sin(angle) * 6 * reach).toFixed(2)}px`);
+    }
+  };
+  addEventListener('pointermove', event => { point = { x: event.clientX, y: event.clientY }; if (!frame) frame = requestAnimationFrame(look); }, { passive: true });
+  const blink = () => {
+    const face = faces[Math.floor(Math.random() * faces.length)];
+    face.classList.add('is-blinking');
+    setTimeout(() => face.classList.remove('is-blinking'), 200);
+    setTimeout(blink, 900 + Math.random() * 2200);
+  };
+  setTimeout(blink, 1200);
+}
+
 mountLanding();
 initMenu();
 initContact();
 initGuide();
+initGuideButton();
 initArcade();
+initTeam();
 mountBeacon();

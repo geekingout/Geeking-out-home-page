@@ -4,7 +4,7 @@
 // the store's CSS. Layout, copy and the illustrated product cards follow Victor's
 // "Homepage — warm tonal" design canvas; each band links on to its own page.
 import { PRODUCTS } from './content.ts';
-import { e, pad, newTab, mark, icon, siteHeader, siteFooter, ctaBand } from './web-chrome.js';
+import { e, pad, newTab, mark, icon, siteHeader, siteFooter, ctaBand, guideLauncher, PARTNER } from './web-chrome.js';
 
 const siteOf = name => PRODUCTS.find(p => p.name === name)?.links[0]?.href || '/products/';
 
@@ -14,29 +14,46 @@ const pin = (href, label, where) => `<a class="lp-pin lp-pin--${where}" href="${
 
 // Three of the eight, drawn as small illustrations of each product's own screen.
 const schoolzArt = `<div class="lp-art lp-art--schoolz" role="img" aria-label="Schoolz website preview"><div class="lp-browser"><div class="lp-browser-bar"><i></i><i></i><i></i><b>Schoolz</b></div><div class="lp-browser-body"><div class="lp-browser-head">Level up your school's <span>digital presence.</span></div><div class="lp-bars"><i></i><i></i><i></i><i></i></div></div></div></div>`;
-const uesdadArt = `<div class="lp-art lp-art--uesdad" role="img" aria-label="UESDAD app preview"><div class="lp-phone"><div class="lp-phone-screen"><div class="lp-phone-top">UESDAD</div><div class="lp-phone-feed"><p>Does anyone know a solid pediatrician taking new patients near 86th &amp; Lex? Just moved back from Brooklyn.</p><hr><div class="lp-phone-post"><i></i><b>Michael B.</b><em>MARKET</em></div><p>Selling a gently used UPPAbaby Vista V2 (Navy). Pick up at 91st</p></div></div></div></div>`;
-const cafecitoArt = `<div class="lp-art lp-art--cafecito" role="img" aria-label="Cafecito terminal preview"><div class="lp-terminal"><span class="lp-terminal-name">cafecito</span><div class="lp-terminal-head">Your AI agents write code faster than they can <span>merge it.</span></div><div class="lp-terminal-code"><span><b>$</b> pipx install cafecito</span><span><b>$</b> cd your-repo &amp;&amp; cafecito init --ci</span></div></div></div>`;
+// A waveform for each Staffy track: fixed heights, so every build draws the same bars.
+const wave = seed => `<svg class="lp-wave" aria-hidden="true" viewBox="0 0 120 20" preserveAspectRatio="none">${Array.from({ length: 30 }, (_, i) => { const h = 4 + Math.round(Math.abs(Math.sin((i + seed) * .9) * Math.cos(i * .37 + seed)) * 15); return `<rect x="${i * 4}" y="${(20 - h) / 2}" width="2.4" height="${h}" rx="1.2"></rect>`; }).join('')}</svg>`;
+const staffyArt = `<div class="lp-art lp-art--staffy" role="img" aria-label="Staffy app preview: three musicians' tracks in one shared project"><div class="lp-phone"><div class="lp-phone-screen"><div class="lp-phone-top lp-phone-top--staffy">STAFFY</div><div class="lp-staffy"><span class="lp-staffy-tag">Coming soon on iOS</span><b>Make music.<br>Together.</b>${[['Vocals', 1], ['Guitar', 4], ['Drums', 7]].map(([track, seed]) => `<div class="lp-track"><i></i><span>${track}</span>${wave(seed)}</div>`).join('')}</div></div></div></div>`;
+const kabonzoArt = `<div class="lp-art lp-art--kabonzo" role="img" aria-label="Kabonzo classroom game preview: a quiz question with four answers"><div class="lp-quiz"><div class="lp-quiz-top"><b>KABONZO</b><span>LET’S PLAY.</span></div><div class="lp-quiz-q"><span>Question 3 of 10</span><b>Which planet is known as the Red Planet?</b><i aria-hidden="true"><em></em></i></div><div class="lp-quiz-a"><span>Venus</span><span class="is-right">Mars</span><span>Jupiter</span><span>Saturn</span></div></div></div>`;
 
 const CARDS = [
   { name: 'Schoolz', product: 'SCHOOLZ', blurb: 'School websites, apps and CMS', art: schoolzArt },
-  { name: 'UESDAD', product: 'UESDAD', blurb: 'A neighborhood network for NYC dads', art: uesdadArt },
-  { name: 'Cafecito', product: 'CAFECITO', blurb: 'Coordination for AI coding agents', art: cafecitoArt },
+  { name: 'Staffy', product: 'STAFFY.IO', blurb: 'A shared music studio, coming soon on iOS', art: staffyArt },
+  { name: 'Kabonzo', product: 'KABONZO', blurb: 'Any lesson, turned into a classroom game', art: kabonzoArt },
 ];
+
+// Recognition, under the hero (2026-12-10).
+const award = '<svg aria-hidden="true" width="30" height="30" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="16" cy="12" r="8"></circle><path d="M11 18.5L9 29l7-3.5 7 3.5-2-10.5"></path><path d="M16 8.5l1.1 2.3 2.4.3-1.8 1.7.5 2.4-2.2-1.2-2.2 1.2.5-2.4-1.8-1.7 2.4-.3z" fill="currentColor" stroke-width="1"></path></svg>';
+const PROOF = [
+  [PARTNER.href, `<img src="${PARTNER.image}" width="52" height="52" alt="" decoding="async">`, 'Claude Code Partner', 'Verified on Credly', true],
+  ['/about/#recognition', award, 'Technology Elite Award 2019', 'Best Multi-Disciplinary Software Development Firm, NYC'],
+  ['/about/#recognition', award, 'EY Entrepreneurs Access Network', '2021 inaugural cohort'],
+];
+
+// Sunny (2026-12-10): the AI web developer in the CMS behind the sites we build.
+const SUNNY_URL = 'https://schoolz.me/sunny';
+const sun = (size = 22) => `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2" fill="currentColor"></circle><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"></path></svg>`;
+const sunnyChat = `<div class="lp-sunny-chat" role="img" aria-label="Example: someone asks Sunny to announce holiday hours and add the closing to the calendar, and Sunny prepares both changes for approval"><div class="lp-bubble lp-bubble--you">Post our holiday hours on the homepage and add the closing to the calendar.</div><div class="lp-bubble lp-bubble--sunny"><span class="lp-sunny-name">${sun(16)}Sunny</span><p>Ready when you are. Here’s what I’ll change:</p><ul><li><b>Homepage alert</b>Holiday hours: closed Thursday, Dec 25</li><li><b>Calendar</b>Closed · Thursday, Dec 25</li></ul><div class="lp-sunny-actions"><span class="is-primary">Approve &amp; publish</span><span>Edit</span></div></div></div>`;
 
 // The design's names for the six services, each opening its full entry on /services/.
 const SERVICES = [['AI audits & strategy', 'strategy'], ['AI agents & automation', 'agents'], ['Knowledge assistants', 'rag'], ['Custom software', 'build'], ['AI products', 'launch'], ['Video production', 'video']];
 
 export function renderLanding() {
-  return `${siteHeader()}
+  return `${siteHeader('home')}
 <main id="main">
 <section class="lp-hero lp-dots" id="top" aria-labelledby="lp-title"><div class="lp-wrap">
 <div class="lp-hero-top"><h1 id="lp-title">AI-powered<span>.</span><br>Human-engineered<span>.</span></h1>${seal}</div>
 <div class="lp-hero-row"><p>Custom software and AI automation from New York City.</p><div class="lp-hero-actions"><a class="lp-btn" href="/studio/" data-tour-studio>Tour the studio${icon.right}</a><a class="lp-hero-link" href="#products">Explore our work${icon.down}</a></div></div>
-<div class="lp-studio" id="studio"><img src="/images/landing/storefront-1672.webp" srcset="/images/landing/storefront-960.webp 960w, /images/landing/storefront-1672.webp 1672w" sizes="(min-width: 1280px) 1216px, calc(100vw - 64px)" width="1672" height="941" alt="The Geeking Out studio storefront at dusk, doors open onto a warm brick interior" fetchpriority="high" decoding="async"><div class="lp-studio-edge" aria-hidden="true"></div>${pin('/services/', 'Services', 'services')}${pin('/products/', 'Products', 'products')}${pin('/process/', 'Process', 'process')}</div>
+<div class="lp-studio" id="studio"><a class="lp-studio-link" href="/studio/" data-tour-studio aria-label="Walk into the 3D studio"><img src="/images/landing/storefront-1672.webp" srcset="/images/landing/storefront-960.webp 960w, /images/landing/storefront-1672.webp 1672w" sizes="(min-width: 1280px) 1216px, calc(100vw - 64px)" width="1672" height="941" alt="" fetchpriority="high" decoding="async"><span class="lp-studio-cta" aria-hidden="true"><i></i>Walk in</span></a><div class="lp-studio-edge" aria-hidden="true"></div>${pin('/services/', 'Services', 'services')}${pin('/products/', 'Products', 'products')}${pin('/process/', 'Process', 'process')}</div>
 </div>
 <div class="lp-launch" aria-hidden="true"><span>Opening the studio…</span></div>
 <p class="lp-sr" role="status" data-launch-status></p>
 </section>
+
+<section class="lp-proof" aria-label="Recognition"><div class="lp-wrap"><ul class="lp-proof-list">${PROOF.map(([href, art, title, line, ext]) => `<li><a href="${e(href)}"${ext ? ' target="_blank" rel="noopener noreferrer"' : ''}><span class="lp-proof-art">${art}</span><span><strong>${e(title)}</strong><span>${e(line)}</span></span>${ext ? newTab : ''}</a></li>`).join('')}</ul></div></section>
 
 <section class="lp-section" id="products" aria-labelledby="lp-products-title"><div class="lp-wrap">
 <div class="lp-section-head"><div class="lp-heading"><span class="lp-label">Products</span><h2 id="lp-products-title">Products from our studio</h2></div><a class="lp-more" href="/products/">View all ${PRODUCTS.length} products${icon.out()}</a></div>
@@ -44,8 +61,13 @@ export function renderLanding() {
 </div></section>
 
 <section class="lp-section" id="services" aria-labelledby="lp-services-title"><div class="lp-wrap"><div class="lp-panel">
-<div class="lp-panel-side"><div class="lp-heading"><span class="lp-label">Services</span><h2 id="lp-services-title">What we build</h2></div><div class="lp-note"><span aria-hidden="true"></span><p>Start with a 2–4 week AI audit to find where automation will pay off.</p></div></div>
+<div class="lp-panel-side"><div class="lp-heading"><span class="lp-label">Services</span><h2 id="lp-services-title">What we build</h2></div><div class="lp-note"><span aria-hidden="true"></span><div><p>Got a task that eats your week? We’ll show you how AI can take it off your plate.</p><a class="lp-more" href="/contact/">Tell us about it${icon.out()}</a></div></div></div>
 <ul class="lp-rows">${SERVICES.map(([name, tag], i) => `<li><a href="/services/#${tag}"><span class="lp-num">${pad(i + 1)}</span><span class="lp-row-name">${e(name)}</span>${icon.out(20, '#A83A08')}</a></li>`).join('')}</ul>
+</div></div></section>
+
+<section class="lp-section" id="sunny" aria-labelledby="lp-sunny-title"><div class="lp-wrap"><div class="lp-sunny">
+<div class="lp-sunny-copy"><span class="lp-label">${sun(16)}Built into every site we build</span><h2 id="lp-sunny-title">Meet Sunny<span>.</span></h2><p>Sunny is the AI web developer inside the CMS behind our sites. Type or say what changed, and Sunny updates your news, events, alerts, photos and menus, then publishes when you approve.</p><p>It started with Schoolz. It isn’t just for schools: Sunny comes with every site we build.</p><a class="lp-more" href="${SUNNY_URL}" target="_blank" rel="noopener noreferrer">Meet Sunny${newTab}${icon.out()}</a></div>
+${sunnyChat}
 </div></div></section>
 
 <section class="lp-section" id="process" aria-labelledby="lp-process-title"><div class="lp-wrap">
@@ -55,7 +77,8 @@ export function renderLanding() {
 
 ${ctaBand()}
 </main>
-${siteFooter()}`;
+${siteFooter()}
+${guideLauncher()}`;
 }
 
 // "Tour the studio" is a real link to /studio/, so it works with no script, in a new
@@ -64,14 +87,20 @@ ${siteFooter()}`;
 export function mountLanding() {
   const app = document.getElementById('app');
   if (app && !app.children.length) app.innerHTML = renderLanding();
-  const tour = document.querySelector('[data-tour-studio]');
   const status = document.querySelector('[data-launch-status]');
+  for (const tour of document.querySelectorAll('[data-tour-studio]')) launchFrom(tour, status);
+  // Back from the studio restores this page from the back/forward cache mid-zoom.
+  addEventListener('pageshow', () => { document.body.classList.remove('is-launching'); if (status) status.textContent = ''; });
+}
+
+// "Tour the studio" and the storefront photo both launch the studio.
+function launchFrom(tour, status) {
   // Warm the store's document as soon as the visitor reaches for the button.
   const warm = () => { if (document.querySelector('link[data-studio-prefetch]')) return; const link = document.createElement('link'); link.rel = 'prefetch'; link.href = '/studio/'; link.dataset.studioPrefetch = ''; document.head.append(link); };
-  tour?.addEventListener('pointerenter', warm, { once: true });
-  tour?.addEventListener('focus', warm, { once: true });
-  tour?.addEventListener('touchstart', warm, { once: true, passive: true });
-  tour?.addEventListener('click', event => {
+  tour.addEventListener('pointerenter', warm, { once: true });
+  tour.addEventListener('focus', warm, { once: true });
+  tour.addEventListener('touchstart', warm, { once: true, passive: true });
+  tour.addEventListener('click', event => {
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     event.preventDefault();
@@ -79,6 +108,4 @@ export function mountLanding() {
     if (status) status.textContent = 'Opening the studio…';
     setTimeout(() => location.assign(tour.href), 700);
   });
-  // Back from the studio restores this page from the back/forward cache mid-zoom.
-  addEventListener('pageshow', () => { document.body.classList.remove('is-launching'); if (status) status.textContent = ''; });
 }
