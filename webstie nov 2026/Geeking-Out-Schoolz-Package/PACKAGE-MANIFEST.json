@@ -1,6 +1,6 @@
 {
   "name": "Geeking Out — Schoolz hosting package",
-  "generatedAt": "2026-12-10T04:09:17.302Z",
+  "generatedAt": "2026-12-10T04:18:02.392Z",
   "sourceRevision": "ff194291f0f0340d5e79bbec631f2acff0cb6f32",
   "origin": "https://geekingout.net",
   "searchIndexingEnabled": true,
@@ -257,6 +257,46 @@
       "path": "source/public/images/legacy/patch.webp",
       "bytes": 59560,
       "sha256": "f4d9fe96ecb70df1c4778da29176affb6679182b6b33b693a8598d2fa65474ec"
+    },
+    {
+      "path": "source/public/images/legacy/set-boardwalk-pass.webp",
+      "bytes": 54430,
+      "sha256": "39a9aeb10dfbc2178ec16de35c4ce0b13782dea22cf8fb444acab066688354bc"
+    },
+    {
+      "path": "source/public/images/legacy/set-broken-city.webp",
+      "bytes": 16072,
+      "sha256": "4f25b512b208ab800f57912e7d2b7f8ef48a4444e07b3fee09957947dd4d62ac"
+    },
+    {
+      "path": "source/public/images/legacy/set-classroom-shoot.webp",
+      "bytes": 46260,
+      "sha256": "4e50368d78cfb80c7a1e17f18cc2bc15aadcb5790dcac52c02dc597ac97bdbc0"
+    },
+    {
+      "path": "source/public/images/legacy/set-interview.webp",
+      "bytes": 53390,
+      "sha256": "75d1548c83ffaaa157182b28c02e8c3585d70a7bfcba18e280a6748e6287129f"
+    },
+    {
+      "path": "source/public/images/legacy/set-orange-chair.webp",
+      "bytes": 42254,
+      "sha256": "6264ec3f8b7167cb5ec7d4cd439e087c5718433237f5a7e53f93790ff5408a0d"
+    },
+    {
+      "path": "source/public/images/legacy/set-soundstage.webp",
+      "bytes": 103430,
+      "sha256": "4534db77489cd8eedd064da8a6d73cfe802ce4415538b5365d5bed1f4d677f92"
+    },
+    {
+      "path": "source/public/images/legacy/set-street-shoot.webp",
+      "bytes": 72100,
+      "sha256": "929709c6f78e860a299059f992acab7d980778015a4455d4c3abeeb4edf5c80d"
+    },
+    {
+      "path": "source/public/images/legacy/set-violent-year-chair.webp",
+      "bytes": 43090,
+      "sha256": "0c0435a3b906fe238f9ed8faa339c68f4a0f63ba89afaebeff1e2090671494e5"
     },
     {
       "path": "source/public/images/legacy/table-tent.webp",
@@ -810,13 +850,13 @@
     },
     {
       "path": "source/src/web-pages.js",
-      "bytes": 29645,
-      "sha256": "6e3e9f00691b8569ffc41acf8f55727a41751ee52fde113a248e68af524716d4"
+      "bytes": 32112,
+      "sha256": "22a6f7319d3082d657e9fab08eedcbbb942860fe825ce5cdd0786730a798291b"
     },
     {
       "path": "source/src/web.css",
-      "bytes": 27879,
-      "sha256": "4f17e0d505f95d4c2381e4c3a8d93bdc5a817288af4bae8626ebae38708855d5"
+      "bytes": 28950,
+      "sha256": "883470cc566e330363c2ab94c20830f668c515125fe1cd9abfefc20d47a40cf4"
     },
     {
       "path": "source/src/welcome-rules.js",
@@ -946,12 +986,12 @@
     {
       "path": "website/404.html",
       "bytes": 10509,
-      "sha256": "e211be3a17472884b504a382e229aef28154c3c9bd9e6f4bbd51bfa7cc806988"
+      "sha256": "6e47b6fde48980793bc9ac80d69bd20af7c0ec22607fbf39d7441187d0cc532c"
     },
     {
       "path": "website/about/index.html",
-      "bytes": 22206,
-      "sha256": "df89b65fb5d713a7d9ada895222c5e1ff37e884d379903d5ff1bf40796a3fa6e"
+      "bytes": 25944,
+      "sha256": "7e5bd4d0d1e0ede8a7113fdd5cec76397e796ee59ad12bf61f83647008156481"
     },
     {
       "path": "website/accessible/index.html",
@@ -961,7 +1001,7 @@
     {
       "path": "website/arcade/index.html",
       "bytes": 9347,
-      "sha256": "c100ce0a6e4939e148046d75ffbb51ea29bc94f3fe461bbad31e7fa7791ea28b"
+      "sha256": "3b5d4595aa06912009a35782c1adaf0430ffbb5439102b82a3e5e1589645b1da"
     },
     {
       "path": "website/assets/arcade-CoCYreTy.js",
@@ -989,14 +1029,14 @@
       "sha256": "822627f7b5d2167e2193cf56b753edb12519a54eef0ab37d76f146f2d1176a8c"
     },
     {
-      "path": "website/assets/main-BP1ZuzFA.css",
-      "bytes": 40130,
-      "sha256": "eac91515be4715a329d859bbb8e0b80035d540715dd1dde62501ed39d2df512e"
-    },
-    {
-      "path": "website/assets/main-Bvrucgic.js",
+      "path": "website/assets/main-BkN2lTMD.js",
       "bytes": 22431,
       "sha256": "0c037b2de2264857d1b79af29a9f7a0cc0a370c2507618d095135d951284304a"
+    },
+    {
+      "path": "website/assets/main-CoG6xapB.css",
+      "bytes": 40781,
+      "sha256": "d12c28601581afb80baac1c7dd9dacf2909203a1ea9c4013385d95e6e2f18234"
     },
     {
       "path": "website/assets/preload-helper-Cs9X3SBM.js",
@@ -1051,22 +1091,22 @@
     {
       "path": "website/concierge/index.html",
       "bytes": 11654,
-      "sha256": "0a7d3d72d685b7a0aebf9a09832ea794adff539bb3a91d9905daba0dbf4c266e"
+      "sha256": "c2ee302ba2719f2bc31ff5a59abaea2106d44453f92d0578b86fbc01fa8013f6"
     },
     {
       "path": "website/connect/index.html",
       "bytes": 13550,
-      "sha256": "28d7fb769e5e22f1f1cd2c6ad7b7ad5c21c71a3c74b06993bc88d5da0923537c"
+      "sha256": "72c1623af72c4c1a9d0794bffa84bcbb413a82a328e42cb63bbe8482efbf8960"
     },
     {
       "path": "website/contact/index.html",
       "bytes": 11007,
-      "sha256": "309ef2f040229c0f5a739735cb628a9e3d466dbbb97f247989a7947524acc00d"
+      "sha256": "1e43e39a635b5a58ac503ea4865643c4bd3ca3e50ff9647be266a8f8511274f7"
     },
     {
       "path": "website/faq/index.html",
       "bytes": 14067,
-      "sha256": "c40f632c23a77585ca0a22c1c03eafc45ebf8565552be698c941ab47971f9394"
+      "sha256": "2d41c1e802611103791fab3201977a1f33e33489b2ae81f6fbd5bf32108a8889"
     },
     {
       "path": "website/fonts/7cHpv4kjgoGqM7EPCw.woff2",
@@ -1192,6 +1232,46 @@
       "path": "website/images/legacy/patch.webp",
       "bytes": 59560,
       "sha256": "f4d9fe96ecb70df1c4778da29176affb6679182b6b33b693a8598d2fa65474ec"
+    },
+    {
+      "path": "website/images/legacy/set-boardwalk-pass.webp",
+      "bytes": 54430,
+      "sha256": "39a9aeb10dfbc2178ec16de35c4ce0b13782dea22cf8fb444acab066688354bc"
+    },
+    {
+      "path": "website/images/legacy/set-broken-city.webp",
+      "bytes": 16072,
+      "sha256": "4f25b512b208ab800f57912e7d2b7f8ef48a4444e07b3fee09957947dd4d62ac"
+    },
+    {
+      "path": "website/images/legacy/set-classroom-shoot.webp",
+      "bytes": 46260,
+      "sha256": "4e50368d78cfb80c7a1e17f18cc2bc15aadcb5790dcac52c02dc597ac97bdbc0"
+    },
+    {
+      "path": "website/images/legacy/set-interview.webp",
+      "bytes": 53390,
+      "sha256": "75d1548c83ffaaa157182b28c02e8c3585d70a7bfcba18e280a6748e6287129f"
+    },
+    {
+      "path": "website/images/legacy/set-orange-chair.webp",
+      "bytes": 42254,
+      "sha256": "6264ec3f8b7167cb5ec7d4cd439e087c5718433237f5a7e53f93790ff5408a0d"
+    },
+    {
+      "path": "website/images/legacy/set-soundstage.webp",
+      "bytes": 103430,
+      "sha256": "4534db77489cd8eedd064da8a6d73cfe802ce4415538b5365d5bed1f4d677f92"
+    },
+    {
+      "path": "website/images/legacy/set-street-shoot.webp",
+      "bytes": 72100,
+      "sha256": "929709c6f78e860a299059f992acab7d980778015a4455d4c3abeeb4edf5c80d"
+    },
+    {
+      "path": "website/images/legacy/set-violent-year-chair.webp",
+      "bytes": 43090,
+      "sha256": "0c0435a3b906fe238f9ed8faa339c68f4a0f63ba89afaebeff1e2090671494e5"
     },
     {
       "path": "website/images/legacy/table-tent.webp",
@@ -1351,7 +1431,7 @@
     {
       "path": "website/index.html",
       "bytes": 28211,
-      "sha256": "aa22ba3fce6dae879d422a276bb77f8c0cded5be0b7cb06a8ec287568a7c054f"
+      "sha256": "f99fd44a4c93f32aea1eaf6bd18d5b4859bca21fdbf4c7d9d0bf7529af49c7b5"
     },
     {
       "path": "website/logo.svg",
@@ -1466,22 +1546,22 @@
     {
       "path": "website/philosophy/index.html",
       "bytes": 10226,
-      "sha256": "aa72dbab2e8ef565c555b7a2919ac36d4eb24bdadfabda10ba003556422c8312"
+      "sha256": "b970950626b3ceb90ed2208f999c51c713bf9c62c75f061b04de42503453358a"
     },
     {
       "path": "website/privacy/index.html",
       "bytes": 10275,
-      "sha256": "d190a9d5b4a588f5c311a20113d2ce8ed9ddb37cc310e10825706b4b810b5241"
+      "sha256": "c5ed686e0279914064e061f431acb1864dea7d08e96144fc8c6481c6e62d5c89"
     },
     {
       "path": "website/process/index.html",
       "bytes": 10789,
-      "sha256": "2ac44d54c5cdc38bb61d54dcdff27ea2b3085c943800c9aa4504995984a5948f"
+      "sha256": "78f2bdb741b521514add48a81bff4448c385e700fc2c9d808e098f3d7df9b1ab"
     },
     {
       "path": "website/products/index.html",
       "bytes": 21509,
-      "sha256": "1c2aa710cdf62088cb043a01d62d75fcfb83efc070dae893eef3425e18ee81cb"
+      "sha256": "cefda7c4122afa2ef45094475de9a77a70f50c86feeb89db9ebef41fe48bb6b8"
     },
     {
       "path": "website/robots.txt",
@@ -1491,7 +1571,7 @@
     {
       "path": "website/services/index.html",
       "bytes": 14893,
-      "sha256": "4c2e3f42d3f9815a18e650e4fb0b3e6fab660c06d053b6aaa8356650178c8ca3"
+      "sha256": "7b8102bc386348c6c359486e716b52c6481c50cefad8de8c3de135afcb21de6b"
     },
     {
       "path": "website/sitemap.xml",
@@ -1581,17 +1661,17 @@
     {
       "path": "website/team/index.html",
       "bytes": 17492,
-      "sha256": "ce82e4610d405091f23f46f767c6b5cc83f7a898288c060d25732d23f02c0ac1"
+      "sha256": "2c1e79ac3e52dff31eed7beec14323ed83d22af353236f2a79ca3433dad46e2a"
     },
     {
       "path": "website/terms/index.html",
       "bytes": 12049,
-      "sha256": "62e7de4e6c87ccf6b7582d5337f2ba12be46a0ee87936ed24009ee580eae671a"
+      "sha256": "97244abd7a3905391ac58ed984f77426d05d0efe5980a0cd3adddd2e8a3b0a32"
     },
     {
       "path": "website/testimonials/index.html",
       "bytes": 13368,
-      "sha256": "cfd78b48803fb8d5ae908b706aab80210f4d3782560f0f9f3e3dd2e479928809"
+      "sha256": "cf481814feebeac257d8f6b2513d7aec207791cb65685ed432fed7e9205760ef"
     },
     {
       "path": "website/third-party/THREE-LICENSE.txt",

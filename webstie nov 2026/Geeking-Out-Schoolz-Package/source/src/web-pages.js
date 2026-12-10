@@ -64,6 +64,18 @@ const ARCHIVE = [
   ['patch', 600, 800, 'polaroid', -2, 'Patch on, on site at a school.', 'A Geeking Out patch on a navy polo shirt, in a classroom'],
   ['glasses', 800, 533, 'polaroid tape', 2.5, 'Yes, there were Geeking Out | NYC glasses.', 'A pair of glasses in a black case printed GEEKING OUT | NYC, on a matching cleaning cloth'],
 ];
+// On set (2026-12-10): Victor's photos from film and TV sets and shoots. Captions say
+// only what each photo shows: a pass, a chair, a set. No role on any production is claimed.
+const ON_SET = [
+  ['set-orange-chair', 800, 800, 'polaroid tape', -2, 'Orange Is the New Black: a chair on set.', 'A director’s chair on a city sidewalk with Orange Is the New Black printed on its back, crew and chairs behind it'],
+  ['set-street-shoot', 800, 600, 'film', 1, 'Track, crane and boom on a street shoot.', 'A film crew in winter coats on a courtyard between brick apartment buildings, a camera crane on a dolly track and a boom microphone overhead'],
+  ['set-boardwalk-pass', 450, 800, 'polaroid', 2, 'Boardwalk Empire, season 5: a cast pass.', 'A laminated pass on a red lanyard reading Season 5, Boardwalk Empire, Bootleg Productions, Cast'],
+  ['set-interview', 800, 600, 'screen', -1.5, 'Lights, lav mic and a recorder: an interview setup.', 'An interview being set up in an office: a man in a suit with a lapel microphone sits by a desk, a light panel and a camera on a tripod in front of him, while a crew member works a sound recorder'],
+  ['set-violent-year-chair', 597, 800, 'polaroid tape', 1.5, 'A Most Violent Year: a chair on set.', 'A wooden director’s chair with A Most Violent Year printed on its black back, a cart of gear behind it'],
+  ['set-soundstage', 800, 800, 'wood', -1, 'Inside a soundstage: stands racked, walls going up.', 'Inside a soundstage: a rack of silver light stands beside a walkway, wooden set walls being framed and lighting rigged overhead'],
+  ['set-broken-city', 600, 800, 'polaroid', -2.5, 'Broken City: a cast and crew pass.', 'A pass reading Broken City, Georgia Film Fund Seven Productions, LLC, Cast / Crew, held up on a clip'],
+  ['set-classroom-shoot', 800, 450, 'film', 1, 'Mic check before a classroom shoot.', 'A crew member fitting a microphone on a young man in a shirt and tie in a classroom, two cameras on tripods and a light set up by the window'],
+];
 function about() {
   const years = Math.max(0, new Date().getFullYear() - FOUNDED);
   const facts = [[String(FOUNDED), 'Founded in New York City'], [`${years}+`, 'Years building and supporting production software'], ['500+', 'Websites launched'], ['100+', 'Web applications built'], ['60+', 'Mobile apps shipped'], [String(PRODUCTS.length), 'Products of our own and ideas in development'], ['3M+', 'Active users across our apps'], ['20+', 'Industries served']];
@@ -79,6 +91,8 @@ function about() {
 <figure class="pg-award pg-award--badge"><a class="pg-badge-frame" href="${PARTNER.href}" target="_blank" rel="noopener noreferrer"><img src="/images/claude-partner-badge.png" alt="Claude Code Partner badge" width="180" height="180" loading="lazy" decoding="async">${newTab}</a><figcaption class="pg-plaque"><strong>Claude Code Partner</strong><span><a href="${PARTNER.href}" target="_blank" rel="noopener noreferrer">View the badge on Credly${newTab}</a></span></figcaption></figure></div></div></section>
 <section class="lp-section" aria-labelledby="about-archive"><div class="lp-wrap"><div class="lp-section-head"><div class="lp-heading"><span class="lp-label">From the archive</span><h2 id="about-archive">${years} years of geeking out</h2></div><p class="pg-head-note">Logos changed. Desks got tidier (some of them). The building never stopped.</p></div>
 <div class="pg-archive">${ARCHIVE.map(frame).join('')}</div></div></section>
+<section class="lp-section" id="on-set" aria-labelledby="about-on-set"><div class="lp-wrap"><div class="pg-onset"><div class="lp-section-head"><div class="lp-heading"><span class="lp-label">TV &amp; film</span><h2 id="about-on-set">On set</h2></div><p class="pg-head-note">Passes, chairs, stages and shoots, from the film and TV side of the story.</p></div>
+<div class="pg-archive pg-archive--onset">${ON_SET.map(frame).join('')}</div></div></div></section>
 <section class="lp-section" aria-labelledby="about-numbers"><div class="lp-wrap"><div class="lp-panel pg-facts-panel"><div class="lp-heading"><span class="lp-label">Since ${FOUNDED}</span><h2 id="about-numbers">By the numbers</h2></div><dl class="pg-facts">${facts.map(([value, label]) => `<div><dt>${e(label)}</dt><dd>${e(value)}</dd></div>`).join('')}</dl></div></div></section>
 <section class="lp-section" aria-label="The 3D studio"><div class="lp-wrap">
 <a class="pg-card pg-studio-card pg-studio-card--wide" href="/studio/"><span class="lp-label">The 3D studio</span><strong>Tour the studio</strong><span>Walk through the Geeking Out studio in 3D: our services, products, team, arcade and a guide who answers questions.</span><span class="pg-card-link">Tour the studio${icon.right}</span></a>

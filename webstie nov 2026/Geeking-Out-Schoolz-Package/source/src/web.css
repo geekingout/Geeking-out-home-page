@@ -304,9 +304,10 @@ a.pg-channel { position: relative; flex-direction: column; gap: 14px; min-height
 .pg-frame--wood { padding: 18px; border-radius: 4px; background: linear-gradient(135deg, #7A4B26, #A86C3A 30%, #6B3F1D 55%, #9A6234 80%, #5E3718); box-shadow: inset 0 0 0 2px rgba(0, 0, 0, .25), 0 18px 36px rgba(43, 33, 26, .3); }
 .pg-frame--wood .pg-frame-pic { padding: 10px; background: #FBF6EC; box-shadow: inset 0 2px 6px rgba(0, 0, 0, .25); }
 .pg-frame--wood figcaption { margin-top: 12px; padding: 4px 12px; align-self: center; border-radius: 3px; background: #F2E6CF; font-size: 21px; }
-.pg-frame--film { padding: 26px 12px 16px; background: #1C1510 radial-gradient(circle, #F5EEE2 0 3.5px, transparent 4px) 6px 7px / 22px 100% repeat-x; box-shadow: 0 18px 36px rgba(43, 33, 26, .3); }
-.pg-frame--film::after { content: ''; position: absolute; left: 0; right: 0; bottom: 48px; height: 14px; background: radial-gradient(circle, #F5EEE2 0 3.5px, transparent 4px) 6px 0 / 22px 100% repeat-x; }
-.pg-frame--film .pg-frame-pic { margin-bottom: 26px; }
+/* Film strip: a row of sprocket holes above the picture and one below it, so a caption of
+   any length sits clear of them. */
+.pg-frame--film { padding: 26px 12px 16px; background: #1C1510 radial-gradient(circle, #F5EEE2 0 3.5px, transparent 4px) 6px 6px / 22px 14px repeat-x; box-shadow: 0 18px 36px rgba(43, 33, 26, .3); }
+.pg-frame--film .pg-frame-pic { padding-bottom: 26px; background: radial-gradient(circle, #F5EEE2 0 3.5px, transparent 4px) -6px calc(100% - 6px) / 22px 14px repeat-x; }
 .pg-frame--film figcaption { color: #F5EEE2; text-align: center; }
 .pg-frame--screen { padding: 16px 16px 0; border-radius: 22px; background: #3A3632; box-shadow: inset 0 0 0 3px #57504A, 0 18px 36px rgba(43, 33, 26, .3); }
 .pg-frame--screen .pg-frame-pic { overflow: hidden; border-radius: 12px; }
@@ -315,3 +316,15 @@ a.pg-channel { position: relative; flex-direction: column; gap: 14px; min-height
 @media (max-width: 640px) { .pg-archive { column-gap: 24px; } .pg-frame { margin-bottom: 40px; } .pg-industries { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .pg-industries li { padding: 18px 16px; } .pg-industries span { font-size: 16px; } }
 
 .pg-studio-card--wide { flex-direction: column; max-width: 760px; }
+
+/* About: On set, the film and TV photos on a dark stage. Cream #F5EEE2 on ink 14:1,
+   #E3D6C6 11:1, #F59A5B 7.5:1. */
+.pg-onset { padding: clamp(28px, 5vw, 64px) clamp(20px, 4vw, 56px) clamp(8px, 2vw, 24px); border-radius: 36px; background: var(--lp-ink) radial-gradient(ellipse at 50% -10%, rgba(245, 154, 91, .22), transparent 60%); color: var(--lp-cream); }
+.pg-onset .lp-label { color: #F59A5B; }
+.pg-onset .pg-head-note { color: #E3D6C6; }
+.pg-onset .lp-section-head { margin-bottom: 40px; }
+/* A grid, not columns: a tape strip above a frame at a column break was drawn twice. */
+.pg-archive--onset { columns: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(230px, 100%), 1fr)); gap: 44px 36px; align-items: center; padding-top: 16px; }
+.pg-archive--onset .pg-frame { margin: 0; }
+.pg-onset .pg-frame--polaroid, .pg-onset .pg-frame--film, .pg-onset .pg-frame--screen, .pg-onset .pg-frame--wood { box-shadow: 0 18px 40px rgba(0, 0, 0, .45); }
+.pg-onset .pg-frame--film { border: 1px solid #4A3A2E; }
