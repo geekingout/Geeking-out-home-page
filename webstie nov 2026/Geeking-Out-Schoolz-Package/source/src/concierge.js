@@ -17,6 +17,8 @@ const suggestions = [
 ];
 const HEADING = 'What are you trying to build?';
 const FOLLOW_UP = 'Ask a follow-up';
+// The arrow is drawn, not typed: iPhones show the ↗ character as a blue emoji tile (2026-12-10).
+const ARROW = '<svg class="concierge-arrow" aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"/></svg>';
 // The CMS form pipeline silently drops a submission made under 3 s after the
 // form opened (its bot speed trap). A fast visitor with autofill must not lose
 // a lead to it, so a quick send waits out the difference; the elapsed time it
@@ -27,7 +29,7 @@ const escape = value => String(value).replace(/[&<>"']/g, character => ({'&':'&a
 const micIcon = '<svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><rect x="7" y="2" width="6" height="11" rx="3"/><path d="M4 9v1a6 6 0 0 0 12 0V9M10 16v3M7 19h6"/></svg>';
 
 export function renderConcierge() {
-  return `<section class="store-panel concierge-panel" data-concierge data-started="false" aria-label="Ask the Geeking Out concierge">
+  return `<section class="store-panel concierge-panel" data-concierge data-started="false" aria-label="Ask Olivia, the Geeking Out AI guide">
     <div class="concierge-log" data-concierge-log role="log" aria-label="Conversation" aria-live="polite" aria-relevant="additions" aria-atomic="false" tabindex="0"></div>
     <div class="concierge-typing" data-concierge-typing hidden aria-hidden="true"><span></span><span></span><span></span><small>Thinking through your question…</small></div>
     <nav class="concierge-result-links" data-concierge-result-links aria-label="Suggested places in the store" hidden></nav>
@@ -47,10 +49,10 @@ export function renderConcierge() {
     </section>
     <form class="concierge-form" data-concierge-form>
       <label class="concierge-heading" for="concierge-question" data-concierge-heading>${HEADING}</label>
-      <p class="concierge-sub">Our AI guide answers right away. Someone from the team can follow up if you’d like.</p>
+      <p class="concierge-sub">Olivia, our AI guide, answers right away. Someone from the team can follow up if you’d like.</p>
       <div class="concierge-field"><textarea id="concierge-question" name="question" rows="3" maxlength="2000" enterkeyhint="send" placeholder="Describe your project or ask a question" aria-describedby="concierge-input-help" required></textarea><button class="concierge-mic" type="button" data-concierge-mic aria-label="Dictate your question" title="Dictate your question" aria-pressed="false" hidden>${micIcon}</button></div>
       <span class="concierge-sr" id="concierge-input-help">Enter to send. Shift and Enter for a new line.</span>
-      <div class="concierge-compose-actions"><span class="concierge-count" data-concierge-count aria-live="polite" hidden></span><button class="concierge-text-button" type="button" data-concierge-cancel-voice hidden>Cancel dictation</button><button class="concierge-send" type="submit" data-concierge-send>Ask <span aria-hidden="true">↗</span></button></div>
+      <div class="concierge-compose-actions"><span class="concierge-count" data-concierge-count aria-live="polite" hidden></span><button class="concierge-text-button" type="button" data-concierge-cancel-voice hidden>Cancel dictation</button><button class="concierge-send" type="submit" data-concierge-send>Ask ${ARROW}</button></div>
     </form>
     <p class="concierge-status" data-concierge-status role="status" aria-live="polite" aria-atomic="true"></p>
     <div class="concierge-starters" data-concierge-empty>${suggestions.map(([label, question]) => `<button type="button" data-concierge-starter="${escape(question)}">${escape(label)}</button>`).join('')}</div>
@@ -125,7 +127,7 @@ export function mountConcierge(host) {
     const busy = Boolean(pending), started = session.messages.length > 0 || busy;
     input.disabled = busy || listening;
     send.disabled = listening;
-    send.innerHTML = busy ? 'Stop' : 'Ask <span aria-hidden="true">↗</span>';
+    send.innerHTML = busy ? 'Stop' : `Ask ${ARROW}`;
     send.setAttribute('aria-label', busy ? 'Stop reply request' : 'Send question');
     mic.disabled = busy;
     mic.setAttribute('aria-pressed', String(listening));
@@ -144,12 +146,12 @@ export function mountConcierge(host) {
   };
   const focusComposer = () => { if (document.activeElement === document.body || form.contains(document.activeElement)) input.focus({ preventScroll: true }); };
   const appendLinks = (parent, links) => {
-    for (const link of links) { const anchor = document.createElement('a'); anchor.className = 'concierge-link'; anchor.href = link.href; anchor.textContent = `${link.label} ↗`; if (link.external) { anchor.target = '_blank'; anchor.rel = 'noopener noreferrer'; } parent.append(anchor); }
+    for (const link of links) { const anchor = document.createElement('a'); anchor.className = 'concierge-link'; anchor.href = link.href; anchor.textContent = `${link.label} `; anchor.insertAdjacentHTML('beforeend', ARROW); if (link.external) { anchor.target = '_blank'; anchor.rel = 'noopener noreferrer'; } parent.append(anchor); }
   };
   const showResultLinks = links => { resultLinks.replaceChildren(); appendLinks(resultLinks, links); resultLinks.hidden = !links.length; };
   const appendMessage = (message, index = null) => {
     const article = document.createElement('article'); article.className = `concierge-message concierge-message--${message.role}`;
-    const speaker = document.createElement('p'); speaker.className = 'concierge-speaker'; speaker.textContent = message.role === 'user' ? 'You' : 'Claude Haiku';
+    const speaker = document.createElement('p'); speaker.className = 'concierge-speaker'; speaker.textContent = message.role === 'user' ? 'You' : 'Olivia';
     const body = document.createElement('p'); body.className = 'concierge-message-text'; body.textContent = message.content;
     article.append(speaker, body);
     if (message.role === 'assistant') {
@@ -217,13 +219,13 @@ export function mountConcierge(host) {
     const mode = draftMode, controller = new AbortController();
     const request = { controller, text, mode, article: appendMessage({ role: 'user', content: text }), timer: null };
     pending = request; request.timer = setTimeout(() => { if (pending === request) abortRequest('timeout'); }, 45000);
-    input.value = ''; draftMode = 'text'; saveDraft(); updateBusy(); scrollLog(); announce('Sending your question to the guide…');
+    input.value = ''; draftMode = 'text'; saveDraft(); updateBusy(); scrollLog(); announce('Sending your question to Olivia…');
     try {
       const response = await fetch('/api/concierge', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, credentials: 'same-origin', signal: controller.signal, body: JSON.stringify({ messages: requestMessages(text), mode }) });
       const payload = await response.json().catch(() => null);
       if (disposed || pending !== request) return;
       if (!response.ok) {
-        const fallback = response.status === 503 ? 'The guide is not available yet. You can still explore the store or contact the team.' : response.status === 429 ? 'The guide is busy. Wait a moment and try again.' : 'We couldn’t get a reply. Try again or contact the team.';
+        const fallback = response.status === 503 ? 'Olivia isn’t available right now. You can still contact the team.' : response.status === 429 ? 'Olivia is busy. Wait a moment and try again.' : 'We couldn’t get a reply. Try again or contact the team.';
         const error = new Error(typeof payload?.error?.message === 'string' ? payload.error.message.slice(0, 500) : fallback); error.links = safeLinks(payload?.links); throw error;
       }
       if (!payload || typeof payload.reply !== 'string' || !payload.reply.trim() || payload.reply.length > 16000) throw new Error('The reply could not be read. Try again or contact the team.');
@@ -239,7 +241,7 @@ export function mountConcierge(host) {
       if (disposed || pending !== request) return;
       pending = null; clearTimeout(request.timer); request.article.remove(); input.value = text; draftMode = mode; saveDraft(); updateBusy();
       showResultLinks(error.links?.length ? error.links : [{ label: 'Talk to the team', href: '/contact/' }]);
-      const message = error instanceof TypeError ? 'We couldn’t connect to the guide. Try again.' : error.message || 'We couldn’t connect. Try again.';
+      const message = error instanceof TypeError ? 'We couldn’t reach Olivia. Try again.' : error.message || 'We couldn’t connect. Try again.';
       announce(controller.signal.aborted ? 'Request stopped. Your question is ready to edit.' : message, true); focusComposer();
     }
   });

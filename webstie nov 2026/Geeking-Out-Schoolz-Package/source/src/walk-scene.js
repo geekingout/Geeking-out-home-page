@@ -113,7 +113,7 @@ export async function mountWalkScene(stage){
     let cueKey=null,cueHidden=true;
     const guideGroup=world.greeter?.group;
     const stationDefinitions=[...(world.stationLinks||[])];
-    if(guideGroup)stationDefinitions.push({id:'concierge',label:'Ask our guide',href:'/concierge/',anchor:guideGroup.position.clone().add(new THREE.Vector3(0,1.72,0)),position:guideGroup.position.clone(),radius:2.6,outside:true});
+    if(guideGroup)stationDefinitions.push({id:'concierge',label:'Ask Olivia',href:'/concierge/',anchor:guideGroup.position.clone().add(new THREE.Vector3(0,1.72,0)),position:guideGroup.position.clone(),radius:2.6,outside:true});
     const stations=stationDefinitions.map(station=>{
       const link=document.createElement('a');link.href=station.href;link.className='world-station-link';
       if(station.arcadeGame)link.classList.add('world-arcade-link');
@@ -129,7 +129,7 @@ export async function mountWalkScene(stage){
     const guideBubble=guideGroup?document.createElement('a'):null;
     const guideBubbleAnchor=new THREE.Vector3();
     let guideBubbleShown=false,guideBubbleLine='',guideBubbleLeft='',guideBubbleTop='';
-    if(guideBubble){guideBubble.href='/concierge/';guideBubble.className='world-guide-bubble';guideBubble.setAttribute('aria-label','Ask our guide');guideBubble.hidden=true;guideBubble.innerHTML='<span></span>';stationNav?.append(guideBubble)}
+    if(guideBubble){guideBubble.href='/concierge/';guideBubble.className='world-guide-bubble';guideBubble.setAttribute('aria-label','Ask Olivia, our AI guide');guideBubble.hidden=true;guideBubble.innerHTML='<span></span>';stationNav?.append(guideBubble)}
     function updateGuideBubble(inside){
       if(!guideBubble)return;
       guideBubbleAnchor.copy(guideGroup.position);guideBubbleAnchor.y+=1.98;

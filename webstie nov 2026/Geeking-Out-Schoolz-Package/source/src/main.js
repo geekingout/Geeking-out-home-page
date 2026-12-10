@@ -56,7 +56,7 @@ function navigate(name,callback=null){
   if(!path.length){toast('That route is blocked. Try moving into the aisle first.');return}
   walkingPath=path;onArrive=callback;pathLook={x:d.lookX,z:d.lookZ};
   if(reducedMotion){camera.position.set(d.x,1.68,d.z);walkingPath=[];aimAt(d.lookX,d.lookZ,1.65,true);const fn=onArrive;onArrive=null;pathLook=null;fn?.();}
-  else toast(name==='outside'?'Heading back to the sidewalk.':name==='automation'?'Let’s see what an agent can take off your plate.':name==='entrance'?'Come on in. Your guide is just inside.':name==='studio'?'A little peek behind the scenes.':'Let’s head to the front counter.');
+  else toast(name==='outside'?'Heading back to the sidewalk.':name==='automation'?'Let’s see what an agent can take off your plate.':name==='entrance'?'Come on in. Olivia, our AI guide, is just inside.':name==='studio'?'A little peek behind the scenes.':'Let’s head to the front counter.');
 }
 
 $('enter-button').addEventListener('click',()=>navigate('entrance',()=>openPanel('greeter-panel')));

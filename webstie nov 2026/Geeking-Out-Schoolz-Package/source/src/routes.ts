@@ -55,7 +55,7 @@ export const PAGES: PageDef[] = [
         key: 'studio',
         path: '/studio',
         doc: 'Tour the Studio | Geeking Out Agency',
-        desc: 'Walk through the Geeking Out studio in 3D: our services, products, team, arcade and a guide who answers questions. An NYC agency building AI and custom software since 2007.',
+        desc: 'Walk through the Geeking Out studio in 3D: our services, products, team, arcade and Olivia, our AI guide, who answers questions. An NYC agency building AI and custom software since 2007.',
     },
     {
         key: 'services',
@@ -116,8 +116,8 @@ export const PAGES: PageDef[] = [
     {
         key: 'concierge',
         path: '/concierge',
-        doc: 'Ask Our Guide | Geeking Out Agency',
-        desc: 'Ask our friendly store guide about Geeking Out services, products, and the team, or get help finding your way.',
+        doc: 'Ask Olivia | Geeking Out Agency',
+        desc: 'Ask Olivia, our AI guide, about Geeking Out services, products, and the team, or get help finding your way.',
         noIndex: true,
     },
     {

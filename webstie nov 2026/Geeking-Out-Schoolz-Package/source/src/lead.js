@@ -32,8 +32,8 @@ export async function sendLead(payload,{fetcher=fetch,timeout=20000}={}){
 // The CMS caps a textarea at 5,000 characters; the oldest turns go first.
 export const LEAD_DESCRIPTION_LIMIT=4800;
 export function conversationSummary(messages,{host='geekingout.net',limit=LEAD_DESCRIPTION_LIMIT}={}){
-  const head=`From the AI guide chat on ${host}:`;
-  const turns=(Array.isArray(messages)?messages:[]).filter(m=>m&&typeof m.content==='string'&&m.content.trim()).map(m=>`${m.role==='user'?'Visitor':'Guide'}: ${m.content.trim()}`);
+  const head=`From the chat with Olivia, our AI guide, on ${host}:`;
+  const turns=(Array.isArray(messages)?messages:[]).filter(m=>m&&typeof m.content==='string'&&m.content.trim()).map(m=>`${m.role==='user'?'Visitor':'Olivia'}: ${m.content.trim()}`);
   while(turns.length>1&&`${head}\n\n${turns.join('\n\n')}`.length>limit)turns.shift();
   const text=`${head}\n\n${turns.join('\n\n')}`;
   return text.length>limit?`${text.slice(0,limit-1)}…`:text;
