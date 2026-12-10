@@ -5,7 +5,7 @@
 import { FOUNDED, PHONE_DISPLAY, PHONE_TEL, WHATSAPP, EMAIL, SERVICES, PRODUCTS, TEAM, QUOTES, PHILOSOPHY, PROCESS, FAQ, SOCIAL, TERMS, PRIVACY } from './content.ts';
 import { productShot } from './product-shots.js';
 import { renderConcierge } from './concierge.js';
-import { e, pad, newTab, mark, icon, dots, siteHeader, siteFooter, pageHead, ctaBand } from './web-chrome.js';
+import { e, pad, newTab, mark, icon, dots, siteHeader, siteFooter, pageHead, ctaBand, guideLauncher, PARTNER } from './web-chrome.js';
 
 const external = (href, label, cls = '') => `<a${cls ? ` class="${cls}"` : ''} href="${e(href)}" target="_blank" rel="noopener noreferrer">${label}${newTab}</a>`;
 const more = (href, label) => `<a class="lp-more" href="${href}">${label}${icon.out()}</a>`;
@@ -14,7 +14,7 @@ const slug = name => name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|
 // ── Services ───────────────────────────────────────────────
 function services() {
   return `<section class="lp-section" aria-label="Our services"><div class="lp-wrap">
-<div class="lp-note pg-note"><span aria-hidden="true"></span><p>Not sure where to start? Start with a 2–4 week AI audit to find where automation will pay off. <a href="#strategy">The AI Audit &amp; Strategy Sprint</a></p></div>
+<div class="lp-note pg-note"><span aria-hidden="true"></span><p>Not sure where to start? Tell us the task that eats your week, and we’ll show you how AI can take it off your plate. <a href="/contact/">Tell us about it</a></p></div>
 <div class="pg-services">${SERVICES.map((s, i) => `<article class="pg-service" id="${e(s.tag)}" aria-labelledby="svc-${e(s.tag)}"><span class="lp-num">${pad(i + 1)}</span><div class="pg-service-name"><h2 id="svc-${e(s.tag)}">${e(s.title)}</h2><p>${e(s.description)}</p></div><div class="pg-service-body"><p>${e(s.explanation).replace(/\*([^*]+)\*/g, '<em>$1</em>')}</p><a class="lp-more" href="/contact/?service=${encodeURIComponent(s.title)}">Discuss this service${icon.out()}</a></div></article>`).join('')}</div>
 </div></section>`;
 }
@@ -32,17 +32,56 @@ function products() {
 }
 
 // ── About ──────────────────────────────────────────────────
+// Industries, recognition and the archive (2026-12-10): Victor's own photos from the
+// studio's past, each in a frame of its own. Captions describe only what the photo shows.
+const ind = paths => `<svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${paths}</svg>`;
+const INDUSTRIES = [
+  ['TV & film', '<rect x="3" y="9" width="18" height="11" rx="1.5"></rect><path d="M3 9l1.4-4.3 16-1.4L21 8M8.2 4.1l2.4 4.6M14.4 3.6l2.4 4.8"></path>'],
+  ['Real estate', '<path d="M3.5 11L12 4l8.5 7"></path><path d="M6 9.5V20h12V9.5"></path><path d="M10 20v-5h4v5"></path>'],
+  ['Travel', '<path d="M2.5 13.2l7.6 1.2 3.4 6.6 1.9-.9-1.4-6.9 5.3-4.8a1.8 1.8 0 0 0-2.5-2.5l-4.8 5.3-6.9-1.4z"></path>'],
+  ['Education', '<path d="M2.5 9L12 4.5 21.5 9 12 13.5z"></path><path d="M6.5 11v4.5c3 2.4 8 2.4 11 0V11M21.5 9v5"></path>'],
+  ['Non-profits', '<path d="M12 20s-7.5-4.4-7.5-10A4.2 4.2 0 0 1 12 7.6 4.2 4.2 0 0 1 19.5 10c0 5.6-7.5 10-7.5 10z"></path>'],
+  ['Government', '<path d="M3 9.5L12 4l9 5.5z"></path><path d="M5.5 10.5v7M10 10.5v7M14 10.5v7M18.5 10.5v7M3 20h18"></path>'],
+  ['Legal', '<path d="M12 4v16M8 20h8M5 7h14"></path><path d="M5 7l-2.5 6a2.5 2.5 0 0 0 5 0zM19 7l-2.5 6a2.5 2.5 0 0 0 5 0z"></path>'],
+  ['Fintech', '<path d="M4 4v16h16"></path><path d="M7.5 15l3.5-3.5 3 3 5-6"></path><path d="M15.5 8.5H19V12"></path>'],
+  ['Gaming', '<path d="M7 8h10a4.5 4.5 0 0 1 4.3 5.8l-1 3.4a2.2 2.2 0 0 1-3.8.8L14.5 16h-5l-2 2a2.2 2.2 0 0 1-3.8-.8l-1-3.4A4.5 4.5 0 0 1 7 8z"></path><path d="M8 10.8v3M6.5 12.3h3M15.5 11.3h.01M17.2 13.3h.01"></path>'],
+  ['Healthcare', '<path d="M9.5 4h5v5.5H20v5h-5.5V20h-5v-5.5H4v-5h5.5z"></path>'],
+  ['Media & advertising', '<path d="M4 10v4h3l8 4V6l-8 4z"></path><path d="M18.5 9.5a3.5 3.5 0 0 1 0 5M7 14l1.4 5h2.4l-1.2-4.4"></path>'],
+];
+const RECOGNITION = [
+  { img: '/images/legacy/award-2019.webp', w: 800, h: 800, alt: 'The Technology Elite Awards 2019 plaque from US Business News, naming Geeking Out, LLC Best Multi-Disciplinary Software Development Firm, NYC, beside a small Statue of Liberty', title: 'Technology Elite Awards 2019', line: 'US Business News · Best Multi-Disciplinary Software Development Firm, NYC' },
+  { img: '/images/legacy/ey-2021.webp', w: 800, h: 396, alt: 'EY announcement congratulating Victor Alarcon of Geeking Out LLC, New York, on the 2021 inaugural cohort of the EY Entrepreneurs Access Network', title: 'EY Entrepreneurs Access Network', line: '2021 inaugural cohort' },
+];
+// Frame kinds: polaroid (with tape), wood, film, screen.
+const ARCHIVE = [
+  ['first-desk', 450, 800, 'polaroid tape', -2.5, 'The early days: three monitors, zero empty desk.', 'A crowded desk with three monitors, papers and a laptop covered in GeekingOut.net, Google, Urban Tech and Hunch stickers'],
+  ['team-meeting', 800, 533, 'wood', 1.5, 'Team huddle, with one of us on the big screen.', 'Four team members at laptops under a screen showing the Geeking Out Smart Business Solutions logo and a teammate on a video call'],
+  ['video-gear', 800, 600, 'film', -1, 'On location with the video kit.', 'A professional video camera, sound recorder, headphones and boom microphone on a laptop with a GeekingOut.net sticker'],
+  ['oracle-badge', 600, 800, 'polaroid', 2, 'Geeking Out Labs, badge on, at Oracle.', 'Victor holding up an Oracle visitor badge that reads Victor Alarcon, Geeking Out Labs'],
+  ['about-screen', 800, 532, 'screen', -1.5, 'Showing off an earlier About page.', 'Two team members at laptops in front of a screen showing an earlier Geeking Out About Us page'],
+  ['table-tent', 450, 800, 'polaroid tape', 1.5, 'Back when we were GeekingOut.net.', 'A GeekingOut.net table sign with an earlier round logo on a conference table'],
+  ['conference-room', 800, 600, 'wood', 1, 'The Smart Business Solutions years.', 'A meeting room with a screen showing the Geeking Out Smart Business Solutions logo, a spotlight lamp and a laptop'],
+  ['patch', 600, 800, 'polaroid', -2, 'Patch on, on site at a school.', 'A Geeking Out patch on a navy polo shirt, in a classroom'],
+  ['glasses', 800, 533, 'polaroid tape', 2.5, 'Yes, there were Geeking Out | NYC glasses.', 'A pair of glasses in a black case printed GEEKING OUT | NYC, on a matching cleaning cloth'],
+];
 function about() {
   const years = Math.max(0, new Date().getFullYear() - FOUNDED);
   const facts = [[String(FOUNDED), 'Founded in New York City'], [`${years}+`, 'Years building and supporting production software'], ['500+', 'Websites launched'], ['100+', 'Web applications built'], ['60+', 'Mobile apps shipped'], [String(PRODUCTS.length), 'Products of our own and ideas in development'], ['3M+', 'Active users across our apps'], ['20+', 'Industries served']];
+  const frame = ([name, w, h, kind, tilt, caption, alt]) => `<figure class="pg-frame ${kind.split(' ').map(k => `pg-frame--${k}`).join(' ')}" style="--tilt:${tilt}deg"><div class="pg-frame-pic"><img src="/images/legacy/${name}.webp" width="${w}" height="${h}" alt="${e(alt)}" loading="lazy" decoding="async"></div><figcaption>${e(caption)}</figcaption></figure>`;
   return `<section class="lp-section" aria-label="Our story"><div class="lp-wrap pg-split">
 <img class="pg-photo" src="/images/landing/storefront-960.webp" width="960" height="540" alt="The Geeking Out studio storefront at dusk on the Upper East Side" loading="lazy" decoding="async">
-<div class="pg-prose"><span class="lp-label">Upper East Side · New York City</span><p>Our in-house team brings strategy, design, engineering, data, and AI together under one roof. Whether you need a high-performing website, a secure web platform, a mobile app, or intelligent agents that streamline your operations, you’ll work directly with the people building it.</p><p>From the first idea to launch—and every improvement that follows—we’re here to help you move faster, reduce complexity, and create technology that delivers real results.</p><div class="pg-inline-links">${more('/team/', 'Meet the team')}${more('/process/', 'How we work')}${more('/philosophy/', 'How we think')}</div></div>
+<div class="pg-prose"><span class="lp-label">Upper East Side · New York City</span><p>We’ve been building software in New York City since ${FOUNDED}: websites, web platforms, mobile apps and, now, AI agents. Along the way we’ve built for TV and film, real estate, travel, education, non-profits, government, legal, fintech and gaming, and picked up a few awards.</p><p>Our in-house team brings strategy, design, engineering, data, and AI together under one roof. Whether you need a high-performing website, a secure web platform, a mobile app, or intelligent agents that streamline your operations, you’ll work directly with the people building it.</p><p>From the first idea to launch—and every improvement that follows—we’re here to help you move faster, reduce complexity, and create technology that delivers real results.</p><div class="pg-inline-links">${more('/team/', 'Meet the team')}${more('/process/', 'How we work')}${more('/philosophy/', 'How we think')}</div></div>
 </div></section>
+<section class="lp-section" aria-labelledby="about-industries"><div class="lp-wrap"><div class="lp-section-head"><div class="lp-heading"><span class="lp-label">Industries</span><h2 id="about-industries">Who we’ve built for</h2></div><p class="pg-head-note">More than twenty industries since ${FOUNDED}. A few of them:</p></div>
+<ul class="pg-industries">${INDUSTRIES.map(([name, paths]) => `<li>${ind(paths)}<span>${e(name)}</span></li>`).join('')}<li class="pg-industries-more"><strong>20+</strong><span>industries in all</span></li></ul></div></section>
+<section class="lp-section" id="recognition" aria-labelledby="about-recognition"><div class="lp-wrap"><div class="lp-section-head"><div class="lp-heading"><span class="lp-label">Award-winning</span><h2 id="about-recognition">Recognized along the way</h2></div></div>
+<div class="pg-awards">${RECOGNITION.map(r => `<figure class="pg-award"><div class="pg-gilt"><img src="${r.img}" width="${r.w}" height="${r.h}" alt="${e(r.alt)}" loading="lazy" decoding="async"></div><figcaption class="pg-plaque"><strong>${e(r.title)}</strong><span>${e(r.line)}</span></figcaption></figure>`).join('')}
+<figure class="pg-award pg-award--badge"><a class="pg-badge-frame" href="${PARTNER.href}" target="_blank" rel="noopener noreferrer"><img src="/images/claude-partner-badge.png" alt="Claude Code Partner badge" width="180" height="180" loading="lazy" decoding="async">${newTab}</a><figcaption class="pg-plaque"><strong>Claude Code Partner</strong><span><a href="${PARTNER.href}" target="_blank" rel="noopener noreferrer">View the badge on Credly${newTab}</a></span></figcaption></figure></div></div></section>
+<section class="lp-section" aria-labelledby="about-archive"><div class="lp-wrap"><div class="lp-section-head"><div class="lp-heading"><span class="lp-label">From the archive</span><h2 id="about-archive">${years} years of geeking out</h2></div><p class="pg-head-note">Logos changed. Desks got tidier (some of them). The building never stopped.</p></div>
+<div class="pg-archive">${ARCHIVE.map(frame).join('')}</div></div></section>
 <section class="lp-section" aria-labelledby="about-numbers"><div class="lp-wrap"><div class="lp-panel pg-facts-panel"><div class="lp-heading"><span class="lp-label">Since ${FOUNDED}</span><h2 id="about-numbers">By the numbers</h2></div><dl class="pg-facts">${facts.map(([value, label]) => `<div><dt>${e(label)}</dt><dd>${e(value)}</dd></div>`).join('')}</dl></div></div></section>
-<section class="lp-section" aria-label="Partnership and studio"><div class="lp-wrap pg-pair">
-<a class="pg-card pg-badge" href="https://www.credly.com/badges/faf855ee-e76d-4697-808d-d801b1a0891b/linked_in?t=tocrjh" target="_blank" rel="noopener noreferrer"><img src="/images/claude-partner-badge.png" alt="Claude Code Partner badge" width="180" height="180" loading="lazy" decoding="async"><span><span class="lp-label">Our partnerships</span><strong>Claude Code Partner</strong><span class="pg-card-link">View the badge on Credly${icon.out()}</span>${newTab}</span></a>
-<a class="pg-card pg-studio-card" href="/studio/"><span class="lp-label">The 3D studio</span><strong>Tour the studio</strong><span>Walk through the Geeking Out studio in 3D: our services, products, team, arcade and a guide who answers questions.</span><span class="pg-card-link">Tour the studio${icon.right}</span></a>
+<section class="lp-section" aria-label="The 3D studio"><div class="lp-wrap">
+<a class="pg-card pg-studio-card pg-studio-card--wide" href="/studio/"><span class="lp-label">The 3D studio</span><strong>Tour the studio</strong><span>Walk through the Geeking Out studio in 3D: our services, products, team, arcade and a guide who answers questions.</span><span class="pg-card-link">Tour the studio${icon.right}</span></a>
 </div><p class="lp-wrap pg-aside">Based in New York. Building for businesses in New York and beyond.</p></section>`;
 }
 
@@ -53,10 +92,13 @@ function philosophy() {
 
 // ── Team ───────────────────────────────────────────────────
 const PORTRAITS = ['#ECE2D0', '#F3DBC4', '#2B211A', '#E7DDC8', '#F6C9A7'];
+// Everyone gets the Geeking Out glasses (2026-12-10): the eyes follow the pointer and
+// blink now and then (web-main.js). No photo of anyone is invented.
+const SPECS = '<svg class="pg-specs" viewBox="0 0 124 46" aria-hidden="true"><path class="pg-specs-arm" d="M4 14L0 10M120 14l4-4"></path><rect class="pg-lens" x="4" y="5" width="50" height="36" rx="13"></rect><rect class="pg-lens" x="70" y="5" width="50" height="36" rx="13"></rect><path class="pg-specs-bridge" d="M54 19c2.6-4 13.4-4 16 0"></path><g class="pg-pupils"><circle cx="29" cy="23" r="7.5"></circle><circle cx="95" cy="23" r="7.5"></circle><circle class="pg-glint" cx="31.5" cy="20" r="2"></circle><circle class="pg-glint" cx="97.5" cy="20" r="2"></circle></g><g class="pg-lids"><rect x="6" y="7" width="46" height="32" rx="11"></rect><rect x="72" y="7" width="46" height="32" rx="11"></rect></g></svg>';
 function team() {
-  return `<section class="lp-section" aria-label="The team"><div class="lp-wrap"><ul class="pg-team">${TEAM.map((person, i) => {
+  return `<section class="lp-section" aria-label="The team"><div class="lp-wrap"><p class="pg-team-hint" data-team-hint hidden>Say hi. They’re watching your cursor.</p><ul class="pg-team">${TEAM.map((person, i) => {
     const bg = PORTRAITS[i % PORTRAITS.length], dark = bg === '#2B211A';
-    return `<li class="pg-person"><div class="pg-portrait" style="--bg:${bg};--fg:${dark ? '#F5EEE2' : '#2B211A'}" aria-hidden="true">${person.photo ? `<img src="${e(person.photo)}" alt="" width="480" height="600" loading="lazy" decoding="async">` : `<span>${e(person.name.slice(0, 1))}</span>`}<i>${pad(i + 1)}</i></div><h2>${e(person.name)}</h2><p>${e(person.role)}</p>${person.bio ? `<p class="pg-bio">${e(person.bio)}</p>` : ''}${person.linkedin ? `<a class="lp-more" href="${e(person.linkedin)}" target="_blank" rel="noopener noreferrer">LinkedIn<span class="lp-sr"> for ${e(person.name)} (opens in a new tab)</span>${icon.out()}</a>` : ''}</li>`;
+    return `<li class="pg-person"><div class="pg-portrait" style="--bg:${bg};--fg:${dark ? '#F5EEE2' : '#2B211A'}" aria-hidden="true">${person.photo ? `<img src="${e(person.photo)}" alt="" width="480" height="600" loading="lazy" decoding="async">` : `${SPECS}<span>${e(person.name.slice(0, 1))}</span>`}<i>${pad(i + 1)}</i></div><h2>${e(person.name)}</h2><p>${e(person.role)}</p>${person.bio ? `<p class="pg-bio">${e(person.bio)}</p>` : ''}${person.linkedin ? `<a class="lp-more" href="${e(person.linkedin)}" target="_blank" rel="noopener noreferrer">LinkedIn<span class="lp-sr"> for ${e(person.name)} (opens in a new tab)</span>${icon.out()}</a>` : ''}</li>`;
   }).join('')}</ul></div></section>`;
 }
 
@@ -168,7 +210,7 @@ ${pageHead(page)}
 ${page.body()}
 ${page.cta === false ? '' : ctaBand()}
 </main>
-${siteFooter()}`;
+${siteFooter()}${key === 'concierge' ? '' : `\n${guideLauncher()}`}`;
 }
 
 export { dots, mark };

@@ -3,7 +3,7 @@
 // a conventional multi-page site again; the 3D studio at /studio/ is optional and
 // reached from the homepage's "Tour the studio" button and the footer.
 // Plain strings only, so the build renders every page to static HTML.
-import { EMAIL, PHONE_TEL, WHATSAPP } from './content.ts';
+import { EMAIL, PHONE_TEL, WHATSAPP, SOCIAL } from './content.ts';
 
 export const e = value => String(value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export const pad = n => String(n).padStart(2, '0');
@@ -16,13 +16,21 @@ export const icon = {
   right: '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h12M10 4l5 5-5 5"></path></svg>',
   down: '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v10M3.5 8.5L8 13l4.5-4.5"></path></svg>',
   menu: '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h14M3 14h14"></path></svg>',
+  close: '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 4l10 10M14 4L4 14"></path></svg>',
+  // A speech bubble with a spark: the guide.
+  guide: '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12.5a7.5 7.5 0 0 1-11.1 6.6L4 20.5l1.4-4.4A7.5 7.5 0 1 1 20 12.5z"></path><path d="M12.5 8.5l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z" fill="currentColor" stroke-width="1"></path></svg>',
 };
+
+/** The Claude Code Partner credential, as supplied (a Credly badge). */
+export const PARTNER = { href: 'https://www.credly.com/badges/faf855ee-e76d-4697-808d-d801b1a0891b/linked_in?t=tocrjh', image: '/images/claude-partner-badge-160.webp' };
+const social = label => SOCIAL.find(n => n.label === label).href;
 
 // A heading's full stops (and question marks) take the orange, as the homepage's do.
 export const dots = text => e(text).replace(/([.?])(?=$|<br>|\s)/g, '<span>$1</span>');
 
 /** The main menu, in order. `key` matches the page's PAGES key, for aria-current. */
 export const MAIN_NAV = [
+  ['home', '/', 'Home'],
   ['services', '/services/', 'Services'],
   ['products', '/products/', 'Products'],
   ['about', '/about/', 'About'],
@@ -51,13 +59,23 @@ ${mark(189, 100, 'lp-cta-mark')}
 
 const FOOTER_COLUMNS = [
   ['Studio', [['/about/', 'About us'], ['/team/', 'The team'], ['/philosophy/', 'Our philosophy'], ['/process/', 'How we work'], ['/testimonials/', 'Client feedback']]],
-  ['Work', [['/services/', 'Services'], ['/products/', 'Products'], ['/faq/', 'Questions & answers'], ['/contact/', 'Start a project']]],
-  ['Say hello', [[`mailto:${EMAIL}`, EMAIL], [PHONE_TEL, '646-883-4335'], [WHATSAPP, 'WhatsApp', true], ['/connect/', 'Stay connected']]],
+  ['Work', [['/services/', 'Services'], ['/products/', 'Products'], ['/faq/', 'Questions & answers'], ['/contact/', 'Start a project'], [social('Stripe'), 'Pay an invoice with Stripe', true]]],
+  ['Say hello', [[`mailto:${EMAIL}`, EMAIL], [PHONE_TEL, '646-883-4335'], [WHATSAPP, 'WhatsApp', true], [social('LinkedIn'), 'LinkedIn', true], ['/connect/', 'Stay connected']]],
   ['Off the clock', [['/studio/', 'Tour the 3D studio'], ['/arcade/', 'The arcade'], ['/concierge/', 'Ask our guide']]],
 ];
 
 export function siteFooter() {
   // <wbr> lets the address break after the @ in a narrow column, never mid-word.
   const item = ([href, label, external]) => `<li><a href="${e(href)}"${external ? ' target="_blank" rel="noopener noreferrer"' : ''}>${e(label).replace('@', '@<wbr>')}${external ? newTab : ''}</a></li>`;
-  return `<footer class="lp-wrap lp-footer"><nav class="lp-footer-links" aria-label="Footer">${FOOTER_COLUMNS.map(([title, links], i) => `<div><h2 class="lp-label" id="lp-footer-${i}">${title}</h2><ul aria-labelledby="lp-footer-${i}">${links.map(item).join('')}</ul></div>`).join('')}</nav><div class="lp-footer-inner"><span class="lp-footer-brand">${mark(45, 24)}<span>GEEKING OUT</span></span><span class="lp-footer-place">Upper East Side, NYC · Est. 2007</span><nav aria-label="Legal"><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></nav></div></footer>`;
+  return `<footer class="lp-wrap lp-footer"><nav class="lp-footer-links" aria-label="Footer">${FOOTER_COLUMNS.map(([title, links], i) => `<div><h2 class="lp-label" id="lp-footer-${i}">${title}</h2><ul aria-labelledby="lp-footer-${i}">${links.map(item).join('')}</ul></div>`).join('')}</nav><div class="lp-footer-inner"><span class="lp-footer-brand">${mark(45, 24)}<span>GEEKING OUT</span></span><a class="lp-footer-badge" href="${PARTNER.href}" target="_blank" rel="noopener noreferrer"><img src="${PARTNER.image}" width="44" height="44" alt="" loading="lazy" decoding="async"><span>Claude Code Partner</span>${newTab}</a><span class="lp-footer-place">Upper East Side, NYC · Est. 2007</span><nav aria-label="Legal"><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></nav></div></footer>`;
+}
+
+// The guide on every page (2026-12-10), bottom right. Without script it is a link to
+// /concierge/; with it, the same guide opens in a panel, loaded on first open.
+export function guideLauncher() {
+  return `<div class="go-guide" data-guide>
+<a class="go-guide-btn go-guide-nojs" href="/concierge/">${icon.guide}<span>Ask our guide</span></a>
+<button class="go-guide-btn go-guide-js" type="button" aria-expanded="false" aria-controls="go-guide-panel" data-guide-toggle>${icon.guide}<span>Ask our guide</span></button>
+<section class="go-guide-panel" id="go-guide-panel" aria-label="Ask our guide" hidden><div class="go-guide-head"><span class="lp-label">Our AI guide</span><button class="go-guide-close" type="button" aria-label="Close the guide" data-guide-close>${icon.close}</button></div><div class="go-guide-body pg-guide" data-guide-slot><p class="go-guide-loading">Opening the guide…</p></div></section>
+</div>`;
 }
