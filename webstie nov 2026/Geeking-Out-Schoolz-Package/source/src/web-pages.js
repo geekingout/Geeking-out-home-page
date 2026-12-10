@@ -83,13 +83,13 @@ function about() {
 </div></section>
 <section class="lp-section" aria-labelledby="about-industries"><div class="lp-wrap"><div class="lp-section-head"><div class="lp-heading"><span class="lp-label">Industries</span><h2 id="about-industries">Who we’ve built for</h2></div><p class="pg-head-note">More than twenty industries since ${FOUNDED}. A few of them:</p></div>
 <ul class="pg-industries">${INDUSTRIES.map(([name, paths]) => `<li>${ind(paths)}<span>${e(name)}</span></li>`).join('')}<li class="pg-industries-more"><strong>20+</strong><span>industries in all</span></li></ul></div></section>
+<section class="lp-section" aria-labelledby="about-numbers"><div class="lp-wrap"><div class="lp-panel pg-facts-panel"><div class="lp-heading"><span class="lp-label">Since ${FOUNDED}</span><h2 id="about-numbers">By the numbers</h2></div><dl class="pg-facts">${facts.map(([value, label]) => `<div><dt>${e(label)}</dt><dd>${e(value)}</dd></div>`).join('')}</dl></div></div></section>
 <section class="lp-section" id="archive" aria-labelledby="about-archive"><div class="lp-wrap"><div class="pg-wall"><div class="lp-section-head"><div class="lp-heading"><span class="lp-label">From the archive</span><h2 id="about-archive">${years} years of geeking out</h2></div><p class="pg-head-note">Studios, sets, shoots and a couple of awards. Logos changed; the building never stopped.</p></div>
 <div class="pg-archive">${PHOTOS.map(frame).join('')}</div></div></div></section>
 <section class="lp-section" aria-label="Partner badge and the 3D studio"><div class="lp-wrap pg-pair">
 <a class="pg-card pg-badge" href="${PARTNER.href}" target="_blank" rel="noopener noreferrer"><img src="/images/claude-partner-badge.png" alt="Claude Code Partner badge" width="180" height="180" loading="lazy" decoding="async"><span><span class="lp-label">Our partnerships</span><strong>Claude Code Partner</strong><span class="pg-card-link">View the badge on Credly${icon.out()}</span>${newTab}</span></a>
 <a class="pg-card pg-studio-card" href="/studio/"><span class="lp-label">The 3D studio</span><strong>Tour the studio</strong><span>Walk through the Geeking Out studio in 3D: our services, products, team, arcade and a guide who answers questions.</span><span class="pg-card-link">Tour the studio${icon.right}</span></a>
-</div></section>
-<section class="lp-section" aria-labelledby="about-numbers"><div class="lp-wrap"><div class="lp-panel pg-facts-panel"><div class="lp-heading"><span class="lp-label">Since ${FOUNDED}</span><h2 id="about-numbers">By the numbers</h2></div><dl class="pg-facts">${facts.map(([value, label]) => `<div><dt>${e(label)}</dt><dd>${e(value)}</dd></div>`).join('')}</dl></div></div><p class="lp-wrap pg-aside">Based in New York. Building for businesses in New York and beyond.</p></section>`;
+</div><p class="lp-wrap pg-aside">Based in New York. Building for businesses in New York and beyond.</p></section>`;
 }
 
 // ── Philosophy ─────────────────────────────────────────────
