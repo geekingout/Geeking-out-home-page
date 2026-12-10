@@ -1,7 +1,10 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 
-const alwaysNoIndex = new Set(['store/index.html', 'concierge/index.html', 'terms/index.html', 'privacy/index.html', '404.html']);
+const alwaysNoIndex = new Set(['store/index.html', 'accessible/index.html', 'concierge/index.html', 'terms/index.html', 'privacy/index.html', '404.html']);
+// studio/<page>/ documents repeat a regular page as a panel over the 3D scene. Their
+// canonical names that page, so they are never indexed or listed in the sitemap.
+const neverIndexed = relative => alwaysNoIndex.has(relative) || /^studio\/[^/]+\//.test(relative);
 export function parseOrigin(value) {
   const url = new URL(value);
   if (!['https:', 'http:'].includes(url.protocol) || url.username || url.password || url.pathname !== '/' || url.search || url.hash) {
@@ -36,9 +39,9 @@ export async function configureSite(packageRoot, value, indexSite = false) {
       .replace(/(<script type="application\/ld\+json">)([\s\S]*?)(<\/script>)/g, (_, before, data, after) => {
         const object = JSON.parse(data); object.url = origin + '/'; return before + JSON.stringify(object) + after;
       });
-    const allowIndex = indexSite && !alwaysNoIndex.has(relative);
+    const allowIndex = indexSite && !neverIndexed(relative);
     html = html.replace(/(<meta name="robots" content=")[^"]*(")/, `$1${allowIndex ? 'index, follow' : 'noindex, follow'}$2`);
-    if (!alwaysNoIndex.has(relative)) indexedPaths.push(relative === 'index.html' ? '/' : '/' + relative.replace(/index\.html$/, ''));
+    if (!neverIndexed(relative)) indexedPaths.push(relative === 'index.html' ? '/' : '/' + relative.replace(/index\.html$/, ''));
     await fs.writeFile(file, html);
   }
   indexedPaths.sort();
