@@ -89,11 +89,14 @@ var PRODUCTS = [
 		domain: "staffy.io",
 		category: "Music Collaboration",
 		color: "#E0437A",
-		desc: "A shared music studio in development for iOS. Planned tools help musicians discover projects, record and arrange parts, compare takes, exchange feedback, and track contributions. AI beats and backing ideas are also in development.",
-		outcome: "Make music together — coming soon on iOS",
+		desc: "A shared music studio for musicians, on iOS. Share a recording, invite musicians and build the song together: add parts, arrange tracks, compare takes and leave voice feedback on a specific moment. Need a spark? AI can help with a fresh beat or a short backing idea.",
+		outcome: "Make music together, from anywhere. Out now on the App Store",
 		links: [{
 			label: "Website",
 			href: "https://staffy.io/"
+		}, {
+			label: "iOS",
+			href: "https://apps.apple.com/app/staffy-music-together/id6813152955"
 		}]
 	},
 	{

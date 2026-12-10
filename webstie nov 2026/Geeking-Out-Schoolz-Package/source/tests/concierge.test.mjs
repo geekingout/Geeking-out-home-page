@@ -11,7 +11,7 @@ test('uses the updated product source for company knowledge',()=>{
   const knowledge=JSON.parse(COMPANY_CONTEXT);
   assert.equal(knowledge.products.length,8);
   assert.match(knowledge.products.find(p=>p.name==='MUMU').desc,/Words.*Music.*Drawing/);
-  assert.match(knowledge.products.find(p=>p.name==='STAFFY.IO').desc,/in development for iOS/);
+  assert.match(knowledge.products.find(p=>p.name==='STAFFY.IO').desc,/music studio for musicians, on iOS/);
 });
 test('validates untrusted conversations before spending a model request',async()=>{
   let calls=0;const handle=createConciergeHandler({fetcher:async()=>{calls++;return answer()}});
