@@ -21,7 +21,7 @@ export const welcomeMarkup = `<section class="world-welcome" aria-labelledby="wo
     <button type="button" class="world-welcome-browse" data-game-panel="menu">Browse the site</button>
     <button type="button" class="world-welcome-walk">Look around</button>
   </div>
-  <p class="world-welcome-foot">Prefer a plain page? <a href="/accessible/">Open the text version</a>.</p>
+  <p class="world-welcome-foot">Prefer a plain page? <a href="/">Open the regular website</a>.</p>
 </section>`;
 
 export function mountWelcome(stage) {
