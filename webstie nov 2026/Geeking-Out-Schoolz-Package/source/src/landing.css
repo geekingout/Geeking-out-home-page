@@ -193,7 +193,7 @@ body.landing-body { margin: 0; overflow-x: hidden; background: var(--lp-cream); 
   .lp-studio { aspect-ratio: 4 / 5; border-radius: 22px; }
   .lp-studio-edge { border-radius: 22px; }
   .lp-pin--services { left: 8%; top: 30%; }
-  .lp-pin--products { right: 6%; top: 48%; }
+  .lp-pin--products { right: 6%; top: 36%; } /* clear of the Walk in button, centred at 56% */
   .lp-pin--process { left: 22%; top: 76%; }
   .lp-section { padding-bottom: 72px; }
   .lp-row-name { font-size: 21px; }

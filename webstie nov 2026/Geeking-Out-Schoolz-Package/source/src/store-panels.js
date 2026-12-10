@@ -21,7 +21,7 @@ function renderMenu() {
     { kind: 'studio', href: '/team/', title: 'The team', description: 'Meet the people behind the work.', number: '03' },
   ];
   const shortcuts = [
-    ['/concierge/', 'Ask our guide', 'A hand finding your way'],
+    ['/concierge/', 'Ask Olivia', 'Our AI guide, any time of day'],
     ['/about/', 'About Geeking Out', 'Our story'],
     ['/philosophy/', 'Our philosophy', 'How we think'],
     ['/process/', 'How we work', 'From idea to launch'],

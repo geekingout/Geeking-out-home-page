@@ -15,7 +15,7 @@ export function studioArtwork(kind='workshop'){
 
 export function studioDirectory(){
   const destinations=[['workshop','services','Services','Explore what we can build together.'],['products','products','Our products','See what has come out of the workshop.'],['studio','team','The team','Meet the people behind the work.']];
-  return `<section class="site-section home-directory" id="directory"><div class="section-heading"><div><div class="site-eyebrow"><span class="site-dot" aria-hidden="true"></span>YOUR NEXT STOP</div><h2>Take a look <em>around.</em></h2></div><p>Explore the store above, or choose a station here.</p></div><div class="directory-grid">${destinations.map(([kind,path,title,desc])=>`<a class="directory-card" href="/${path}/" aria-label="Explore ${title.toLowerCase()}">${studioArtwork(kind)}<div class="directory-copy"><div><h3>${title}</h3><span aria-hidden="true">↗</span></div><p>${desc}</p></div></a>`).join('')}</div></section>`;
+  return `<section class="site-section home-directory" id="directory"><div class="section-heading"><div><div class="site-eyebrow"><span class="site-dot" aria-hidden="true"></span>YOUR NEXT STOP</div><h2>Take a look <em>around.</em></h2></div><p>Explore the store above, or choose a station here.</p></div><div class="directory-grid">${destinations.map(([kind,path,title,desc])=>`<a class="directory-card" href="/${path}/" aria-label="Explore ${title.toLowerCase()}">${studioArtwork(kind)}<div class="directory-copy"><div><h3>${title}</h3><span aria-hidden="true">↗︎</span></div><p>${desc}</p></div></a>`).join('')}</div></section>`;
 }
 
 export function processArtwork(){

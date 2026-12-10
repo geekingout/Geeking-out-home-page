@@ -39,7 +39,7 @@ test('sends server-only credentials and returns only safe response fields',async
     assert.equal(options.headers.Authorization,`Bearer ${env.ANTHROPIC_API_KEY}`);
     assert.equal(options.headers['anthropic-version'],'2026-10-21');
     const body=JSON.parse(options.body);assert.equal(body.model,DEFAULT_MODEL);assert.equal(body.max_tokens,512);
-    assert.match(body.system,/Staffy is in development/);assert.deepEqual(body.messages,question.messages);
+    assert.match(body.system,/^You are Olivia,/);assert.match(body.system,/Staffy is out now on the App Store/);assert.doesNotMatch(body.system,/in development/);assert.deepEqual(body.messages,question.messages);
     assert.equal(body.tools,undefined);return answer();
   }});
   const response=await handle(request(),env);assert.equal(response.status,200);

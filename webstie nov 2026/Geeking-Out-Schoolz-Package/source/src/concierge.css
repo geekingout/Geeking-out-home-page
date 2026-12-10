@@ -141,3 +141,4 @@
 #world-shell .game-guide-trigger:focus-visible { outline: 3px solid #ff5a1f; outline-offset: 4px; }
 @media(max-width:650px) { #world-shell .game-guide-trigger { width: 44px; min-width: 44px; height: 44px; min-height: 44px; padding: 10px; } #world-shell .game-guide-trigger > span { display: none; } }
 @media(max-width:400px) { #world-shell .game-menu-trigger > span { display: none; } #world-shell .game-menu-trigger { width: 44px; min-width: 44px; padding: 10px; gap: 0; } #world-shell .game-top-actions { gap: 5px; } }
+.concierge-arrow { flex: none; vertical-align: -0.1em; }

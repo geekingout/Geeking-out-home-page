@@ -95,14 +95,16 @@ function initArcade() {
   });
 }
 
-// The guide button on every page (2026-12-10). The guide loads on first open; if its
-// chunk is gone after a deploy, the guide's own page takes over.
+// Olivia's button on every page (2026-12-10). The chat loads on first open; if its
+// chunk is gone after a deploy, its own page (/concierge/) takes over.
 function initGuideButton() {
   const root = document.querySelector('[data-guide]');
   if (!root) return;
   const toggle = root.querySelector('[data-guide-toggle]'), panel = root.querySelector('#go-guide-panel'), slot = root.querySelector('[data-guide-slot]');
   let loaded = false;
-  const focusInput = () => slot.querySelector('textarea')?.focus();
+  // A phone gets focus on the panel, not the box: focusing the box raises the keyboard,
+  // which covers the sheet and its starter questions before the visitor has chosen to type.
+  const focusInput = () => matchMedia('(pointer: coarse)').matches ? panel.focus({ preventScroll: true }) : slot.querySelector('textarea')?.focus();
   const set = open => {
     toggle.setAttribute('aria-expanded', String(open));
     panel.hidden = !open;

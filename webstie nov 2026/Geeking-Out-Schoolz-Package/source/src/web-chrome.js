@@ -61,7 +61,7 @@ const FOOTER_COLUMNS = [
   ['Studio', [['/about/', 'About us'], ['/team/', 'The team'], ['/philosophy/', 'Our philosophy'], ['/process/', 'How we work'], ['/testimonials/', 'Client feedback']]],
   ['Work', [['/services/', 'Services'], ['/products/', 'Products'], ['/faq/', 'Questions & answers'], ['/contact/', 'Start a project'], [social('Stripe'), 'Pay an invoice with Stripe', true]]],
   ['Say hello', [[`mailto:${EMAIL}`, EMAIL], [PHONE_TEL, '646-883-4335'], [WHATSAPP, 'WhatsApp', true], [social('LinkedIn'), 'LinkedIn', true], ['/connect/', 'Stay connected']]],
-  ['Off the clock', [['/studio/', 'Tour the 3D studio'], ['/arcade/', 'The arcade'], ['/concierge/', 'Ask our guide']]],
+  ['Off the clock', [['/studio/', 'Tour the 3D studio'], ['/arcade/', 'The arcade'], ['/concierge/', 'Ask Olivia']]],
 ];
 
 export function siteFooter() {
@@ -70,12 +70,13 @@ export function siteFooter() {
   return `<footer class="lp-wrap lp-footer"><nav class="lp-footer-links" aria-label="Footer">${FOOTER_COLUMNS.map(([title, links], i) => `<div><h2 class="lp-label" id="lp-footer-${i}">${title}</h2><ul aria-labelledby="lp-footer-${i}">${links.map(item).join('')}</ul></div>`).join('')}</nav><div class="lp-footer-inner"><span class="lp-footer-brand">${mark(45, 24)}<span>GEEKING OUT</span></span><a class="lp-footer-badge" href="${PARTNER.href}" target="_blank" rel="noopener noreferrer"><img src="${PARTNER.image}" width="44" height="44" alt="" loading="lazy" decoding="async"><span>Claude Code Partner</span>${newTab}</a><span class="lp-footer-place">Upper East Side, NYC · Est. 2007</span><nav aria-label="Legal"><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></nav></div></footer>`;
 }
 
-// The guide on every page (2026-12-10), bottom right. Without script it is a link to
-// /concierge/; with it, the same guide opens in a panel, loaded on first open.
+// Olivia, the AI guide, on every page (2026-12-10), bottom right. Without script it is a
+// link to /concierge/; with it, the same chat opens in a panel, loaded on first open. On a
+// phone the panel is a sheet along the bottom edge and the button steps aside while it is open.
 export function guideLauncher() {
   return `<div class="go-guide" data-guide>
-<a class="go-guide-btn go-guide-nojs" href="/concierge/">${icon.guide}<span>Ask our guide</span></a>
-<button class="go-guide-btn go-guide-js" type="button" aria-expanded="false" aria-controls="go-guide-panel" data-guide-toggle>${icon.guide}<span>Ask our guide</span></button>
-<section class="go-guide-panel" id="go-guide-panel" aria-label="Ask our guide" hidden><div class="go-guide-head"><span class="lp-label">Our AI guide</span><button class="go-guide-close" type="button" aria-label="Close the guide" data-guide-close>${icon.close}</button></div><div class="go-guide-body pg-guide" data-guide-slot><p class="go-guide-loading">Opening the guide…</p></div></section>
+<a class="go-guide-btn go-guide-nojs" href="/concierge/">${icon.guide}<span>Ask Olivia</span></a>
+<button class="go-guide-btn go-guide-js" type="button" aria-expanded="false" aria-controls="go-guide-panel" data-guide-toggle>${icon.guide}<span>Ask Olivia</span></button>
+<section class="go-guide-panel" id="go-guide-panel" aria-label="Ask Olivia, our AI guide" tabindex="-1" hidden><div class="go-guide-head"><span class="lp-label">Olivia · our AI guide</span><button class="go-guide-close" type="button" aria-label="Close the chat with Olivia" data-guide-close>${icon.close}</button></div><div class="go-guide-body pg-guide" data-guide-slot><p class="go-guide-loading">Opening the chat…</p></div></section>
 </div>`;
 }

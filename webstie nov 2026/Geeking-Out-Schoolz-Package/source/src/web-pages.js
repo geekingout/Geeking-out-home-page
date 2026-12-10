@@ -78,7 +78,7 @@ function about() {
   const facts = [[String(FOUNDED), 'Founded in New York City'], [`${years}+`, 'Years building and supporting production software'], ['500+', 'Websites launched'], ['100+', 'Web applications built'], ['60+', 'Mobile apps shipped'], [String(PRODUCTS.length), 'Products of our own and ideas in development'], ['3M+', 'Active users across our apps'], ['20+', 'Industries served']];
   const frame = ([name, w, h, kind, tilt, caption, alt]) => `<figure class="pg-frame ${kind.split(' ').map(k => `pg-frame--${k}`).join(' ')}" style="--tilt:${tilt}deg"><div class="pg-frame-pic"><img src="/images/legacy/${name}.webp" width="${w}" height="${h}" alt="${e(alt)}" loading="lazy" decoding="async"></div><figcaption>${e(caption)}</figcaption></figure>`;
   return `<section class="lp-section" aria-label="Our story"><div class="lp-wrap pg-split">
-<img class="pg-photo" src="/images/landing/storefront-960.webp" width="960" height="540" alt="The Geeking Out studio storefront at dusk on the Upper East Side" loading="lazy" decoding="async">
+<a class="pg-photo-link" href="/studio/" aria-label="Walk into the 3D studio"><img class="pg-photo" src="/images/landing/storefront-960.webp" width="960" height="540" alt="" loading="lazy" decoding="async"><span class="lp-studio-cta" aria-hidden="true"><i></i>Walk in</span></a>
 <div class="pg-prose"><span class="lp-label">Upper East Side · New York City</span><p>We’ve been building software in New York City since ${FOUNDED}: websites, web platforms, mobile apps and, now, AI agents. Along the way we’ve built for TV and film, real estate, travel, education, non-profits, government, legal, fintech and gaming, and picked up a few awards.</p><p>Our in-house team brings strategy, design, engineering, data, and AI together under one roof. Whether you need a high-performing website, a secure web platform, a mobile app, or intelligent agents that streamline your operations, you’ll work directly with the people building it.</p><p>From the first idea to launch—and every improvement that follows—we’re here to help you move faster, reduce complexity, and create technology that delivers real results.</p><div class="pg-inline-links">${more('/team/', 'Meet the team')}${more('/process/', 'How we work')}${more('/philosophy/', 'How we think')}</div></div>
 </div></section>
 <section class="lp-section" aria-labelledby="about-industries"><div class="lp-wrap"><div class="lp-section-head"><div class="lp-heading"><span class="lp-label">Industries</span><h2 id="about-industries">Who we’ve built for</h2></div><p class="pg-head-note">More than twenty industries since ${FOUNDED}. A few of them:</p></div>
@@ -88,7 +88,7 @@ function about() {
 <div class="pg-archive">${PHOTOS.map(frame).join('')}</div></div></div></section>
 <section class="lp-section" aria-label="Partner badge and the 3D studio"><div class="lp-wrap pg-pair">
 <a class="pg-card pg-badge" href="${PARTNER.href}" target="_blank" rel="noopener noreferrer"><img src="/images/claude-partner-badge.png" alt="Claude Code Partner badge" width="180" height="180" loading="lazy" decoding="async"><span><span class="lp-label">Our partnerships</span><strong>Claude Code Partner</strong><span class="pg-card-link">View the badge on Credly${icon.out()}</span>${newTab}</span></a>
-<a class="pg-card pg-studio-card" href="/studio/"><span class="lp-label">The 3D studio</span><strong>Tour the studio</strong><span>Walk through the Geeking Out studio in 3D: our services, products, team, arcade and a guide who answers questions.</span><span class="pg-card-link">Tour the studio${icon.right}</span></a>
+<a class="pg-card pg-studio-card" href="/studio/"><span class="lp-label">The 3D studio</span><strong>Tour the studio</strong><span>Walk through the Geeking Out studio in 3D: our services, products, team, arcade and Olivia, our AI guide, who answers questions.</span><span class="pg-card-link">Tour the studio${icon.right}</span></a>
 </div><p class="lp-wrap pg-aside">Based in New York. Building for businesses in New York and beyond.</p></section>`;
 }
 
@@ -151,7 +151,7 @@ function contact() {
 
 // ── Ask our guide ──────────────────────────────────────────
 function concierge() {
-  return `<section class="lp-section" aria-label="Ask our guide"><div class="lp-wrap pg-narrow"><div class="pg-card pg-guide">${renderConcierge()}</div><p class="pg-aside">Rather talk to a person? <a href="/contact/">Start a project</a> or call <a href="${PHONE_TEL}">646-883-4335</a>.</p></div></section>`;
+  return `<section class="lp-section" aria-label="Ask Olivia"><div class="lp-wrap pg-narrow"><div class="pg-card pg-guide">${renderConcierge()}</div><p class="pg-aside">Rather talk to a person? <a href="/contact/">Start a project</a> or call <a href="${PHONE_TEL}">646-883-4335</a>.</p></div></section>`;
 }
 
 // ── Arcade ─────────────────────────────────────────────────
@@ -199,7 +199,7 @@ const PAGES_WEB = {
   testimonials: { label: 'Client feedback', title: 'Good people.<br>Good words.', lead: 'Read what our clients say about working with the Geeking Out team.', body: testimonials },
   social: { label: 'Stay connected', title: 'Stay connected.', lead: 'A question, an idea, or just a hello. Here’s where to find us.', body: connect },
   contact: { label: 'The front counter', title: 'Start your project.', lead: 'Describe your idea, and we’ll get in touch.', body: contact, cta: false },
-  concierge: { label: 'A friendly hand', title: 'Ask our guide.', lead: 'Our guide answers questions about services, pricing and timelines, any time of day.', body: concierge, cta: false },
+  concierge: { label: 'A friendly hand', title: 'Ask Olivia.', lead: 'Olivia, our AI guide, answers questions about services, pricing and timelines, any time of day.', body: concierge, cta: false },
   arcade: { label: 'Off the clock · 4 games', title: 'The arcade.', lead: 'Take a quick break with Breakout, Snake, Asteroids, and Invaders. Choose a game and play with your keyboard or the touch controls.', body: arcade },
   terms: { label: 'The details', title: 'Terms of service.', lead: 'The terms for using geekingout.net.', body: () => legal(TERMS), cta: false },
   privacy: { label: 'Your information', title: 'Privacy policy.', lead: 'How we collect, use, and protect your information.', body: () => legal(PRIVACY), cta: false },

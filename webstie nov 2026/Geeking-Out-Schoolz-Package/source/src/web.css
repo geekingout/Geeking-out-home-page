@@ -88,6 +88,13 @@ a.pg-card:hover { border-color: var(--lp-ink); color: var(--lp-ink); }
 /* ── About ───────────────────────────────────────────────── */
 .pg-split { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: 40px 64px; align-items: center; }
 .pg-photo { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 28px; box-shadow: 0 30px 60px rgba(43, 33, 26, .16); }
+/* The about page's storefront is a door too (2026-12-10), like the home page's: a phone
+   visitor taps the photo under the heading and walks into the 3D studio. */
+.pg-photo-link { position: relative; display: block; border-radius: 28px; }
+.pg-photo-link .pg-photo { display: block; }
+.pg-photo-link .lp-studio-cta { top: 58%; }
+.pg-photo-link:hover .lp-studio-cta { background: var(--lp-orange-deep); color: var(--lp-ink); }
+.pg-photo-link:focus-visible { outline: 3px solid var(--lp-orange-deep); outline-offset: 4px; }
 .pg-prose { display: flex; flex-direction: column; gap: 18px; }
 .pg-prose p { font-size: 19px; line-height: 1.65; }
 .pg-facts-panel { display: flex; flex-direction: column; gap: 40px; }
@@ -226,7 +233,7 @@ a.pg-channel { position: relative; flex-direction: column; gap: 14px; min-height
 .lp-footer-badge img { width: 44px; height: 44px; }
 .lp-footer-badge:hover span:not(.lp-sr) { text-decoration: underline; text-underline-offset: 4px; }
 
-/* The guide button, bottom right on every page. */
+/* Olivia's button, bottom right on every page. */
 .go-guide { position: fixed; right: 20px; bottom: 20px; z-index: 40; display: flex; flex-direction: column; align-items: flex-end; gap: 12px; }
 /* The box spans the width on phones: only the button and panel take taps. */
 .go-guide { pointer-events: none; }
@@ -243,16 +250,25 @@ a.pg-channel { position: relative; flex-direction: column; gap: 14px; min-height
 .go-guide.is-open .go-guide-btn svg { color: var(--lp-ink); }
 .go-guide-panel { order: -1; display: flex; flex-direction: column; width: min(420px, calc(100vw - 40px)); max-height: min(640px, calc(100vh - 120px)); max-height: min(640px, calc(100dvh - 120px)); border-radius: 26px; background: var(--lp-paper); border: 1px solid var(--lp-line-2); box-shadow: 0 24px 60px rgba(43, 33, 26, .28); overflow: hidden; }
 .go-guide-panel[hidden] { display: none; }
+.go-guide-panel:focus { outline: none; }
 .go-guide-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 10px 0 22px; }
 .go-guide-close { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: transparent; color: var(--lp-ink); cursor: pointer; }
 .go-guide-close:hover { background: var(--lp-panel); }
-.go-guide-body { flex: 1; min-height: 0; overflow-y: auto; padding: 0 8px 8px; overscroll-behavior: contain; }
+/* The body is inset as far as the header's label, so the label, heading, box and chips share one edge. */
+.go-guide-body { flex: 1; min-height: 0; overflow-y: auto; padding: 2px 22px 20px; overscroll-behavior: contain; }
 .go-guide-body .concierge-panel { box-shadow: none; border: 0; }
-.go-guide-loading { padding: 24px 14px; color: var(--lp-muted); }
+.go-guide-loading { padding: 24px 0; color: var(--lp-muted); }
 @media (max-width: 640px) {
   .go-guide { right: 12px; bottom: 12px; left: 12px; }
   .go-guide-btn { min-height: 48px; padding: 0 18px 0 14px; font-size: 15px; }
-  .go-guide-panel { width: 100%; max-height: calc(100vh - 90px); max-height: calc(100dvh - 90px); }
+  /* Open on a phone (2026-12-10): a sheet along the bottom edge, full width, and the button
+     steps aside, since the sheet has its own close button. Floating mid-screen, the panel
+     sat on the page with the button over the text below it. */
+  .go-guide.is-open { right: 0; bottom: 0; left: 0; }
+  .go-guide.is-open .go-guide-btn { display: none; }
+  .go-guide-panel { width: 100%; max-height: calc(100vh - 64px); max-height: calc(100dvh - 64px); border-width: 1px 0 0; border-radius: 24px 24px 0 0; padding-bottom: env(safe-area-inset-bottom); box-shadow: 0 -14px 40px rgba(43, 33, 26, .24); }
+  .go-guide-head { padding: 8px 6px 0 18px; }
+  .go-guide-body { padding: 2px 18px 18px; }
 }
 @media print { .go-guide { display: none; } }
 
