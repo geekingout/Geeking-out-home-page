@@ -8,7 +8,7 @@ const session = { messages: [], draft: '', draftMode: 'text', openedAt: 0, lead:
 const mounts = new WeakMap();
 // The one off-site destination the guide may offer: Schoolz, for school visitors. Opens in a new tab.
 const allowedExternal = new Set(['https://schoolz.me']);
-const allowedPaths = new Set(['/', '/services/', '/products/', '/team/', '/about/', '/testimonials/', '/connect/', '/philosophy/', '/process/', '/faq/', '/arcade/', '/contact/', '/terms/', '/privacy/', '/concierge/']);
+const allowedPaths = new Set(['/', '/studio/', '/services/', '/products/', '/team/', '/about/', '/testimonials/', '/connect/', '/philosophy/', '/process/', '/faq/', '/arcade/', '/contact/', '/terms/', '/privacy/', '/concierge/']);
 // Starters name the visitor's problem, not our menu, and send at once.
 const suggestions = [
   ['Automate a workflow', 'We have a repetitive workflow we want to automate. Where would you start?'],
@@ -66,7 +66,7 @@ function safeLinks(links) {
     try {
       const url = new URL(link.href, location.origin);
       const path = url.pathname === '/' ? '/' : `/${url.pathname.replace(/^\/+|\/+$/g, '')}/`;
-      const href = path === '/' && url.hash === '#menu' ? '/#menu' : path;
+      const href = (path === '/' || path === '/studio/') && url.hash === '#menu' ? '/studio/#menu' : path;
       if (url.origin !== location.origin && allowedExternal.has(url.origin) && path === '/' && !url.username && !url.password) {
         const external = `${url.origin}/`;
         if (used.has(external)) return [];

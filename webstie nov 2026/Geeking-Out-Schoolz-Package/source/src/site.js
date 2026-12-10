@@ -131,7 +131,7 @@ export function renderPanelDefinition(key){
   const sections={services:()=>servicesSection(true),products:()=>productsSection(true),philosophy:()=>aboutSection()+philosophySection(true),team:()=>teamSection(true),process:()=>processSection(true),faq:()=>faqSection(true),arcade:()=>arcadeSection(true),contact:()=>contactSection(true),terms:()=>`<article class="site-section legal-copy">${e(TERMS)}</article>`,privacy:()=>`<article class="site-section legal-copy">${e(PRIVACY)}</article>`};
   const names={services:'Services',products:'Our products',philosophy:'How we think',team:'The team',process:'From idea to launch',faq:'A few good questions',arcade:'The arcade',contact:'Start a project',terms:'Terms of service',privacy:'Privacy policy'};
   const intro=pageIntros[key]||pageIntros['404'];
-  return {title:names[key]||'A different door.',kicker:intro[0],desc:intro[2],html:sections[key]?.()||'<section class="site-section"><p>That destination is not in this store.</p><a class="site-button site-button-orange" href="/">Back to the store →</a></section>'};
+  return {title:names[key]||'A different door.',kicker:intro[0],desc:intro[2],html:sections[key]?.()||'<section class="site-section"><p>That destination is not in this store.</p><a class="site-button site-button-orange" href="/studio/">Back to the store →</a></section>'};
 }
 
 export function renderSite(pathname='/'){

@@ -52,6 +52,12 @@ export const PAGES: PageDef[] = [
         desc: 'NYC-based Digital Agency specializing in AI Agents, Automation, RAG Systems, and Custom Mobile/Web App Development. An engineering team shipping production software since 2007.',
     },
     {
+        key: 'studio',
+        path: '/studio',
+        doc: 'Tour the Studio | Geeking Out Agency',
+        desc: 'Walk through the Geeking Out studio in 3D: our services, products, team, arcade and a guide who answers questions. An NYC agency building AI and custom software since 2007.',
+    },
+    {
         key: 'services',
         path: '/services',
         nav: 'Services',

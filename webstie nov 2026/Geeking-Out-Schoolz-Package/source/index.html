@@ -1,17 +1,18 @@
 <!doctype html>
-<html lang="en" data-site-theme="dark">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#19161c" />
-  <script>(()=>{const requested=new URLSearchParams(location.search).get('theme');let theme='dark';try{if(localStorage.getItem('geeking-out-theme')==='day')theme='day'}catch{}if(requested==='dark'||requested==='day'){theme=requested;try{localStorage.setItem('geeking-out-theme',theme)}catch{}}document.documentElement.dataset.siteTheme=theme})()</script>
+  <meta name="theme-color" content="#F5EEE2" />
   <title>Geeking Out | AI-Powered. Human-Engineered.</title>
   <meta name="description" content="We build automations, AI agents, and custom software for businesses in New York and beyond — connected to the tools your team already uses." />
   <meta name="robots" content="noindex, follow" />
   <link rel="canonical" href="https://geekingout.net/" />
   <link rel="icon" type="image/png" href="/brand/favicon.png" />
-  <link rel="preload" href="/fonts/7cHpv4kjgoGqM7EPCw.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="preload" href="/fonts/HTxwL3I-JCGChYJ8VI-L6OO_au7B46r2_3E.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&amp;family=JetBrains+Mono:wght@500;700&amp;family=Manrope:wght@400;500;600;700;800&amp;display=swap" />
+  <link rel="preload" href="/images/landing/storefront-1672.webp" as="image" type="image/webp" imagesrcset="/images/landing/storefront-960.webp 960w, /images/landing/storefront-1672.webp 1672w" imagesizes="100vw" fetchpriority="high" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Geeking Out" />
   <meta property="og:title" content="Geeking Out | AI-Powered. Human-Engineered." />
@@ -19,11 +20,10 @@
   <meta property="og:url" content="https://geekingout.net/" />
   <meta property="og:image" content="https://geekingout.net/images/social-store.jpg" />
   <meta name="twitter:card" content="summary_large_image" />
-  <noscript><style>.product-panel[hidden]{display:grid!important}.testimonial[hidden]{display:block!important}.product-tabs,.quote-controls,.site-menu-toggle,.site-theme-toggle,.game-menu-trigger,.game-edge-nav,#site-contact-form{display:none!important}.world-loading,.world-instructions,.world-movement{display:none!important}.testimonial{margin-bottom:32px}@media(max-width:900px){#site-mobile-nav[hidden]{display:block!important}}@media(max-width:650px){.product-panel[hidden]{display:flex!important}}</style></noscript>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Geeking Out, LLC","url":"https://geekingout.net/","foundingDate":"2007","email":"geek@geekingout.net","telephone":"+16468834335","address":{"@type":"PostalAddress","addressLocality":"New York","addressRegion":"NY","addressCountry":"US"}}</script>
 </head>
-<body>
+<body class="landing-body">
   <div id="app"></div>
-  <script type="module" src="/src/site-main.js"></script>
+  <script type="module" src="/src/landing-main.js"></script>
 </body>
 </html>
