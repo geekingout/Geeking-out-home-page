@@ -58,7 +58,6 @@ const PHOTOS = [
   ['set-orange-chair', 800, 800, 'polaroid tape', -2, 'Orange Is the New Black: a chair on set.', 'A director’s chair on a city sidewalk with Orange Is the New Black printed on its back, crew and chairs behind it'],
   ['team-meeting', 800, 533, 'wood', 1.5, 'Team huddle, with one of us on the big screen.', 'Four team members at laptops under a screen showing the Geeking Out Smart Business Solutions logo and a teammate on a video call'],
   ['set-street-shoot', 800, 600, 'film', 1, 'Track, crane and boom on a street shoot.', 'A film crew in winter coats on a courtyard between brick apartment buildings, a camera crane on a dolly track and a boom microphone overhead'],
-  ['oracle-badge', 600, 800, 'polaroid', -2, 'Geeking Out Labs, badge on, at Oracle.', 'Victor holding up an Oracle visitor badge that reads Victor Alarcon, Geeking Out Labs'],
   ['set-boardwalk-pass', 450, 800, 'polaroid', 2, 'Boardwalk Empire, season 5: a cast pass.', 'A laminated pass on a red lanyard reading Season 5, Boardwalk Empire, Bootleg Productions, Cast'],
   ['video-gear', 800, 600, 'film', -1, 'On location with the video kit.', 'A professional video camera, sound recorder, headphones and boom microphone on a laptop with a GeekingOut.net sticker'],
   ['ey-2021', 800, 396, 'gilt', 1, 'EY Entrepreneurs Access Network: the 2021 inaugural cohort.', 'EY announcement congratulating Victor Alarcon of Geeking Out LLC, New York, on the 2021 inaugural cohort of the EY Entrepreneurs Access Network'],
