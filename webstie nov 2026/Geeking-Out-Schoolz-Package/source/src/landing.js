@@ -29,8 +29,8 @@ const CARDS = [
 const award = '<svg aria-hidden="true" width="30" height="30" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="16" cy="12" r="8"></circle><path d="M11 18.5L9 29l7-3.5 7 3.5-2-10.5"></path><path d="M16 8.5l1.1 2.3 2.4.3-1.8 1.7.5 2.4-2.2-1.2-2.2 1.2.5-2.4-1.8-1.7 2.4-.3z" fill="currentColor" stroke-width="1"></path></svg>';
 const PROOF = [
   [PARTNER.href, `<img src="${PARTNER.image}" width="52" height="52" alt="" decoding="async">`, 'Claude Code Partner', 'Verified on Credly', true],
-  ['/about/#recognition', award, 'Technology Elite Award 2019', 'Best Multi-Disciplinary Software Development Firm, NYC'],
-  ['/about/#recognition', award, 'EY Entrepreneurs Access Network', '2021 inaugural cohort'],
+  ['/about/#archive', award, 'Technology Elite Award 2019', 'Best Multi-Disciplinary Software Development Firm, NYC'],
+  ['/about/#archive', award, 'EY Entrepreneurs Access Network', '2021 inaugural cohort'],
 ];
 
 // Sunny (2026-12-10): the AI web developer in the CMS behind the sites we build.
