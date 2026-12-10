@@ -179,8 +179,8 @@ body.landing-body { margin: 0; overflow-x: hidden; background: var(--lp-cream); 
 .lp-footer-brand { display: flex; align-items: center; gap: 10px; font: 400 21px/1 var(--lp-display); letter-spacing: .035em; }
 .lp-footer-brand svg { flex: none; }
 .lp-footer-place { font: 500 13px/1.5 var(--lp-mono); color: var(--lp-muted-2); }
-.lp-footer nav { display: flex; align-items: center; gap: 28px; }
-.lp-footer nav a { display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; font-weight: 600; text-decoration: none; }
+.lp-footer-inner nav { display: flex; align-items: center; gap: 28px; }
+.lp-footer-inner nav a { display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; font-weight: 600; text-decoration: none; }
 
 /* ── Phones ──────────────────────────────────────────────── */
 @media (max-width: 640px) {

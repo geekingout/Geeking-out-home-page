@@ -153,7 +153,7 @@ function initQuotes(){
   document.getElementById('quote-prev')?.addEventListener('click',()=>change(-1));document.getElementById('quote-next')?.addEventListener('click',()=>change(1));
 }
 
-// Lead sending lives in lead.js so the accessible page can share it without
+// Lead sending lives in lead.js so the website can share it without
 // loading the store shell; re-exported here for the build's entry-server.
 export { LEAD_ENDPOINT, LEAD_FORM_ID, validateContact, sendLead } from './lead.js';
 

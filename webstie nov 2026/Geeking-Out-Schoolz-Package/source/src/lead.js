@@ -1,5 +1,5 @@
-// Lead capture shared by the 3D store's contact panel and the accessible page.
-// Kept dependency-free so the accessible page can send a lead without loading
+// Lead capture shared by the website's contact form, the 3D studio and the guide.
+// Kept dependency-free so the website can send a lead without loading
 // the store shell or three.js.
 //
 // Submissions go to the SchoolzCMS form pipeline (same origin — the site is

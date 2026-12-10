@@ -5,13 +5,15 @@ export function arcadeGameFromSearch(search=''){
   const game=new URLSearchParams(search).get('game');
   return ARCADE_GAMES.includes(game)?game:null;
 }
-// The 3D store lives at /studio/ (2026-12-09); / is the plain landing page,
-// whose "Tour the studio" button opens it. Inside the store, /studio/ is the
-// open floor (no panel) and every content page is a panel over it.
+// The 3D store lives at /studio/ (2026-12-09) and is optional: the regular
+// website is / and its pages (/services/, /team/ …). Inside the store, /studio/
+// is the open floor (no panel) and each page opens as a panel over it at
+// /studio/<page>/. PANEL_PATHS are the regular pages, which is also each
+// panel's canonical; a link to one from inside the store opens its panel.
 export const STORE_PATH='/studio/';
+const storePath=pathname=>{const path=pathname.replace(/^\/+|\/+$/g,'');return path==='studio'?'':path.startsWith('studio/')?path.slice(7):path};
 export function panelFromURL(pathname='/',hash=''){
-  let path=pathname.replace(/^\/+|\/+$/g,'');
-  if(path==='studio')path='';
+  const path=storePath(pathname);
   let key=path||hash.replace(/^#\/?|\/$/g,'');
   key=aliases[key]||key;
   if(!key||key==='home'||(!path&&!Object.hasOwn(PANEL_PATHS,key)&&key!=='menu'))return null;
@@ -23,12 +25,15 @@ export function panelHref(key,search='',game=undefined){
   params.delete('game');if(selected)params.set('game',selected);
   const query=params.size?'?'+params.toString():'';
   if(!key)return STORE_PATH+query;
-  return key==='menu'?STORE_PATH+query+'#menu':(PANEL_PATHS[key]||'/404/')+query;
+  return key==='menu'?STORE_PATH+query+'#menu':'/studio'+(PANEL_PATHS[key]||'/404/')+query;
 }
 export function isPanelLink(url){
-  const path=url.pathname.replace(/^\/+|\/+$/g,'');
-  // The landing page is its own document: a link to / leaves the store.
-  if(!path)return false;
-  if(path==='studio')return !url.hash||panelFromURL('/',url.hash)!==null;
+  const raw=url.pathname.replace(/^\/+|\/+$/g,'');
+  // The homepage is its own document: a link to / leaves the store.
+  if(!raw)return false;
+  if(raw==='studio')return !url.hash||panelFromURL('/',url.hash)!==null;
+  const path=storePath(url.pathname);
   return Object.values(PANEL_PATHS).some(route=>route===`/${path}/`);
 }
+/** The regular-site page a panel stands for: its canonical, and where it leads outside the store. */
+export const pagePathFor=key=>key&&key!=='menu'?(PANEL_PATHS[key]||'/404/'):STORE_PATH;
