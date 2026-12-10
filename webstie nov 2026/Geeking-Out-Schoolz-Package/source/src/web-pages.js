@@ -32,8 +32,7 @@ function products() {
 }
 
 // ── About ──────────────────────────────────────────────────
-// Industries, recognition and the archive (2026-12-10): Victor's own photos from the
-// studio's past, each in a frame of its own. Captions describe only what the photo shows.
+// Industries and the archive (2026-12-10): Victor's own photos, each in a frame of its own.
 const ind = paths => `<svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${paths}</svg>`;
 const INDUSTRIES = [
   ['TV & film', '<rect x="3" y="9" width="18" height="11" rx="1.5"></rect><path d="M3 9l1.4-4.3 16-1.4L21 8M8.2 4.1l2.4 4.6M14.4 3.6l2.4 4.8"></path>'],
@@ -48,20 +47,30 @@ const INDUSTRIES = [
   ['Healthcare', '<path d="M9.5 4h5v5.5H20v5h-5.5V20h-5v-5.5H4v-5h5.5z"></path>'],
   ['Media & advertising', '<path d="M4 10v4h3l8 4V6l-8 4z"></path><path d="M18.5 9.5a3.5 3.5 0 0 1 0 5M7 14l1.4 5h2.4l-1.2-4.4"></path>'],
 ];
-const RECOGNITION = [
-  { img: '/images/legacy/award-2019.webp', w: 800, h: 800, alt: 'The Technology Elite Awards 2019 plaque from US Business News, naming Geeking Out, LLC Best Multi-Disciplinary Software Development Firm, NYC, beside a small Statue of Liberty', title: 'Technology Elite Awards 2019', line: 'US Business News · Best Multi-Disciplinary Software Development Firm, NYC' },
-  { img: '/images/legacy/ey-2021.webp', w: 800, h: 396, alt: 'EY announcement congratulating Victor Alarcon of Geeking Out LLC, New York, on the 2021 inaugural cohort of the EY Entrepreneurs Access Network', title: 'EY Entrepreneurs Access Network', line: '2021 inaugural cohort' },
-];
-// Frame kinds: polaroid (with tape), wood, film, screen.
-const ARCHIVE = [
-  ['first-desk', 450, 800, 'polaroid tape', -2.5, 'The early days: three monitors, zero empty desk.', 'A crowded desk with three monitors, papers and a laptop covered in GeekingOut.net, Google, Urban Tech and Hunch stickers'],
+// One wall for every photo (2026-12-10, Victor: "just put the pic all together"): the
+// studio's past, its film and TV sets, and the two awards, mixed. Only the Claude Code
+// Partner badge stands apart. Captions say only what each photo shows; on the sets that is
+// a pass, a chair or a set, never a role on the production.
+// Frame kinds: polaroid (with tape), wood, film, screen, gilt.
+const PHOTOS = [
+  ['award-2019', 800, 800, 'gilt', -1.5, 'Technology Elite Awards 2019: Best Multi-Disciplinary Software Development Firm, NYC.', 'The Technology Elite Awards 2019 plaque from US Business News, naming Geeking Out, LLC Best Multi-Disciplinary Software Development Firm, NYC, beside a small Statue of Liberty'],
+  ['first-desk', 450, 800, 'polaroid tape', 2, 'The early days: three monitors, zero empty desk.', 'A crowded desk with three monitors, papers and a laptop covered in GeekingOut.net, Google, Urban Tech and Hunch stickers'],
+  ['set-orange-chair', 800, 800, 'polaroid tape', -2, 'Orange Is the New Black: a chair on set.', 'A director’s chair on a city sidewalk with Orange Is the New Black printed on its back, crew and chairs behind it'],
   ['team-meeting', 800, 533, 'wood', 1.5, 'Team huddle, with one of us on the big screen.', 'Four team members at laptops under a screen showing the Geeking Out Smart Business Solutions logo and a teammate on a video call'],
+  ['set-street-shoot', 800, 600, 'film', 1, 'Track, crane and boom on a street shoot.', 'A film crew in winter coats on a courtyard between brick apartment buildings, a camera crane on a dolly track and a boom microphone overhead'],
+  ['oracle-badge', 600, 800, 'polaroid', -2, 'Geeking Out Labs, badge on, at Oracle.', 'Victor holding up an Oracle visitor badge that reads Victor Alarcon, Geeking Out Labs'],
+  ['set-boardwalk-pass', 450, 800, 'polaroid', 2, 'Boardwalk Empire, season 5: a cast pass.', 'A laminated pass on a red lanyard reading Season 5, Boardwalk Empire, Bootleg Productions, Cast'],
   ['video-gear', 800, 600, 'film', -1, 'On location with the video kit.', 'A professional video camera, sound recorder, headphones and boom microphone on a laptop with a GeekingOut.net sticker'],
-  ['oracle-badge', 600, 800, 'polaroid', 2, 'Geeking Out Labs, badge on, at Oracle.', 'Victor holding up an Oracle visitor badge that reads Victor Alarcon, Geeking Out Labs'],
-  ['about-screen', 800, 532, 'screen', -1.5, 'Showing off an earlier About page.', 'Two team members at laptops in front of a screen showing an earlier Geeking Out About Us page'],
+  ['ey-2021', 800, 396, 'gilt', 1, 'EY Entrepreneurs Access Network: the 2021 inaugural cohort.', 'EY announcement congratulating Victor Alarcon of Geeking Out LLC, New York, on the 2021 inaugural cohort of the EY Entrepreneurs Access Network'],
+  ['set-violent-year-chair', 597, 800, 'polaroid tape', -1.5, 'A Most Violent Year: a chair on set.', 'A wooden director’s chair with A Most Violent Year printed on its black back, a cart of gear behind it'],
+  ['about-screen', 800, 532, 'screen', 1.5, 'Showing off an earlier About page.', 'Two team members at laptops in front of a screen showing an earlier Geeking Out About Us page'],
+  ['set-soundstage', 800, 800, 'wood', -1, 'Inside a soundstage: stands racked, walls going up.', 'Inside a soundstage: a rack of silver light stands beside a walkway, wooden set walls being framed and lighting rigged overhead'],
   ['table-tent', 450, 800, 'polaroid tape', 1.5, 'Back when we were GeekingOut.net.', 'A GeekingOut.net table sign with an earlier round logo on a conference table'],
+  ['set-interview', 800, 600, 'screen', -1.5, 'Lights, lav mic and a recorder: an interview setup.', 'An interview being set up in an office: a man in a suit with a lapel microphone sits by a desk, a light panel and a camera on a tripod in front of him, while a crew member works a sound recorder'],
   ['conference-room', 800, 600, 'wood', 1, 'The Smart Business Solutions years.', 'A meeting room with a screen showing the Geeking Out Smart Business Solutions logo, a spotlight lamp and a laptop'],
-  ['patch', 600, 800, 'polaroid', -2, 'Patch on, on site at a school.', 'A Geeking Out patch on a navy polo shirt, in a classroom'],
+  ['set-broken-city', 600, 800, 'polaroid', -2.5, 'Broken City: a cast and crew pass.', 'A pass reading Broken City, Georgia Film Fund Seven Productions, LLC, Cast / Crew, held up on a clip'],
+  ['patch', 600, 800, 'polaroid', 2, 'Patch on, on site at a school.', 'A Geeking Out patch on a navy polo shirt, in a classroom'],
+  ['set-classroom-shoot', 800, 450, 'film', -1, 'Mic check before a classroom shoot.', 'A crew member fitting a microphone on a young man in a shirt and tie in a classroom, two cameras on tripods and a light set up by the window'],
   ['glasses', 800, 533, 'polaroid tape', 2.5, 'Yes, there were Geeking Out | NYC glasses.', 'A pair of glasses in a black case printed GEEKING OUT | NYC, on a matching cleaning cloth'],
 ];
 function about() {
@@ -74,15 +83,13 @@ function about() {
 </div></section>
 <section class="lp-section" aria-labelledby="about-industries"><div class="lp-wrap"><div class="lp-section-head"><div class="lp-heading"><span class="lp-label">Industries</span><h2 id="about-industries">Who we’ve built for</h2></div><p class="pg-head-note">More than twenty industries since ${FOUNDED}. A few of them:</p></div>
 <ul class="pg-industries">${INDUSTRIES.map(([name, paths]) => `<li>${ind(paths)}<span>${e(name)}</span></li>`).join('')}<li class="pg-industries-more"><strong>20+</strong><span>industries in all</span></li></ul></div></section>
-<section class="lp-section" id="recognition" aria-labelledby="about-recognition"><div class="lp-wrap"><div class="lp-section-head"><div class="lp-heading"><span class="lp-label">Award-winning</span><h2 id="about-recognition">Recognized along the way</h2></div></div>
-<div class="pg-awards">${RECOGNITION.map(r => `<figure class="pg-award"><div class="pg-gilt"><img src="${r.img}" width="${r.w}" height="${r.h}" alt="${e(r.alt)}" loading="lazy" decoding="async"></div><figcaption class="pg-plaque"><strong>${e(r.title)}</strong><span>${e(r.line)}</span></figcaption></figure>`).join('')}
-<figure class="pg-award pg-award--badge"><a class="pg-badge-frame" href="${PARTNER.href}" target="_blank" rel="noopener noreferrer"><img src="/images/claude-partner-badge.png" alt="Claude Code Partner badge" width="180" height="180" loading="lazy" decoding="async">${newTab}</a><figcaption class="pg-plaque"><strong>Claude Code Partner</strong><span><a href="${PARTNER.href}" target="_blank" rel="noopener noreferrer">View the badge on Credly${newTab}</a></span></figcaption></figure></div></div></section>
-<section class="lp-section" aria-labelledby="about-archive"><div class="lp-wrap"><div class="lp-section-head"><div class="lp-heading"><span class="lp-label">From the archive</span><h2 id="about-archive">${years} years of geeking out</h2></div><p class="pg-head-note">Logos changed. Desks got tidier (some of them). The building never stopped.</p></div>
-<div class="pg-archive">${ARCHIVE.map(frame).join('')}</div></div></section>
-<section class="lp-section" aria-labelledby="about-numbers"><div class="lp-wrap"><div class="lp-panel pg-facts-panel"><div class="lp-heading"><span class="lp-label">Since ${FOUNDED}</span><h2 id="about-numbers">By the numbers</h2></div><dl class="pg-facts">${facts.map(([value, label]) => `<div><dt>${e(label)}</dt><dd>${e(value)}</dd></div>`).join('')}</dl></div></div></section>
-<section class="lp-section" aria-label="The 3D studio"><div class="lp-wrap">
-<a class="pg-card pg-studio-card pg-studio-card--wide" href="/studio/"><span class="lp-label">The 3D studio</span><strong>Tour the studio</strong><span>Walk through the Geeking Out studio in 3D: our services, products, team, arcade and a guide who answers questions.</span><span class="pg-card-link">Tour the studio${icon.right}</span></a>
-</div><p class="lp-wrap pg-aside">Based in New York. Building for businesses in New York and beyond.</p></section>`;
+<section class="lp-section" id="archive" aria-labelledby="about-archive"><div class="lp-wrap"><div class="pg-wall"><div class="lp-section-head"><div class="lp-heading"><span class="lp-label">From the archive</span><h2 id="about-archive">${years} years of geeking out</h2></div><p class="pg-head-note">Studios, sets, shoots and a couple of awards. Logos changed; the building never stopped.</p></div>
+<div class="pg-archive">${PHOTOS.map(frame).join('')}</div></div></div></section>
+<section class="lp-section" aria-label="Partner badge and the 3D studio"><div class="lp-wrap pg-pair">
+<a class="pg-card pg-badge" href="${PARTNER.href}" target="_blank" rel="noopener noreferrer"><img src="/images/claude-partner-badge.png" alt="Claude Code Partner badge" width="180" height="180" loading="lazy" decoding="async"><span><span class="lp-label">Our partnerships</span><strong>Claude Code Partner</strong><span class="pg-card-link">View the badge on Credly${icon.out()}</span>${newTab}</span></a>
+<a class="pg-card pg-studio-card" href="/studio/"><span class="lp-label">The 3D studio</span><strong>Tour the studio</strong><span>Walk through the Geeking Out studio in 3D: our services, products, team, arcade and a guide who answers questions.</span><span class="pg-card-link">Tour the studio${icon.right}</span></a>
+</div></section>
+<section class="lp-section" aria-labelledby="about-numbers"><div class="lp-wrap"><div class="lp-panel pg-facts-panel"><div class="lp-heading"><span class="lp-label">Since ${FOUNDED}</span><h2 id="about-numbers">By the numbers</h2></div><dl class="pg-facts">${facts.map(([value, label]) => `<div><dt>${e(label)}</dt><dd>${e(value)}</dd></div>`).join('')}</dl></div></div><p class="lp-wrap pg-aside">Based in New York. Building for businesses in New York and beyond.</p></section>`;
 }
 
 // ── Philosophy ─────────────────────────────────────────────
