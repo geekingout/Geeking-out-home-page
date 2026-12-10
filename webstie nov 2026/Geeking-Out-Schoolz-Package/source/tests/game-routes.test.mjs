@@ -5,6 +5,8 @@ import {PANEL_PATHS,panelFromURL,panelHref,isPanelLink,ARCADE_GAMES,arcadeGameFr
 test('every station URL resolves to a panel within the same store',()=>{
   for(const [key,path] of Object.entries(PANEL_PATHS))assert.equal(panelFromURL(path),key);
   assert.equal(panelFromURL('/'),null);
+  assert.equal(panelFromURL('/studio/'),null);
+  assert.equal(panelFromURL('/studio/','#menu'),'menu');
   assert.equal(panelFromURL('/','#menu'),'menu');
   assert.equal(panelFromURL('/','#faqs'),'faq');
   assert.equal(panelFromURL('/','#/products'),'products');
@@ -12,14 +14,14 @@ test('every station URL resolves to a panel within the same store',()=>{
   assert.equal(panelFromURL('/','#main-content'),null);
 });
 test('opening and closing panels preserve the selected lighting query',()=>{
-  assert.equal(panelHref('menu','?theme=dark'),'/?theme=dark#menu');
+  assert.equal(panelHref('menu','?theme=dark'),'/studio/?theme=dark#menu');
   assert.equal(panelHref('social','?theme=day'),'/connect/?theme=day');
-  assert.equal(panelHref(null,'?theme=dark'),'/?theme=dark');
+  assert.equal(panelHref(null,'?theme=dark'),'/studio/?theme=dark');
 });
 test('only known content routes enter the in-world router',()=>{
   const origin='https://example.test';
-  for(const path of ['/services/','/contact/','/about/','/#menu'])assert.equal(isPanelLink(new URL(path,origin)),true);
-  for(const path of ['/models/STAFF-ASSET-LICENSE.txt','/images/social-store.jpg','/#contact-name'])assert.equal(isPanelLink(new URL(path,origin)),false);
+  for(const path of ['/services/','/contact/','/about/','/studio/','/studio/#menu'])assert.equal(isPanelLink(new URL(path,origin)),true);
+  for(const path of ['/models/STAFF-ASSET-LICENSE.txt','/images/social-store.jpg','/studio/#contact-name'])assert.equal(isPanelLink(new URL(path,origin)),false);
   assert.equal(panelFromURL('/missing/'),'404');
 });
 test('cabinet links select only one of the four real arcade games',()=>{
@@ -43,4 +45,8 @@ test('leaving arcade removes game selection and keeps theme and other visit para
   }
   assert.equal(panelHref('arcade','?theme=dark&game=breakout','invaders'),'/arcade/?theme=dark&game=invaders');
   assert.equal(panelHref('arcade','?theme=dark&game=invaders',null),'/arcade/?theme=dark');
+});
+test('the landing page at / is its own document, so a link to it leaves the store',()=>{
+  const origin='https://example.test';
+  for(const path of ['/','/#products','/#menu'])assert.equal(isPanelLink(new URL(path,origin)),false);
 });

@@ -31,7 +31,7 @@ function renderMenu() {
     ['/testimonials/', 'Client feedback', 'From the people we build with'],
     ['/connect/', 'Stay connected', 'Find us elsewhere'],
   ];
-  return `<div class="store-panel store-menu"><div class="store-menu-intro"><p class="store-panel-lead">Pick a station. The store is right behind you.</p><a class="store-menu-home" href="/">Home · back to the store <span aria-hidden="true">↶</span></a></div><div class="store-menu-stations">${stations.map(station => `<a class="store-station-card" href="${station.href}">${studioArtwork(station.kind)}<div class="store-station-copy"><div><h3>${station.title}</h3>${arrow}</div><p>${station.description}</p></div></a>`).join('')}</div><nav class="store-shortcuts" aria-label="More places in the store">${shortcuts.map(([href, title, subtitle]) => `<a href="${href}"><span><strong>${title}</strong><small>${subtitle}</small></span>${arrow}</a>`).join('')}</nav></div>`;
+  return `<div class="store-panel store-menu"><div class="store-menu-intro"><p class="store-panel-lead">Pick a station. The store is right behind you.</p><a class="store-menu-home" href="/studio/">Back to the store <span aria-hidden="true">↶</span></a></div><div class="store-menu-stations">${stations.map(station => `<a class="store-station-card" href="${station.href}">${studioArtwork(station.kind)}<div class="store-station-copy"><div><h3>${station.title}</h3>${arrow}</div><p>${station.description}</p></div></a>`).join('')}</div><nav class="store-shortcuts" aria-label="More places in the store">${shortcuts.map(([href, title, subtitle]) => `<a href="${href}"><span><strong>${title}</strong><small>${subtitle}</small></span>${arrow}</a>`).join('')}</nav></div>`;
 }
 
 function renderPartnerBadge() {

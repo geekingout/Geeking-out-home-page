@@ -5,8 +5,13 @@ export function arcadeGameFromSearch(search=''){
   const game=new URLSearchParams(search).get('game');
   return ARCADE_GAMES.includes(game)?game:null;
 }
+// The 3D store lives at /studio/ (2026-12-09); / is the plain landing page,
+// whose "Tour the studio" button opens it. Inside the store, /studio/ is the
+// open floor (no panel) and every content page is a panel over it.
+export const STORE_PATH='/studio/';
 export function panelFromURL(pathname='/',hash=''){
-  const path=pathname.replace(/^\/+|\/+$/g,'');
+  let path=pathname.replace(/^\/+|\/+$/g,'');
+  if(path==='studio')path='';
   let key=path||hash.replace(/^#\/?|\/$/g,'');
   key=aliases[key]||key;
   if(!key||key==='home'||(!path&&!Object.hasOwn(PANEL_PATHS,key)&&key!=='menu'))return null;
@@ -17,11 +22,13 @@ export function panelHref(key,search='',game=undefined){
   const selected=key==='arcade'?(game===undefined?arcadeGameFromSearch(search):ARCADE_GAMES.includes(game)?game:null):null;
   params.delete('game');if(selected)params.set('game',selected);
   const query=params.size?'?'+params.toString():'';
-  if(!key)return '/'+query;
-  return key==='menu'?'/'+query+'#menu':(PANEL_PATHS[key]||'/404/')+query;
+  if(!key)return STORE_PATH+query;
+  return key==='menu'?STORE_PATH+query+'#menu':(PANEL_PATHS[key]||'/404/')+query;
 }
 export function isPanelLink(url){
   const path=url.pathname.replace(/^\/+|\/+$/g,'');
-  if(!path){return !url.hash||panelFromURL('/',url.hash)!==null;}
+  // The landing page is its own document: a link to / leaves the store.
+  if(!path)return false;
+  if(path==='studio')return !url.hash||panelFromURL('/',url.hash)!==null;
   return Object.values(PANEL_PATHS).some(route=>route===`/${path}/`);
 }

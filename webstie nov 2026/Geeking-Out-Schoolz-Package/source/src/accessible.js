@@ -54,7 +54,7 @@ export function renderAccessible() {
         <button type="button" data-text-size="125" aria-pressed="false">A+<span class="a11y-visually-hidden"> larger text</span></button>
         <button type="button" data-text-size="150" aria-pressed="false">A++<span class="a11y-visually-hidden"> largest text</span></button>
       </div>
-      <a class="a11y-button a11y-button-quiet" href="/">Go to the 3D store</a>
+      <a class="a11y-button a11y-button-quiet" href="/studio/">Go to the 3D store</a>
     </div>
   </div>
 </header>
@@ -173,7 +173,7 @@ export function renderAccessible() {
     <ul class="a11y-links a11y-social">${SOCIAL.filter(link => link.label !== 'WhatsApp').map(link => `<li>${external(link.href, e(link.label))}</li>`).join('')}</ul>
     <details><summary>Terms of service</summary><div class="a11y-legal">${legalText(TERMS)}</div></details>
     <details><summary>Privacy policy</summary><div class="a11y-legal">${legalText(PRIVACY)}</div></details>
-    <p><a href="/">Go to the 3D store</a></p>
+    <p><a href="/studio/">Go to the 3D store</a></p>
   </div>
 </footer>`;
 }

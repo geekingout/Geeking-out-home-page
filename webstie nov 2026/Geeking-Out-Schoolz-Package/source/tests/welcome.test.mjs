@@ -2,8 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { shouldShowWelcome } from '../src/welcome-rules.js';
 
-test('a first visit to the home route shows the welcome', () => {
-  assert.equal(shouldShowWelcome({ pathname: '/', hash: '', search: '', remembered: null }), true);
+test('a first visit to the studio shows the welcome', () => {
+  assert.equal(shouldShowWelcome({ pathname: '/studio/', hash: '', search: '', remembered: null }), true);
 });
 
 test('a visitor who already chose is not asked again', () => {
@@ -12,7 +12,7 @@ test('a visitor who already chose is not asked again', () => {
 
 test('deep links open their page, not the welcome', () => {
   assert.equal(shouldShowWelcome({ pathname: '/services/' }), false);
-  assert.equal(shouldShowWelcome({ pathname: '/', hash: '#menu' }), false);
+  assert.equal(shouldShowWelcome({ pathname: '/studio/', hash: '#menu' }), false);
   assert.equal(shouldShowWelcome({ pathname: '/contact/' }), false);
 });
 
