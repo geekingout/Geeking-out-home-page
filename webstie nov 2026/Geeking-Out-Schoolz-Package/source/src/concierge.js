@@ -1,5 +1,6 @@
 import './concierge.css';
 import { validateContact, sendLead, conversationSummary } from './lead.js';
+import { SERVICE_ROUTES } from './routes.ts';
 
 // Lead-first (2026-12-04): visitors are not clients yet, so the panel asks one
 // question and, once the guide has answered, offers a name-and-email card that
@@ -8,7 +9,7 @@ const session = { messages: [], draft: '', draftMode: 'text', openedAt: 0, lead:
 const mounts = new WeakMap();
 // The one off-site destination the guide may offer: Schoolz, for school visitors. Opens in a new tab.
 const allowedExternal = new Set(['https://schoolz.me']);
-const allowedPaths = new Set(['/', '/studio/', '/services/', '/products/', '/team/', '/about/', '/testimonials/', '/connect/', '/philosophy/', '/process/', '/faq/', '/arcade/', '/contact/', '/terms/', '/privacy/', '/concierge/']);
+const allowedPaths = new Set(['/', '/studio/', '/services/', '/products/', '/team/', '/about/', '/testimonials/', '/connect/', '/philosophy/', '/process/', '/faq/', '/arcade/', '/contact/', '/terms/', '/privacy/', '/concierge/', ...SERVICE_ROUTES.map(route => `/services/${route.slug}/`)]);
 // Starters name the visitor's problem, not our menu, and send at once.
 const suggestions = [
   ['Automate a workflow', 'We have a repetitive workflow we want to automate. Where would you start?'],
