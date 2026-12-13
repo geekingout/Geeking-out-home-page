@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createConciergeHandler,validateConversation,COMPANY_CONTEXT,DEFAULT_MODEL} from '../server/concierge.js';
+import {createConciergeHandler,validateConversation,linksFor,COMPANY_CONTEXT,DEFAULT_MODEL} from '../server/concierge.js';
 
 const env={ANTHROPIC_API_KEY:'test-secret-never-return',ANTHROPIC_MODEL:DEFAULT_MODEL};
 const question={mode:'text',messages:[{role:'user',content:'Tell me about Mumu and Staffy.'}]};
@@ -72,4 +72,20 @@ test('limits repeated calls and resets the short-lived window',async()=>{
   for(let i=0;i<20;i++)assert.equal((await handle(request(),env)).status,200);
   const limited=await handle(request(),env);assert.equal(limited.status,429);assert.equal(calls,20);
   time+=300001;assert.equal((await handle(request(),env)).status,200);
+});
+test('a question that names a service links that service\'s page, a general one the hub',()=>{
+  const hrefs=text=>linksFor(text).map(link=>link.href);
+  assert.deepEqual(hrefs('Can you automate the data entry between our CRM and spreadsheets?').slice(0,1),['/services/ai-agents-automation/']);
+  assert.ok(hrefs('We know we should use AI but not where. Do you do audits?').includes('/services/ai-strategy-audit/'));
+  assert.ok(hrefs('I want a chatbot that answers from our policies and manuals').includes('/services/rag-knowledge-assistants/'));
+  assert.ok(hrefs('Can you build us a mobile app?').includes('/services/custom-software-development/'));
+  assert.ok(hrefs('We need an explainer video').includes('/services/ai-video-production/'));
+  assert.ok(hrefs('I have a SaaS idea and need an MVP').includes('/services/ai-product-development/'));
+  assert.deepEqual(hrefs('What services do you offer?'),['/services/']);
+  assert.ok(!hrefs('Can you automate our inbox?').includes('/services/'));
+  // A school's website is Schoolz, never the custom-software page.
+  assert.deepEqual(hrefs('We need a website for our school district'),['https://schoolz.me/']);
+  for(const text of ['agents video software audit rag saas','automate a workflow, film a video, build a portal']){
+    const links=linksFor(text);assert.ok(links.length<=3);assert.ok(links.filter(link=>link.href.startsWith('/services/')).length<=2);
+  }
 });
