@@ -35,7 +35,7 @@ for(const page of [...PAGES,NOT_FOUND]){
   let shell=page.path==='/'?webShell:webShell.replace(/\s*<link rel="preload" href="\/images\/landing\/[^>]*>/,'');
   const markup=page.path==='/'?renderLanding():renderWebPage(page.path==='/404'?'notFound':page.key);
   write(file,withHead(shell,page,canonical,!page.noIndex).replace('<div id="app"></div>',`<div id="app">${markup}</div>`));documents++;
-  if(page.path==='/'||page.path==='/404')continue;
+  if(page.path==='/'||page.path==='/404'||page.studio===false)continue;
   // The same page as a panel inside the studio: never indexed, canonical to the page itself.
   write(path.join(dist,'studio',page.path.slice(1),'index.html'),withHead(storeShell,page,canonical,false).replace('<div id="app"></div>',`<div id="app">${storeMarkup(`/studio${pathname}`)}</div>`));documents++;
 }

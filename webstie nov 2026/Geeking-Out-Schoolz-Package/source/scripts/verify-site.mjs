@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const dist=path.join(root,'dist','client');
-const {PAGES,contentData:content}=await import(path.join(root,'.render/entry-server.js'));
+const {PAGES,SERVICE_ROUTES,contentData:content}=await import(path.join(root,'.render/entry-server.js'));
 const read=p=>fs.readFileSync(path.join(dist,p),'utf8');
 const clean=text=>text.replace(/<[^>]*>/g,' ').replaceAll('&amp;','&').replaceAll('&quot;','"').replaceAll('&#39;',"'").replaceAll('&#039;',"'").replaceAll('&lt;','<').replaceAll('&gt;','>').replaceAll('*','').replace(/\s+/g,' ').trim();
 const localTargetsExist=(file,html)=>{for(const match of html.matchAll(/(?:href|src)="(\/[^"?#]*)/g)){const target=match[1];assert.ok(fs.existsSync(path.join(dist,target.endsWith('/')?target+'index.html':target)),`${file}: broken local asset/link ${target}`)}};
@@ -24,7 +24,7 @@ for(const page of PAGES){
   assert.ok(html.includes('href="#main"')&&html.includes('id="main"'),`${file}: a working skip link`);
   assert.ok(html.includes('class="lp-wrap lp-header"')&&html.includes('class="lp-wrap lp-footer"'),`${file}: the shared header and footer`);
   assert.ok(html.includes('href="/studio/"'),`${file}: the footer offers the studio`);
-  if(page.path==='/')continue;
+  if(page.path==='/'||page.studio===false)continue;
   const studio=read(`studio/${page.path.slice(1)}/index.html`);
   assert.ok(studio.includes('id="world-shell"')&&studio.includes(`data-initial-panel="${page.key}"`),`studio${page.path}: the page as a panel in the studio`);
   assert.ok(studio.includes(`<link rel="canonical" href="https://geekingout.net${page.path}/"`)&&studio.includes('noindex, follow'),`studio${page.path}: canonical to the page itself, never indexed`);
@@ -32,7 +32,35 @@ for(const page of PAGES){
 }
 const pages={services:clean(read('services/index.html')),products:clean(read('products/index.html')),team:clean(read('team/index.html')),faq:clean(read('faq/index.html')),philosophy:clean(read('philosophy/index.html')),process:clean(read('process/index.html'))};
 // Read the exact original content through Vite's render bundle exports.
-for(const service of content.SERVICES){assert.ok(pages.services.includes(clean(service.title)),service.title);assert.ok(pages.services.includes(clean(service.explanation)),`Full service copy: ${service.title}`)}
+// The services hub (2026-12-13): a card per service, each linking to its own page, which
+// carries a lead form, an FAQ whose structured data matches what it shows, and a breadcrumb.
+{
+  const hub=read('services/index.html');
+  for(const service of content.SERVICES)assert.ok(pages.services.includes(clean(service.title))&&pages.services.includes(clean(service.description)),`Services hub: ${service.title}`);
+  const routes=SERVICE_ROUTES;
+  assert.equal(routes.length,content.SERVICES.length,'A landing page for every service');
+  for(const route of routes){
+    const href=`/services/${route.slug}/`,file=`services/${route.slug}/index.html`,html=read(file),text=clean(html);
+    assert.ok(hub.includes(`href="${href}"`),`Services hub links to ${href}`);
+    assert.ok(read('index.html').includes(`href="${href}"`),`Homepage links to ${href}`);
+    assert.ok(!fs.existsSync(path.join(dist,'studio',file)),`${file}: no studio copy`);
+    assert.ok(html.includes(`<link rel="canonical" href="https://geekingout.net${href}"`),`${file}: canonical`);
+    for(const id of ['site-contact-form','contact-name','contact-email','contact-description','contact-timeline'])assert.ok(html.includes(`id="${id}"`),`${file}: form field ${id}`);
+    assert.ok(html.includes('name="interest"')&&html.includes('name="service"'),`${file}: service and interest fields`);
+    assert.ok(html.includes('href="#start"')&&html.includes('id="start"'),`${file}: calls to action reach the form`);
+    assert.ok(html.includes('aria-label="Breadcrumb"')&&html.includes('href="/services/"'),`${file}: breadcrumb`);
+    assert.ok(/<svg class="sm"[^>]*role="img" aria-label="[^"]+"/.test(html),`${file}: described motion art`);
+    const blocks=[...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(m=>JSON.parse(m[1]));
+    const graph=blocks.flatMap(b=>b['@graph']||[b]);
+    const faqLd=graph.find(n=>n['@type']==='FAQPage'),svc=graph.find(n=>n['@type']==='Service'),crumbs=graph.find(n=>n['@type']==='BreadcrumbList');
+    assert.ok(faqLd&&svc&&crumbs,`${file}: Service, FAQPage and BreadcrumbList data`);
+    assert.ok(faqLd.mainEntity.length>=3,`${file}: at least three questions`);
+    for(const q of faqLd.mainEntity)assert.ok(text.includes(clean(q.name))&&text.includes(clean(q.acceptedAnswer.text)),`${file}: FAQ data matches the page: ${q.name}`);
+    assert.equal(svc.url,`https://geekingout.net${href}`,`${file}: service url`);
+    assert.ok(route.doc.length<=66&&route.desc.length<=175,`${route.slug}: title ${route.doc.length} and description ${route.desc.length} fit search results`);
+  }
+  for(const service of content.SERVICES)assert.ok(hub.includes(`id="${service.tag}"`),`Services hub keeps the #${service.tag} anchor`);
+}
 for(const product of content.PRODUCTS){assert.ok(pages.products.includes(product.name),product.name);assert.ok(pages.products.includes(clean(product.desc)),`Full product copy: ${product.name}`)}
 for(const member of content.TEAM)assert.ok(pages.team.includes(member.name)&&pages.team.includes(member.role),member.name);
 for(const faq of content.FAQ)assert.ok(pages.faq.includes(clean(faq.question))&&pages.faq.includes(clean(faq.answer)),faq.question);
@@ -44,7 +72,7 @@ for(const quote of content.QUOTES)assert.ok(clean(read('testimonials/index.html'
   const html=read('index.html'),text=clean(html);
   assert.ok(html.includes('href="/studio/" data-tour-studio'),'Homepage: Tour the studio opens /studio/');
   for(const phrase of ['AI-powered','Human-engineered','Tour the studio','Products from our studio',`View all ${content.PRODUCTS.length} products`,'What we build','How we work','What are you working on?','Upper East Side, NYC · Est. 2007'])assert.ok(text.includes(phrase),`Homepage copy: ${phrase}`);
-  for(const href of ['/products/','/services/#strategy','/process/','/contact/','/about/','/team/'])assert.ok(html.includes(`href="${href}"`),`Homepage links to ${href}`);
+  for(const href of ['/products/','/services/','/process/','/contact/','/about/','/team/'])assert.ok(html.includes(`href="${href}"`),`Homepage links to ${href}`);
   for(const service of content.SERVICES)assert.ok(read('services/index.html').includes(`id="${service.tag}"`),`Services page anchor #${service.tag}`);
 }
 assert.ok(!read('studio/index.html').includes('world-poster'),'No static hero poster appears before the live scene');

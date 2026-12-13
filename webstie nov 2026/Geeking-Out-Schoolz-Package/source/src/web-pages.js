@@ -6,18 +6,15 @@ import { FOUNDED, PHONE_DISPLAY, PHONE_TEL, WHATSAPP, EMAIL, SERVICES, PRODUCTS,
 import { productShot } from './product-shots.js';
 import { renderConcierge } from './concierge.js';
 import { e, pad, newTab, mark, icon, dots, siteHeader, siteFooter, pageHead, ctaBand, guideLauncher, PARTNER } from './web-chrome.js';
+import { contactForm, nextSteps } from './web-form.js';
+import { SERVICE_PAGES, servicesHub, servicesHubHead, serviceHead, servicePage, servicePath } from './service-pages.js';
 
 const external = (href, label, cls = '') => `<a${cls ? ` class="${cls}"` : ''} href="${e(href)}" target="_blank" rel="noopener noreferrer">${label}${newTab}</a>`;
 const more = (href, label) => `<a class="lp-more" href="${href}">${label}${icon.out()}</a>`;
 const slug = name => name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
 // ── Services ───────────────────────────────────────────────
-function services() {
-  return `<section class="lp-section" aria-label="Our services"><div class="lp-wrap">
-<div class="lp-note pg-note"><span aria-hidden="true"></span><p>Not sure where to start? Tell us the task that eats your week, and we’ll show you how AI can take it off your plate. <a href="/contact/">Tell us about it</a></p></div>
-<div class="pg-services">${SERVICES.map((s, i) => `<article class="pg-service" id="${e(s.tag)}" aria-labelledby="svc-${e(s.tag)}"><span class="lp-num">${pad(i + 1)}</span><div class="pg-service-name"><h2 id="svc-${e(s.tag)}">${e(s.title)}</h2><p>${e(s.description)}</p></div><div class="pg-service-body"><p>${e(s.explanation).replace(/\*([^*]+)\*/g, '<em>$1</em>')}</p><a class="lp-more" href="/contact/?service=${encodeURIComponent(s.title)}">Discuss this service${icon.out()}</a></div></article>`).join('')}</div>
-</div></section>`;
-}
+// The hub and each service's own page live in service-pages.js (2026-12-13).
 
 // ── Products ───────────────────────────────────────────────
 const TINTS = ['#F3DBC4', '#E7DDC8', '#4A3A2E'];
@@ -114,7 +111,7 @@ function process() {
   const phases = [['Discovery & strategy', 'Define the scope, prototype the idea and agree on a timeline.'], ['Development', 'Build, test, launch and monitor the software.']];
   const card = (phase, i) => `<div class="lp-step pg-phase"><span aria-hidden="true">${pad(i + 1)}</span><p class="lp-label">${e(phase.phase.split(' – ')[0])}</p><h2>${e(phases[i][0])}</h2><p>${e(phases[i][1])}</p><ol>${phase.steps.map((step, j) => `<li><span class="lp-num">${pad(j + 1)}</span>${e(step)}</li>`).join('')}</ol></div>`;
   return `<section class="lp-section" aria-label="The two phases of a project"><div class="lp-wrap"><div class="lp-steps">${card(PROCESS[0], 0)}${ARROW}${card(PROCESS[1], 1)}</div>
-<div class="lp-note pg-note pg-after"><span aria-hidden="true"></span><p>Not sure what is worth building? Start with an <a href="/services/#strategy">AI Audit &amp; Strategy Sprint</a>.</p></div></div></section>`;
+<div class="lp-note pg-note pg-after"><span aria-hidden="true"></span><p>Not sure what is worth building? Start with an <a href="${servicePath('strategy')}">AI Audit &amp; Strategy Sprint</a>.</p></div></div></section>`;
 }
 
 // ── Questions & answers ────────────────────────────────────
@@ -138,12 +135,11 @@ function connect() {
 }
 
 // ── Start a project ────────────────────────────────────────
-// The fields keep the store's ids and names, so lead.js validates them the same way.
-export const contactForm = () => `<form id="site-contact-form" class="pg-form" novalidate><div class="pg-field-pair"><div class="pg-field"><label for="contact-name">Your name <span aria-hidden="true">*</span></label><input id="contact-name" name="name" autocomplete="name" maxlength="120" required aria-describedby="contact-name-error"><span id="contact-name-error" class="pg-error"></span></div><div class="pg-field"><label for="contact-email">Email address <span aria-hidden="true">*</span></label><input id="contact-email" name="email" type="email" autocomplete="email" maxlength="254" required aria-describedby="contact-email-error"><span id="contact-email-error" class="pg-error"></span></div></div><div class="pg-field"><label for="contact-organization">Organization <small>Optional</small></label><input id="contact-organization" name="organization" autocomplete="organization" maxlength="200"></div><div class="pg-field"><label for="contact-description">What are you working on? <span aria-hidden="true">*</span></label><textarea id="contact-description" name="description" rows="7" maxlength="5000" placeholder="An idea, a workflow that needs fixing, or something you wish existed…" required aria-describedby="contact-description-error"></textarea><span id="contact-description-error" class="pg-error"></span></div><div class="pg-honeypot" aria-hidden="true"><label for="contact-website">Website</label><input id="contact-website" name="website" tabindex="-1" autocomplete="off"></div><p class="pg-small">Fields marked * are required. Your details stay yours. Read our <a href="/privacy/">privacy policy</a>.</p><div id="contact-status" class="pg-status" aria-live="polite"></div><button type="submit" id="contact-submit" class="lp-btn">Launch project${icon.out(18)}</button></form>`;
+// The form and "What happens next" are shared with the service pages (web-form.js).
+export { contactForm };
 function contact() {
-  const steps = [['We read it.', 'A person, the same day.'], ['We reply.', 'With questions if we have them, a rough shape if we don’t.'], ['We talk.', 'A short call to find the smartest path forward.']];
   return `<section class="lp-section" aria-label="Start a project"><div class="lp-wrap pg-contact">
-<div class="pg-contact-side"><h2 class="lp-label">What happens next</h2><ol class="pg-next">${steps.map(([title, text], i) => `<li><span class="lp-num">${pad(i + 1)}</span><div><strong>${title}</strong><p>${text}</p></div></li>`).join('')}</ol><div class="pg-direct"><p>Prefer a conversation?</p><a href="mailto:${EMAIL}">${EMAIL}</a><a href="${PHONE_TEL}">${e(PHONE_DISPLAY)}</a>${external(WHATSAPP, 'Say hello on WhatsApp')}</div></div>
+<div class="pg-contact-side">${nextSteps()}</div>
 <div class="pg-card pg-form-card">${contactForm()}</div>
 </div></section>`;
 }
@@ -188,7 +184,7 @@ function notFound() {
  * closes it. Keys are routes.ts PAGES keys ('social' is /connect/).
  */
 const PAGES_WEB = {
-  services: { label: 'Services', title: 'Your next big thing.<br>Our kind of thing.', lead: 'Your one-stop-shop for everything AI & software.', body: services },
+  services: { label: 'Services', title: 'Your next big thing.<br>Our kind of thing.', lead: 'Your one-stop-shop for everything AI & software.', body: servicesHub, head: servicesHubHead },
   products: { label: `${PRODUCTS.length} products of our own`, title: 'Ideas take shape.<br>Explore the work.', lead: 'Discover our own software, from products you can use today to new ideas in development.', body: products },
   about: { label: `Our story · Since ${FOUNDED}`, title: 'Let’s build something<br>people love to use.', lead: 'Since 2007, Geeking Out has helped businesses turn ambitious ideas into reliable, scalable digital products.', body: about },
   philosophy: { label: 'Our philosophy', title: 'Good work starts<br>with good questions.', lead: 'Curiosity first. Clear communication throughout. Technology that earns its place.', body: philosophy },
@@ -205,14 +201,17 @@ const PAGES_WEB = {
   notFound: { label: 'Looks like a wrong turn', title: 'This door doesn’t open.', lead: 'The page you’re looking for isn’t here. One of these might be what you were after.', body: notFound, extra: `<div class="pg-head-actions"><a class="lp-btn" href="/">Back to home${icon.right}</a></div>` },
 };
 
+// Each service's own page (2026-12-13): its form is the call to action, so no orange band.
+for (const sp of SERVICE_PAGES) PAGES_WEB[`service-${sp.tag}`] = { head: () => serviceHead(sp), body: () => servicePage(sp), cta: false, nav: 'services' };
+
 export const WEB_PAGE_KEYS = Object.keys(PAGES_WEB);
 
 /** The whole body markup for a page of the regular website. */
 export function renderWebPage(key) {
   const page = PAGES_WEB[key] || PAGES_WEB.notFound;
-  return `${siteHeader(key)}
+  return `${siteHeader(page.nav || key)}
 <main id="main" data-page="${e(key)}">
-${pageHead(page)}
+${page.head ? page.head(page) : pageHead(page)}
 ${page.body()}
 ${page.cta === false ? '' : ctaBand()}
 </main>

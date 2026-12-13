@@ -5,6 +5,7 @@
 // "Homepage — warm tonal" design canvas; each band links on to its own page.
 import { PRODUCTS } from './content.ts';
 import { e, pad, newTab, mark, icon, siteHeader, siteFooter, ctaBand, guideLauncher, PARTNER } from './web-chrome.js';
+import { SERVICE_ROUTES } from './routes.ts';
 
 const siteOf = name => PRODUCTS.find(p => p.name === name)?.links[0]?.href || '/products/';
 
@@ -38,7 +39,9 @@ const SUNNY_URL = 'https://schoolz.me/sunny';
 const sun = (size = 22) => `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2" fill="currentColor"></circle><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"></path></svg>`;
 const sunnyChat = `<div class="lp-sunny-chat" role="img" aria-label="Example: someone asks Sunny to announce holiday hours and add the closing to the calendar, and Sunny prepares both changes for approval"><div class="lp-bubble lp-bubble--you">Post our holiday hours on the homepage and add the closing to the calendar.</div><div class="lp-bubble lp-bubble--sunny"><span class="lp-sunny-name">${sun(16)}Sunny</span><p>Ready when you are. Here’s what I’ll change:</p><ul><li><b>Homepage alert</b>Holiday hours: closed Thursday, Dec 25</li><li><b>Calendar</b>Closed · Thursday, Dec 25</li></ul><div class="lp-sunny-actions"><span class="is-primary">Approve &amp; publish</span><span>Edit</span></div></div></div>`;
 
-// The design's names for the six services, each opening its full entry on /services/.
+// The design's names for the six services, each opening its own page (2026-12-13; until
+// then each opened its entry on /services/).
+const serviceHref = tag => `/services/${SERVICE_ROUTES.find(r => r.tag === tag).slug}/`;
 const SERVICES = [['AI audits & strategy', 'strategy'], ['AI agents & automation', 'agents'], ['Knowledge assistants', 'rag'], ['Custom software', 'build'], ['AI products', 'launch'], ['Video production', 'video']];
 
 export function renderLanding() {
@@ -62,7 +65,7 @@ export function renderLanding() {
 
 <section class="lp-section" id="services" aria-labelledby="lp-services-title"><div class="lp-wrap"><div class="lp-panel">
 <div class="lp-panel-side"><div class="lp-heading"><span class="lp-label">Services</span><h2 id="lp-services-title">What we build</h2></div><div class="lp-note"><span aria-hidden="true"></span><div><p>Got a task that eats your week? We’ll show you how AI can take it off your plate.</p><a class="lp-more" href="/contact/">Tell us about it${icon.out()}</a></div></div></div>
-<ul class="lp-rows">${SERVICES.map(([name, tag], i) => `<li><a href="/services/#${tag}"><span class="lp-num">${pad(i + 1)}</span><span class="lp-row-name">${e(name)}</span>${icon.out(20, '#A83A08')}</a></li>`).join('')}</ul>
+<ul class="lp-rows">${SERVICES.map(([name, tag], i) => `<li><a href="${serviceHref(tag)}"><span class="lp-num">${pad(i + 1)}</span><span class="lp-row-name">${e(name)}</span>${icon.out(20, '#A83A08')}</a></li>`).join('')}</ul>
 </div></div></section>
 
 <section class="lp-section" id="sunny" aria-labelledby="lp-sunny-title"><div class="lp-wrap"><div class="lp-sunny">

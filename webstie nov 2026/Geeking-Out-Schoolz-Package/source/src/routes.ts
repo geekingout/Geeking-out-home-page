@@ -28,7 +28,48 @@ export type PageDef = {
     noIndex?: boolean;
     /** Overrides the self-canonical, for documents that should not claim one. */
     canonical?: string;
+    /** false = a website page only, with no panel copy inside the 3D studio. */
+    studio?: false;
 };
+
+/**
+ * Each service's own landing page (2026-12-13), at /services/<slug>/. The copy lives
+ * in service-pages.js; the URL, <title> and description live here with every other
+ * route's, so the build, the sitemap and the canonical can't drift from them.
+ */
+export type ServiceRoute = { tag: string; slug: string; doc: string; desc: string };
+export const SERVICE_ROUTES: ServiceRoute[] = [
+    {
+        tag: 'agents', slug: 'ai-agents-automation',
+        doc: 'AI Agents & Workflow Automation in NYC | Geeking Out',
+        desc: 'Custom AI agents and workflow automation that sort email, follow up on leads, process invoices and keep your CRM current, with a person approving what matters. NYC.',
+    },
+    {
+        tag: 'strategy', slug: 'ai-strategy-audit',
+        doc: 'AI Audit & Strategy Sprint | AI Consulting in NYC | Geeking Out',
+        desc: 'A paid two-to-four-week AI audit. We map how work moves through your business, score each AI opportunity by effort and payoff, and hand you a ranked roadmap to keep.',
+    },
+    {
+        tag: 'rag', slug: 'rag-knowledge-assistants',
+        doc: 'RAG Systems & AI Knowledge Assistants | Geeking Out NYC',
+        desc: 'AI knowledge assistants built with retrieval-augmented generation (RAG): answers from your own documents, with sources, that respect who can see what. Built in NYC.',
+    },
+    {
+        tag: 'build', slug: 'custom-software-development',
+        doc: 'Custom Software, Web & App Development in NYC | Geeking Out',
+        desc: 'Custom web platforms, internal tools, CRMs and iOS and Android apps, designed and built in-house in New York City since 2007: 500+ websites, 100+ web apps, 60+ mobile apps.',
+    },
+    {
+        tag: 'video', slug: 'ai-video-production',
+        doc: 'AI-Enhanced Video Production in NYC | Geeking Out',
+        desc: 'Explainers, interviews, product demos, tutorials and social cuts, shot on location in NYC and edited faster with AI: scripts, voiceovers, captions and the first cut.',
+    },
+    {
+        tag: 'launch', slug: 'ai-product-development',
+        doc: 'AI Product Development & SaaS MVPs | Geeking Out NYC',
+        desc: 'Turn an AI product idea into a launched SaaS or internal tool: validation, prototype, MVP and launch, with usage costs, guardrails and evaluations planned in from day one.',
+    },
+];
 
 /**
  * The external URL for a route, always with a trailing slash.
@@ -61,8 +102,8 @@ export const PAGES: PageDef[] = [
         key: 'services',
         path: '/services',
         nav: 'Services',
-        doc: 'Services | Geeking Out Agency',
-        desc: 'Your one-stop-shop for everything AI & software. Automation & Agents, AI Audit & Strategy Sprint, RAG Systems, Software Development, Video Production and AI Products.',
+        doc: 'AI & Software Development Services in NYC | Geeking Out',
+        desc: 'AI agents and automation, AI strategy sprints, RAG knowledge assistants, custom software and apps, video production and AI products, from an NYC team building since 2007.',
     },
     {
         key: 'products',
@@ -147,6 +188,9 @@ export const PAGES: PageDef[] = [
         noIndex: true,
     },
 ];
+
+// The service pages follow the rest, so every existing route keeps its place.
+PAGES.push(...SERVICE_ROUTES.map(({ tag, slug, doc, desc }): PageDef => ({ key: `service-${tag}`, path: `/services/${slug}`, doc, desc, studio: false })));
 
 export const NOT_FOUND: PageDef = {
     key: 'notFound',
