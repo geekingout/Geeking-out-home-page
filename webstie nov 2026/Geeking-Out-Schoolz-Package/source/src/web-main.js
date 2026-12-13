@@ -3,7 +3,9 @@
 // contact form, and loads the guide or the arcade only on the page that has one.
 import './landing.css';
 import './web.css';
+import './services.css';
 import { mountLanding } from './landing.js';
+import { mountMotion } from './service-motion-run.js';
 import { mountBeacon } from './beacon.js';
 import { SERVICES } from './content.ts';
 import { validateContact, sendLead } from './lead.js';
@@ -25,10 +27,33 @@ const MIN_FILL_MS = 3200;
 const ERROR_FALLBACK = 'We couldn’t save your message just now. Your details are still here, so check your connection and try again.';
 const esc = value => String(value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
+// Where a lead came from (2026-12-13), in the CMS's attribution shape (SchoolzCMS
+// migration 076): the first page of this visit, the site that sent the visitor, any
+// campaign tags on that link, and the kind of device. First-party and per tab only.
+const ATTR_KEY = 'go_attr';
+const URL_TAGS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'gclid', 'fbclid', 'li_fat_id'];
+function captureAttribution() {
+  try {
+    const params = new URLSearchParams(location.search);
+    const tagged = Object.fromEntries(URL_TAGS.filter(k => params.get(k)).map(k => [k, params.get(k).slice(0, 300)]));
+    if (!Object.keys(tagged).length && sessionStorage.getItem(ATTR_KEY)) return;
+    let referrer = '';
+    try { if (document.referrer && new URL(document.referrer).host !== location.host) referrer = document.referrer.slice(0, 300); } catch {}
+    sessionStorage.setItem(ATTR_KEY, JSON.stringify({ ...tagged, ...(referrer ? { referrer } : {}), landing_page: (location.pathname + location.search).slice(0, 300) }));
+  } catch {}
+}
+function attribution() {
+  const device = innerWidth < 768 ? 'phone' : innerWidth < 1024 ? 'tablet' : 'desktop';
+  try { return { ...JSON.parse(sessionStorage.getItem(ATTR_KEY) || '{}'), device }; } catch { return { device }; }
+}
+
 function initContact() {
   const form = document.getElementById('site-contact-form');
   if (!form) return;
   const openedAt = Date.now();
+  // A service page's form (2026-12-13) asks what the visitor wants help with; a ticked
+  // box is enough of a description on its own.
+  const picks = form.hasAttribute('data-picks');
   // /contact/?service=… (from a service's "Discuss this service") starts the message.
   // Only a known service title is accepted, so a link can't put words in a visitor's mouth.
   const service = new URLSearchParams(location.search).get('service');
@@ -42,15 +67,21 @@ function initContact() {
   form.addEventListener('submit', async event => {
     event.preventDefault();
     if (sending) return;
-    const data = Object.fromEntries(new FormData(form));
-    const errors = validateContact(data);
+    const formData = new FormData(form), data = Object.fromEntries(formData);
+    const interests = formData.getAll('interest'), message = (data.description || '').trim();
+    const errors = validateContact({ ...data, description: message || (interests.length ? '-' : '') });
+    if (errors.description && picks) errors.description = 'Tick one of the options above, or tell us a little about it.';
     showErrors(errors);
     if (Object.keys(errors).length) { status.textContent = 'Please check the highlighted fields.'; status.setAttribute('role', 'alert'); form.elements[Object.keys(errors)[0]].focus(); return; }
     sending = true; button.disabled = true; button.textContent = 'Sending…'; status.textContent = ''; status.removeAttribute('role');
     try {
       const elapsedMs = Date.now() - openedAt;
       if (elapsedMs < MIN_FILL_MS) await new Promise(resolve => setTimeout(resolve, MIN_FILL_MS - elapsedMs));
-      const result = await sendLead({ source: 'Contact Form', name: data.name.trim(), email: data.email.trim(), organization: data.organization.trim(), description: data.description.trim(), elapsedMs: Date.now() - openedAt, website: data.website });
+      // The service, the ticked options and the start date head the description, so
+      // the notification email reads as one message.
+      const context = [data.service && `Service: ${data.service}`, interests.length && `Interested in: ${interests.join(', ')}`, data.timeline && `Timeline: ${data.timeline}`].filter(Boolean).join('\n');
+      const description = context ? `${context}${message ? `\n\n${message}` : ''}` : message;
+      const result = await sendLead({ source: 'Contact Form', name: data.name.trim(), email: data.email.trim(), organization: data.organization.trim(), description, elapsedMs: Date.now() - openedAt, website: data.website, attribution: attribution() });
       if (result.ok) {
         const card = form.closest('.pg-form-card') || form;
         card.innerHTML = `<div class="pg-success" role="status" tabindex="-1"><span class="pg-success-check" aria-hidden="true">✓</span><span class="lp-label">Received</span><h2>You’re all set.</h2><p>Thanks ${esc(data.name.trim().split(' ')[0])} — we’ve got your project details and we’ll be in touch shortly.</p><a class="lp-btn lp-btn--ink" href="/">Back to home</a></div>`;
@@ -150,8 +181,10 @@ function initTeam() {
   setTimeout(blink, 1200);
 }
 
+captureAttribution();
 mountLanding();
 initMenu();
+mountMotion();
 initContact();
 initGuide();
 initGuideButton();

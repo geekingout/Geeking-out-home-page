@@ -19,6 +19,8 @@ export async function sendLead(payload,{fetcher=fetch,timeout=20000}={}){
   try{
     const body={formId:LEAD_FORM_ID,data:{f_name:payload.name,f_email:payload.email,f_organization:payload.organization||'',f_description:payload.description},elapsedMs:payload.elapsedMs};
     if(payload.website)body.trap=payload.website;
+    // Where the lead came from (SchoolzCMS 076): the pipeline keeps only its known keys.
+    if(payload.attribution&&typeof payload.attribution==='object')body.attribution=payload.attribution;
     const response=await fetcher(LEAD_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:controller.signal});
     let result=null;try{result=await response.json()}catch{}
     if(response.ok&&result?.ok)return{ok:true,submissionId:result.submissionId};
