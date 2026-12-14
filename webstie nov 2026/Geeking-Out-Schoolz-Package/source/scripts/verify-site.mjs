@@ -61,6 +61,26 @@ const pages={services:clean(read('services/index.html')),products:clean(read('pr
   }
   for(const service of content.SERVICES)assert.ok(hub.includes(`id="${service.tag}"`),`Services hub keeps the #${service.tag} anchor`);
 }
+// Sunny's own page (2026-12-14): every Sunny link stays on this site, and the page carries
+// the lead form and FAQ data that matches what it shows.
+{
+  const file='sunny/index.html',html=read(file),text=clean(html);
+  assert.ok(read('index.html').includes('href="/sunny/"'),'Homepage: Meet Sunny opens /sunny/');
+  assert.ok(read('services/ai-agents-automation/index.html').includes('href="/sunny/"'),'Agents page: Meet Sunny opens /sunny/');
+  for(const page of PAGES){const f=page.path==='/'?'index.html':`${page.path.slice(1)}/index.html`;assert.ok(!read(f).includes('schoolz.me/sunny'),`${f}: Sunny links stay on this site`)}
+  assert.ok(!fs.existsSync(path.join(dist,'studio',file)),`${file}: no studio copy`);
+  assert.ok(html.includes('<link rel="canonical" href="https://geekingout.net/sunny/"'),`${file}: canonical`);
+  for(const id of ['site-contact-form','contact-name','contact-email','contact-description'])assert.ok(html.includes(`id="${id}"`),`${file}: form field ${id}`);
+  assert.ok(html.includes('name="interest"')&&html.includes('value="Sunny"'),`${file}: interest and service fields`);
+  assert.ok(html.includes('href="#start"')&&html.includes('id="start"'),`${file}: calls to action reach the form`);
+  assert.ok(/<svg class="sm"[^>]*role="img" aria-label="[^"]+"/.test(html),`${file}: described motion art`);
+  const graph=[...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].flatMap(m=>{const b=JSON.parse(m[1]);return b['@graph']||[b]});
+  const faqLd=graph.find(n=>n['@type']==='FAQPage'),app=graph.find(n=>n['@type']==='SoftwareApplication');
+  assert.ok(faqLd&&app&&graph.find(n=>n['@type']==='BreadcrumbList'),`${file}: SoftwareApplication, FAQPage and BreadcrumbList data`);
+  for(const q of faqLd.mainEntity)assert.ok(text.includes(clean(q.name))&&text.includes(clean(q.acceptedAnswer.text)),`${file}: FAQ data matches the page: ${q.name}`);
+  const route=PAGES.find(p=>p.key==='sunny');
+  assert.ok(route.doc.length<=66&&route.desc.length<=175,`sunny: title ${route.doc.length} and description ${route.desc.length} fit search results`);
+}
 for(const product of content.PRODUCTS){assert.ok(pages.products.includes(product.name),product.name);assert.ok(pages.products.includes(clean(product.desc)),`Full product copy: ${product.name}`)}
 for(const member of content.TEAM)assert.ok(pages.team.includes(member.name)&&pages.team.includes(member.role),member.name);
 for(const faq of content.FAQ)assert.ok(pages.faq.includes(clean(faq.question))&&pages.faq.includes(clean(faq.answer)),faq.question);

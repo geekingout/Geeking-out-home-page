@@ -8,6 +8,7 @@ import { renderConcierge } from './concierge.js';
 import { e, pad, newTab, mark, icon, dots, siteHeader, siteFooter, pageHead, ctaBand, guideLauncher, PARTNER } from './web-chrome.js';
 import { contactForm, nextSteps } from './web-form.js';
 import { SERVICE_PAGES, servicesHub, servicesHubHead, serviceHead, servicePage, servicePath } from './service-pages.js';
+import { sunnyHead, sunnyPage } from './sunny-page.js';
 
 const external = (href, label, cls = '') => `<a${cls ? ` class="${cls}"` : ''} href="${e(href)}" target="_blank" rel="noopener noreferrer">${label}${newTab}</a>`;
 const more = (href, label) => `<a class="lp-more" href="${href}">${label}${icon.out()}</a>`;
@@ -203,6 +204,8 @@ const PAGES_WEB = {
 
 // Each service's own page (2026-12-13): its form is the call to action, so no orange band.
 for (const sp of SERVICE_PAGES) PAGES_WEB[`service-${sp.tag}`] = { head: () => serviceHead(sp), body: () => servicePage(sp), cta: false, nav: 'services' };
+// Sunny's page (2026-12-14): its form is the call to action, as on a service page.
+PAGES_WEB.sunny = { head: sunnyHead, body: sunnyPage, cta: false };
 
 export const WEB_PAGE_KEYS = Object.keys(PAGES_WEB);
 

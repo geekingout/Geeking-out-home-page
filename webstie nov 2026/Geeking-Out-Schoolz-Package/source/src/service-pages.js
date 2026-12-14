@@ -84,7 +84,7 @@ export const SERVICE_PAGES = [
       quote: 'Alexandria Dycus',
       title: 'We run agents in our own products',
       text: 'Sunny, the AI web developer in the CMS behind the sites we build, drafts every change and publishes only when an admin approves it. Cafecito, one of our products, coordinates fleets of AI agents.',
-      links: [['https://schoolz.me/sunny', 'Meet Sunny', true], ['/products/#cafecito', 'See Cafecito']],
+      links: [['/sunny/', 'Meet Sunny'], ['/products/#cafecito', 'See Cafecito']],
     },
     timing: 'A focused automation or a single agent usually takes weeks rather than months, and you see a working slice early.',
     faq: [
@@ -452,3 +452,6 @@ export function servicePage(sp) {
   };
   return `${uses}${explain}${compare}${steps}${get}${proofBlock(sp)}${facts('Before you ask', 'Price, time and your data', sp.timing)}${form}${faqs}${related}${json(ld)}`;
 }
+
+// Shared with the Sunny page (sunny-page.js).
+export { sectionHead, compareCols, json, ORG };

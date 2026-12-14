@@ -18,7 +18,9 @@ const LINE = 'rgba(43,33,26,.16)';
 let uid = 0;
 const svg = (body, label, { box = '0 0 480 360', tick = 600, hold = 5 } = {}) => `<svg class="sm" viewBox="${box}" data-tick="${tick}" data-hold="${hold}" ${label ? `role="img" aria-label="${label}"` : 'aria-hidden="true" focusable="false"'} xmlns="http://www.w3.org/2000/svg">${body}</svg>`;
 const s = (n, fx = '', until = 0) => ` data-s="${n}"${fx ? ` data-fx="${fx}"` : ''}${until ? ` data-until="${until}"` : ''}`;
-const text = (x, y, value, cls = 'sm-t', extra = '') => `<text x="${x}" y="${y}" class="${cls}"${extra}>${value}</text>`;
+// A fill given here goes inline: services.css sets each text class's fill, and a stylesheet
+// rule beats a presentation attribute, which left cream text on the ink bubbles ink.
+const text = (x, y, value, cls = 'sm-t', extra = '') => `<text x="${x}" y="${y}" class="${cls}"${extra.replace(/ fill="([^"]+)"/, ' style="fill:$1"')}>${value}</text>`;
 const check = (cx, cy, color = GREEN) => `<circle cx="${cx}" cy="${cy}" r="10" fill="${color}"/><path d="M${cx - 4.5} ${cy}l3 3 6-6.5" fill="none" stroke="${WHITE}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`;
 const card = (x, y, w, h, r = 16, fill = PAPER) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" stroke="${LINE}"/>`;
 const bar = (x, y, w, h = 7, fill = SOFT, extra = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${h / 2}" fill="${fill}"${extra}/>`;
@@ -169,7 +171,25 @@ ${[20, 32, 26, 42, 50].map((h, i) => `<rect x="${144 + i * 24}" y="${250 - h}" w
 ${people.map(([x, y, c, n]) => `<g${s(n)}><circle cx="${x}" cy="${y}" r="17" fill="${c}"/><circle cx="${x}" cy="${y - 4}" r="5" fill="${WHITE}"/><path d="M${x - 9} ${y + 10}a9 7 0 0 1 18 0" fill="${WHITE}"/></g>`).join('')}`, label, { tick: 700, hold: 6 });
 }
 
-export const SERVICE_ART = { agents, strategy, rag, build, video, launch };
+// ── Sunny, the AI web developer in the CMS (2026-12-14) ───
+// A request comes in, Sunny drafts both changes as a card, the card is applied, and the
+// change is live with an Undo. Same order as the page's "Ask, review, publish".
+function sunny(label) {
+  const rays = [0, 45, 90, 135, 180, 225, 270, 315].map(a => `<path d="M52 117v-6" stroke="${WHITE}" stroke-width="2.6" stroke-linecap="round" transform="rotate(${a} 52 132)"/>`).join('');
+  const row = (y, chip, w, value, n) => `<g${s(n)}><rect x="108" y="${y}" width="324" height="40" rx="10" fill="${WHITE}" stroke="${LINE}"/><rect x="120" y="${y + 10}" width="${w}" height="20" rx="10" fill="${OR}" fill-opacity=".18"/>${text(120 + w / 2, y + 24, chip, 'sm-mono sm-mono--s', ` text-anchor="middle" fill="${ORD}"`)}${text(132 + w, y + 25.5, value)}</g>`;
+  return svg(`
+<g${s(1)}><rect x="150" y="24" width="302" height="52" rx="18" fill="${INK}"/><path d="M432 76l10 12 0-12z" fill="${INK}"/>${text(168, 55.5, 'We’re closed Dec 25. Post an alert.', 'sm-t', ` fill="${CREAM}"`)}</g>
+<rect x="164" y="38" width="276" height="28" fill="${INK}"${s(1, 'uncover')}/>
+<circle cx="52" cy="132" r="24" fill="${OR}"/><g class="sm-spin">${rays}</g><circle cx="52" cy="132" r="8" fill="${WHITE}"/>
+<g${s(3)}>${card(88, 100, 364, 192, 18)}${text(108, 128, 'SUNNY · 2 CHANGES', 'sm-mono')}</g>
+${row(142, 'ALERT', 64, 'Closed Thursday, Dec 25', 4)}
+${row(194, 'CALENDAR', 86, 'Closed · Dec 25', 5)}
+<g${s(6)}><rect x="108" y="248" width="112" height="28" rx="14" fill="${INK}"/>${text(164, 266.5, 'APPLY ALL', 'sm-chip', ` text-anchor="middle" fill="${CREAM}"`)}<rect x="228" y="248" width="70" height="28" rx="14" fill="${WHITE}" stroke="${INK}" stroke-width="1.5"/>${text(263, 266.5, 'SKIP', 'sm-chip', ` text-anchor="middle" fill="${INK}"`)}</g>
+<g${s(7, '', 8)}><rect x="103" y="243" width="122" height="38" rx="19" fill="none" stroke="${OR}" stroke-width="2.5"/></g>
+<g${s(8)}><rect x="88" y="306" width="364" height="36" rx="18" fill="${GREEN}" fill-opacity=".16"/>${check(110, 324)}${text(128, 329, 'Live on your site')}<rect x="372" y="312" width="68" height="24" rx="12" fill="${WHITE}" stroke="${INK}" stroke-width="1.5"/>${text(406, 328, 'UNDO', 'sm-chip', ` text-anchor="middle" fill="${INK}"`)}</g>`, label, { tick: 650, hold: 6 });
+}
+
+export const SERVICE_ART = { agents, strategy, rag, build, video, launch, sunny };
 
 /** The motion art for a service tag. `label` makes it an image with that description; without one it is decorative. */
 export const serviceMotion = (tag, label = '') => (SERVICE_ART[tag] || build)(label);
