@@ -323,7 +323,7 @@ var SERVICE_ROUTES = [
 		desc: "Turn an AI product idea into a launched SaaS or internal tool: validation, prototype, MVP and launch, with usage costs, guardrails and evaluations planned in from day one."
 	}
 ];
-[
+var PAGES = [
 	{
 		key: "home",
 		path: "/",
@@ -431,7 +431,15 @@ var SERVICE_ROUTES = [
 		desc: "Privacy policy for geekingout.net.",
 		noIndex: true
 	}
-].push(...SERVICE_ROUTES.map(({ tag, slug, doc, desc }) => ({
+];
+PAGES.push({
+	key: "sunny",
+	path: "/sunny",
+	doc: "Sunny: the AI Web Developer Built Into Your CMS | Geeking Out",
+	desc: "Sunny is the AI web developer inside the CMS behind every site we build. Say what changed and Sunny updates your news, events, alerts and menu once you approve.",
+	studio: false
+});
+PAGES.push(...SERVICE_ROUTES.map(({ tag, slug, doc, desc }) => ({
 	key: `service-${tag}`,
 	path: `/services/${slug}`,
 	doc,

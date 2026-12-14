@@ -34,8 +34,9 @@ const PROOF = [
   ['/about/#archive', award, 'EY Entrepreneurs Access Network', '2021 inaugural cohort'],
 ];
 
-// Sunny (2026-12-10): the AI web developer in the CMS behind the sites we build.
-const SUNNY_URL = 'https://schoolz.me/sunny';
+// Sunny (2026-12-10): the AI web developer in the CMS behind the sites we build. Its own
+// page on this site since 2026-12-14; it linked to schoolz.me/sunny, written for schools.
+const SUNNY_URL = '/sunny/';
 const sun = (size = 22) => `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2" fill="currentColor"></circle><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"></path></svg>`;
 const sunnyChat = `<div class="lp-sunny-chat" role="img" aria-label="Example: someone asks Sunny to announce holiday hours and add the closing to the calendar, and Sunny prepares both changes for approval"><div class="lp-bubble lp-bubble--you">Post our holiday hours on the homepage and add the closing to the calendar.</div><div class="lp-bubble lp-bubble--sunny"><span class="lp-sunny-name">${sun(16)}Sunny</span><p>Ready when you are. Here’s what I’ll change:</p><ul><li><b>Homepage alert</b>Holiday hours: closed Thursday, Dec 25</li><li><b>Calendar</b>Closed · Thursday, Dec 25</li></ul><div class="lp-sunny-actions"><span class="is-primary">Approve &amp; publish</span><span>Edit</span></div></div></div>`;
 
@@ -69,7 +70,7 @@ export function renderLanding() {
 </div></div></section>
 
 <section class="lp-section" id="sunny" aria-labelledby="lp-sunny-title"><div class="lp-wrap"><div class="lp-sunny">
-<div class="lp-sunny-copy"><span class="lp-label">${sun(16)}Built into every site we build</span><h2 id="lp-sunny-title">Meet Sunny<span>.</span></h2><p>Sunny is the AI web developer inside the CMS behind our sites. Type or say what changed, and Sunny updates your news, events, alerts, photos and menus, then publishes when you approve.</p><p>It started with Schoolz. It isn’t just for schools: Sunny comes with every site we build.</p><a class="lp-more" href="${SUNNY_URL}" target="_blank" rel="noopener noreferrer">Meet Sunny${newTab}${icon.out()}</a></div>
+<div class="lp-sunny-copy"><span class="lp-label">${sun(16)}Built into every site we build</span><h2 id="lp-sunny-title">Meet Sunny<span>.</span></h2><p>Sunny is the AI web developer inside the CMS behind our sites. Type or say what changed, and Sunny updates your news, events, alerts, photos and menus, then publishes when you approve.</p><p>It started with Schoolz. It isn’t just for schools: Sunny comes with every site we build.</p><a class="lp-more" href="${SUNNY_URL}">Meet Sunny${icon.out()}</a></div>
 ${sunnyChat}
 </div></div></section>
 

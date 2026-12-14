@@ -235,6 +235,23 @@
 .sv-related a > span:not(.sv-uses-icon) { font-size: 15px; line-height: 1.5; color: var(--lp-muted); }
 .sv-related a > svg:last-child { position: absolute; right: 22px; top: 24px; }
 
+/* Sunny's page (sunny-page.js, 2026-12-14). The asks are quotes, so they read lighter than
+   a card title; the hand-off card is the homepage's Sunny chat on ink (#3A2D24), whose
+   paper bubble keeps ink text at 14:1 and #F59A5B labels at 7.5:1 on the ink panel. */
+.su-asks h3 { font-size: 19px; font-weight: 700; line-height: 1.4; }
+.su-fit-note { font-size: 16px; line-height: 1.55; color: var(--lp-muted); }
+.su-team { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(380px, 100%), 1fr)); gap: 32px 64px; align-items: center; padding: clamp(28px, 5vw, 64px); border-radius: 36px; background: var(--lp-ink); color: var(--lp-cream); }
+.su-team-copy { display: flex; flex-direction: column; gap: 16px; }
+.su-team-copy .lp-label { color: #F59A5B; }
+.su-team-copy h2 { font: 400 clamp(38px, 4.4vw, 60px)/1.02 var(--lp-display); }
+.su-team-copy h2 span { color: var(--lp-orange); }
+.su-team-copy p { max-width: 540px; font-size: 18px; line-height: 1.6; color: #E3D6C6; }
+.su-handoff { display: flex; flex-direction: column; gap: 14px; padding: clamp(20px, 3vw, 28px); border-radius: 28px; background: var(--lp-paper); color: var(--lp-ink); box-shadow: 0 0 0 10px #3A2D24; }
+.su-handoff-label { font: 700 12px/1.4 var(--lp-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--lp-label); }
+.su-handoff p { font-size: 17px; line-height: 1.55; }
+.su-handoff-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 14px; border-top: 1px solid var(--lp-line-2); font: 700 12px/1.4 var(--lp-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--lp-muted-2); }
+.su-handoff-send { padding: 8px 16px; border-radius: 999px; background: var(--lp-ink); color: var(--lp-cream); font: 800 14px/1 var(--lp-text); letter-spacing: 0; text-transform: none; }
+
 @media (prefers-reduced-motion: reduce) { .sv-card, .sv-uses li, .sv-related a, .sv-shot .pg-shot { transition: none; } .sv-card:hover, .sv-uses li:hover, .sv-related a:hover, .sv-shot:hover .pg-shot { transform: none; } }
 @media (max-width: 640px) {
   .sv-hero { padding: 20px 0 64px; }

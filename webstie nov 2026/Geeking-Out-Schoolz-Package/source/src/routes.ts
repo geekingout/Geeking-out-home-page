@@ -189,6 +189,16 @@ export const PAGES: PageDef[] = [
     },
 ];
 
+// Sunny's own page (2026-12-14), the AI web developer in the CMS behind our sites. Like
+// the service pages, it has no studio panel.
+PAGES.push({
+    key: 'sunny',
+    path: '/sunny',
+    doc: 'Sunny: the AI Web Developer Built Into Your CMS | Geeking Out',
+    desc: 'Sunny is the AI web developer inside the CMS behind every site we build. Say what changed and Sunny updates your news, events, alerts and menu once you approve.',
+    studio: false,
+});
+
 // The service pages follow the rest, so every existing route keeps its place.
 PAGES.push(...SERVICE_ROUTES.map(({ tag, slug, doc, desc }): PageDef => ({ key: `service-${tag}`, path: `/services/${slug}`, doc, desc, studio: false })));
 
