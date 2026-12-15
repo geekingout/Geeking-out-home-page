@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const dist=path.join(root,'dist','client');
-const {PAGES,SERVICE_ROUTES,contentData:content}=await import(path.join(root,'.render/entry-server.js'));
+const {PAGES,SERVICE_ROUTES,CASE_ROUTES,contentData:content}=await import(path.join(root,'.render/entry-server.js'));
 const read=p=>fs.readFileSync(path.join(dist,p),'utf8');
 const clean=text=>text.replace(/<[^>]*>/g,' ').replaceAll('&amp;','&').replaceAll('&quot;','"').replaceAll('&#39;',"'").replaceAll('&#039;',"'").replaceAll('&lt;','<').replaceAll('&gt;','>').replaceAll('*','').replace(/\s+/g,' ').trim();
 const localTargetsExist=(file,html)=>{for(const match of html.matchAll(/(?:href|src)="(\/[^"?#]*)/g)){const target=match[1];assert.ok(fs.existsSync(path.join(dist,target.endsWith('/')?target+'index.html':target)),`${file}: broken local asset/link ${target}`)}};
@@ -80,6 +80,26 @@ const pages={services:clean(read('services/index.html')),products:clean(read('pr
   for(const q of faqLd.mainEntity)assert.ok(text.includes(clean(q.name))&&text.includes(clean(q.acceptedAnswer.text)),`${file}: FAQ data matches the page: ${q.name}`);
   const route=PAGES.find(p=>p.key==='sunny');
   assert.ok(route.doc.length<=66&&route.desc.length<=175,`sunny: title ${route.doc.length} and description ${route.desc.length} fit search results`);
+}
+// A case study per product (2026-12-14): each products card's "Case study" button opens it,
+// and each page carries a breadcrumb, the product's own links and structured data.
+{
+  const hub=read('products/index.html');
+  assert.equal(CASE_ROUTES.length,content.PRODUCTS.length,'A case study for every product');
+  for(const product of content.PRODUCTS){
+    const route=CASE_ROUTES.find(r=>r.name===product.name);
+    assert.ok(route,`${product.name}: a case study route`);
+    const href=`/products/${route.slug}/`,file=`products/${route.slug}/index.html`,html=read(file);
+    assert.ok(hub.includes(`class="pg-chip pg-chip--solid" href="${href}"`),`Products page: Case study button for ${product.name}`);
+    assert.ok(!fs.existsSync(path.join(dist,'studio',file)),`${file}: no studio copy`);
+    assert.ok(html.includes(`<link rel="canonical" href="https://geekingout.net${href}"`),`${file}: canonical`);
+    assert.ok(html.includes('aria-label="Breadcrumb"')&&html.includes('href="/products/"'),`${file}: breadcrumb`);
+    for(const link of product.links)assert.ok(html.includes(`href="${link.href}"`),`${file}: links to ${link.href}`);
+    for(const other of CASE_ROUTES.filter(r=>r!==route))assert.ok(html.includes(`href="/products/${other.slug}/"`),`${file}: links to the ${other.slug} case study`);
+    const graph=[...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].flatMap(m=>{const b=JSON.parse(m[1]);return b['@graph']||[b]});
+    assert.ok(['WebPage','SoftwareApplication','BreadcrumbList'].every(t=>graph.some(n=>n['@type']===t)),`${file}: WebPage, SoftwareApplication and BreadcrumbList data`);
+    assert.ok(route.doc.length<=66&&route.desc.length<=175,`${route.slug}: title ${route.doc.length} and description ${route.desc.length} fit search results`);
+  }
 }
 for(const product of content.PRODUCTS){assert.ok(pages.products.includes(product.name),product.name);assert.ok(pages.products.includes(clean(product.desc)),`Full product copy: ${product.name}`)}
 for(const member of content.TEAM)assert.ok(pages.team.includes(member.name)&&pages.team.includes(member.role),member.name);

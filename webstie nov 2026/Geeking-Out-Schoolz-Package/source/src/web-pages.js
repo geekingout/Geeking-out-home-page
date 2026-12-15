@@ -9,6 +9,7 @@ import { e, pad, newTab, mark, icon, dots, siteHeader, siteFooter, pageHead, cta
 import { contactForm, nextSteps } from './web-form.js';
 import { SERVICE_PAGES, servicesHub, servicesHubHead, serviceHead, servicePage, servicePath } from './service-pages.js';
 import { sunnyHead, sunnyPage } from './sunny-page.js';
+import { CASE_STUDIES, caseHead, casePage, casePath } from './case-study-pages.js';
 
 const external = (href, label, cls = '') => `<a${cls ? ` class="${cls}"` : ''} href="${e(href)}" target="_blank" rel="noopener noreferrer">${label}${newTab}</a>`;
 const more = (href, label) => `<a class="lp-more" href="${href}">${label}${icon.out()}</a>`;
@@ -25,8 +26,16 @@ function productArt(p, i) {
   const phone = shot.mobile ? `<div class="pg-shot-phone"><img src="${e(shot.mobile)}" width="${shot.mobileSize[0]}" height="${shot.mobileSize[1]}" alt="" loading="lazy" decoding="async"></div>` : '';
   return `<div class="pg-product-art" style="--tint:${TINTS[i % TINTS.length]}"><div class="pg-shot"><div class="lp-browser-bar" aria-hidden="true"><i></i><i></i><i></i><b>${e(p.domain)}</b></div><img src="${e(shot.desktop)}" width="${shot.desktopSize[0]}" height="${shot.desktopSize[1]}" alt="The ${e(p.name)} website" loading="${i < 2 ? 'eager' : 'lazy'}" decoding="async"></div>${phone}</div>`;
 }
+// "Case study" sits right after the product's own site (2026-12-14): an internal link,
+// so it is the filled chip and carries no new-tab arrow.
+function productLinks(p) {
+  const chips = p.links.map(link => external(link.href, `${e(link.label)}${icon.out(14)}`, 'pg-chip'));
+  const path = casePath(p.name);
+  if (path) chips.splice(1, 0, `<a class="pg-chip pg-chip--solid" href="${path}">Case study<span class="lp-sr">: ${e(p.name)}</span>${icon.right}</a>`);
+  return chips.join('');
+}
 function products() {
-  return `<section class="lp-section" aria-label="Our products"><div class="lp-wrap"><div class="pg-products">${PRODUCTS.map((p, i) => `<article class="pg-product" id="${slug(p.name)}" aria-labelledby="prd-${i}">${productArt(p, i)}<div class="pg-product-copy"><div class="pg-product-top"><span class="lp-label">${e(p.category)}</span><span class="lp-num">${pad(i + 1)} / ${pad(PRODUCTS.length)}</span></div><h2 id="prd-${i}">${e(p.name)}</h2><p class="pg-product-outcome">${e(p.outcome)}</p><p>${e(p.desc)}</p><div class="pg-links">${p.links.map(link => external(link.href, `${e(link.label)}${icon.out(14)}`, 'pg-chip')).join('')}</div></div></article>`).join('')}</div></div></section>`;
+  return `<section class="lp-section" aria-label="Our products"><div class="lp-wrap"><div class="pg-products">${PRODUCTS.map((p, i) => `<article class="pg-product" id="${slug(p.name)}" aria-labelledby="prd-${i}">${productArt(p, i)}<div class="pg-product-copy"><div class="pg-product-top"><span class="lp-label">${e(p.category)}</span><span class="lp-num">${pad(i + 1)} / ${pad(PRODUCTS.length)}</span></div><h2 id="prd-${i}">${e(p.name)}</h2><p class="pg-product-outcome">${e(p.outcome)}</p><p>${e(p.desc)}</p><div class="pg-links">${productLinks(p)}</div></div></article>`).join('')}</div></div></section>`;
 }
 
 // ── About ──────────────────────────────────────────────────
@@ -206,6 +215,8 @@ const PAGES_WEB = {
 for (const sp of SERVICE_PAGES) PAGES_WEB[`service-${sp.tag}`] = { head: () => serviceHead(sp), body: () => servicePage(sp), cta: false, nav: 'services' };
 // Sunny's page (2026-12-14): its form is the call to action, as on a service page.
 PAGES_WEB.sunny = { head: sunnyHead, body: sunnyPage, cta: false };
+// A case study per product (2026-12-14): the orange call to action closes each one.
+for (const cs of CASE_STUDIES) PAGES_WEB[`case-${casePath(cs.name).split('/')[2]}`] = { head: () => caseHead(cs), body: () => casePage(cs), nav: 'products' };
 
 export const WEB_PAGE_KEYS = Object.keys(PAGES_WEB);
 

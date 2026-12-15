@@ -4,6 +4,7 @@
 import './landing.css';
 import './web.css';
 import './services.css';
+import './case-studies.css';
 import { mountLanding } from './landing.js';
 import { mountMotion } from './service-motion-run.js';
 import { mountBeacon } from './beacon.js';
