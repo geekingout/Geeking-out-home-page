@@ -202,6 +202,57 @@ PAGES.push({
 // The service pages follow the rest, so every existing route keeps its place.
 PAGES.push(...SERVICE_ROUTES.map(({ tag, slug, doc, desc }): PageDef => ({ key: `service-${tag}`, path: `/services/${slug}`, doc, desc, studio: false })));
 
+/**
+ * A case study per product (2026-12-14), at /products/<slug>/. `name` is the product's
+ * PRODUCTS[].name in content.ts; the copy lives in case-study-content.js. Like the service
+ * pages, they have no studio panel.
+ */
+export type CaseRoute = { name: string; slug: string; doc: string; desc: string };
+export const CASE_ROUTES: CaseRoute[] = [
+    {
+        name: 'CAFECITO', slug: 'cafecito',
+        doc: 'Cafecito Case Study: Merging AI Agents’ Code | Geeking Out',
+        desc: 'How we built Cafecito, an open-source control plane that lets several AI coding agents land changes in one Git repository, with a test gate on every landing.',
+    },
+    {
+        name: 'SCHOOLZ', slug: 'schoolz',
+        doc: 'Schoolz Case Study: School Websites, Apps & CMS | Geeking Out',
+        desc: 'How we built Schoolz: one platform for school websites, branded iOS and Android apps and a CMS office staff can run, with an AI web developer that asks before it publishes.',
+    },
+    {
+        name: 'LOOMINO.AI', slug: 'loomino',
+        doc: 'Loomino.ai Case Study: An AI-Native CMS | Geeking Out',
+        desc: 'How we built Loomino, an AI-native CMS for agencies: edit client sites in plain English with Gemini or Claude, then publish by FTP, GitHub Pages or a static export.',
+    },
+    {
+        name: 'STAFFY.IO', slug: 'staffy',
+        doc: 'Staffy Case Study: A Shared Music Studio for iOS | Geeking Out',
+        desc: 'How we built Staffy, a shared music studio for iPhone and iPad: record, invite musicians and build songs together without ever losing an original take.',
+    },
+    {
+        name: 'KABONZO', slug: 'kabonzo',
+        doc: 'Kabonzo Case Study: AI Classroom Games | Geeking Out',
+        desc: 'How we built Kabonzo: eight classroom games, AI-drafted questions a teacher reviews, server-side grading and failover across five AI providers.',
+    },
+    {
+        name: 'UESDAD', slug: 'uesdad',
+        doc: 'UESDAD Case Study: A Neighborhood Community App | Geeking Out',
+        desc: 'How we built UESDAD, a community app for Upper East Side dads: a feed, real local events, a gear market and messages, on iPhone and the web from one codebase.',
+    },
+    {
+        name: 'DOG KITCHEN', slug: 'dog-kitchen',
+        doc: 'Dog Kitchen Case Study: Tracking the AI Landscape | Geeking Out',
+        desc: 'How we built Dog Kitchen: AI model prices, benchmarks, two indices of our own, a resource index and news, on static pages fed by a scheduled pipeline and a dated archive.',
+    },
+    {
+        name: 'MUMU', slug: 'mumu',
+        doc: 'Mumu Case Study: Early Learning Apps for Kids | Geeking Out',
+        desc: 'How we built Mumu, playful learning apps for young children and their grown-ups: first words in nine languages, music and drawing, with no ads, accounts or uploads.',
+    },
+];
+
+PAGES.push(...CASE_ROUTES.map(({ slug, doc, desc }): PageDef => ({ key: `case-${slug}`, path: `/products/${slug}`, doc, desc, studio: false })));
+
 export const NOT_FOUND: PageDef = {
     key: 'notFound',
     path: '/404',
