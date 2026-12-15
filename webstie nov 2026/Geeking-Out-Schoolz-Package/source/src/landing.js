@@ -34,6 +34,13 @@ const PROOF = [
   ['/about/#archive', award, 'EY Entrepreneurs Access Network', '2021 inaugural cohort'],
 ];
 
+// The hands (2026-12-14): a human hand and a robot hand that close the gap as the page
+// scrolls, until the fingertips touch. Victor's picture, cut into three layers (the human
+// hand, the robot hand, and the spark between the fingertips) so each can move on its
+// own; mountTouch() drives them. Without script, or under reduced motion, the band is the
+// picture as given: fingertips touching, spark lit.
+const touch = `<div class="lp-touch" data-touch><div class="lp-touch-stage"><div class="lp-touch-hands" role="img" aria-label="A human hand and a robot hand reaching toward each other until their fingertips touch"><span class="lp-touch-glow"></span><img class="lp-touch-hand lp-touch-hand--human" src="/images/landing/touch-human.webp" width="1000" height="432" alt="" loading="lazy" decoding="async"><img class="lp-touch-hand lp-touch-hand--robot" src="/images/landing/touch-robot.webp" width="1000" height="432" alt="" loading="lazy" decoding="async"><img class="lp-touch-spark" src="/images/landing/touch-spark.webp" width="156" height="156" alt="" loading="lazy" decoding="async"></div></div></div>`;
+
 // Sunny (2026-12-10): the AI web developer in the CMS behind the sites we build. Its own
 // page on this site since 2026-12-14; it linked to schoolz.me/sunny, written for schools.
 const SUNNY_URL = '/sunny/';
@@ -58,6 +65,8 @@ export function renderLanding() {
 </section>
 
 <section class="lp-proof" aria-label="Recognition"><div class="lp-wrap"><ul class="lp-proof-list">${PROOF.map(([href, art, title, line, ext]) => `<li><a href="${e(href)}"${ext ? ' target="_blank" rel="noopener noreferrer"' : ''}><span class="lp-proof-art">${art}</span><span><strong>${e(title)}</strong><span>${e(line)}</span></span>${ext ? newTab : ''}</a></li>`).join('')}</ul></div></section>
+
+${touch}
 
 <section class="lp-section" id="products" aria-labelledby="lp-products-title"><div class="lp-wrap">
 <div class="lp-section-head"><div class="lp-heading"><span class="lp-label">Products</span><h2 id="lp-products-title">Products from our studio</h2></div><a class="lp-more" href="/products/">View all ${PRODUCTS.length} products${icon.out()}</a></div>
@@ -95,6 +104,42 @@ export function mountLanding() {
   for (const tour of document.querySelectorAll('[data-tour-studio]')) launchFrom(tour, status);
   // Back from the studio restores this page from the back/forward cache mid-zoom.
   addEventListener('pageshow', () => { document.body.classList.remove('is-launching'); if (status) status.textContent = ''; });
+  mountTouch();
+}
+
+// The hands close the gap as the page scrolls. The band's stage is sticky (landing.css),
+// so the hands hold still on screen while they move. They start apart as the stage rises
+// to the middle of the screen (half closed by the time it settles) and touch at 85% of the
+// held stretch, so the touch lingers a moment before the band scrolls on. The approach
+// eases out (slowest just before contact) and the spark lights over the last 12%. Only
+// two custom properties are written, once per frame.
+export function mountTouch() {
+  const band = document.querySelector('[data-touch]');
+  if (!band || !('IntersectionObserver' in window)) return;
+  const stage = band.firstElementChild;
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  let frame = 0, lit = false;
+  const paint = () => {
+    frame = 0;
+    if (still.matches) { band.style.removeProperty('--lp-apart'); band.style.removeProperty('--lp-lit'); band.classList.remove('is-lit'); lit = false; return; }
+    const vh = innerHeight, stageH = stage.offsetHeight, travel = band.offsetHeight - stageH;
+    const pinAt = Math.max(0, (vh - stageH) / 2);
+    // 0 when the stage pins, `travel` when it lets go; negative while it is still rising.
+    const held = pinAt - band.getBoundingClientRect().top;
+    const from = pinAt - vh * .35, to = travel * .85;
+    const p = to > from ? Math.min(1, Math.max(0, (held - from) / (to - from))) : 1;
+    band.style.setProperty('--lp-apart', ((1 - p) ** 1.6).toFixed(4));
+    band.style.setProperty('--lp-lit', Math.min(1, Math.max(0, (p - .88) / .12)).toFixed(3));
+    if ((p >= 1) !== lit) { lit = p >= 1; band.classList.toggle('is-lit', lit); }
+  };
+  const request = () => { if (!frame) frame = requestAnimationFrame(paint); };
+  new IntersectionObserver(([entry]) => {
+    const on = entry.isIntersecting ? 'addEventListener' : 'removeEventListener';
+    window[on]('scroll', request, { passive: true });
+    window[on]('resize', request);
+    request();
+  }, { rootMargin: '50% 0px' }).observe(band);
+  still.addEventListener('change', request);
 }
 
 // "Tour the studio" and the storefront photo both launch the studio.
