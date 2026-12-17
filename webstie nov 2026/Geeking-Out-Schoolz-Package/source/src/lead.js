@@ -33,8 +33,10 @@ export async function sendLead(payload,{fetcher=fetch,timeout=20000}={}){
 // description, so the visitor retypes nothing and the team reads the context.
 // The CMS caps a textarea at 5,000 characters; the oldest turns go first.
 export const LEAD_DESCRIPTION_LIMIT=4800;
-export function conversationSummary(messages,{host='geekingout.net',limit=LEAD_DESCRIPTION_LIMIT}={}){
-  const head=`From the chat with Olivia, our AI guide, on ${host}:`;
+// `backup` marks a lead taken by Olivia's backup script (2026-12-17), so the
+// team knows her AI was offline and the visitor got no real answer.
+export function conversationSummary(messages,{host='geekingout.net',limit=LEAD_DESCRIPTION_LIMIT,backup=false}={}){
+  const head=backup?`From the chat with Olivia on ${host}. Her AI answers were offline, so she took the visitor’s details for the team:`:`From the chat with Olivia, our AI guide, on ${host}:`;
   const turns=(Array.isArray(messages)?messages:[]).filter(m=>m&&typeof m.content==='string'&&m.content.trim()).map(m=>`${m.role==='user'?'Visitor':'Olivia'}: ${m.content.trim()}`);
   while(turns.length>1&&`${head}\n\n${turns.join('\n\n')}`.length>limit)turns.shift();
   const text=`${head}\n\n${turns.join('\n\n')}`;
