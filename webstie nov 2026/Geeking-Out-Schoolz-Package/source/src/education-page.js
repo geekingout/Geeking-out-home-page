@@ -1,5 +1,5 @@
-// Education's own page at /education/ (2026-12-18, a draft for Victor to read before it
-// is published). The old WordPress site had a page at this address, people and search
+// Education's own page at /education/ (2026-12-18; Victor read the draft and approved it
+// the same day). The old WordPress site had a page at this address, people and search
 // engines still ask for it, and the 12-17 lead that ChatGPT sent was a test-prep company
 // asking for a testing platform: the site had no page that said we do this work.
 //
