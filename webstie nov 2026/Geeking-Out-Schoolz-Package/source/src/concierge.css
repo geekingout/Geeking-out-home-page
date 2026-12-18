@@ -142,3 +142,10 @@
 @media(max-width:650px) { #world-shell .game-guide-trigger { width: 44px; min-width: 44px; height: 44px; min-height: 44px; padding: 10px; } #world-shell .game-guide-trigger > span { display: none; } }
 @media(max-width:400px) { #world-shell .game-menu-trigger > span { display: none; } #world-shell .game-menu-trigger { width: 44px; min-width: 44px; padding: 10px; gap: 0; } #world-shell .game-top-actions { gap: 5px; } }
 .concierge-arrow { flex: none; vertical-align: -0.1em; }
+
+/* Backup script (2026-12-17): when Olivia's AI can't answer, her yes/no
+   questions carry quick replies, styled like the starters. */
+.concierge-quick { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.concierge-quick button { display: inline-flex; align-items: center; min-height: 44px; padding: 9px 15px; border: 1px solid var(--cq-line); border-radius: 999px; background: transparent; color: var(--cq-text); font-size: 15px; line-height: 1.5; cursor: pointer; }
+.concierge-quick button:first-child { border-color: var(--cq-text); }
+.concierge-quick button:hover { border-color: var(--cq-text); background: var(--cq-field); }

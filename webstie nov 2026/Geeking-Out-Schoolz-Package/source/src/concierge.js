@@ -1,11 +1,15 @@
 import './concierge.css';
 import { validateContact, sendLead, conversationSummary } from './lead.js';
 import { SERVICE_ROUTES } from './routes.ts';
+import { backupTurn, backupSent, backupPrompt, KEPT_KINDS } from './concierge-backup.js';
 
 // Lead-first (2026-12-04): visitors are not clients yet, so the panel asks one
 // question and, once the guide has answered, offers a name-and-email card that
 // sends the conversation itself to the team. Everything else stays out of view.
-const session = { messages: [], draft: '', draftMode: 'text', openedAt: 0, lead: { state: 'hidden', name: '', email: '', sentTo: '', sentName: '' } };
+// `backup` is Olivia's backup script (concierge-backup.js): null while her AI
+// answers, the script's state once /api/concierge has failed in this
+// conversation. "Start over" clears it, so the next question tries her AI again.
+const session = { messages: [], draft: '', draftMode: 'text', openedAt: 0, backup: null, lead: { state: 'hidden', name: '', email: '', sentTo: '', sentName: '' } };
 const mounts = new WeakMap();
 // The one off-site destination the guide may offer: Schoolz, for school visitors. Opens in a new tab.
 const allowedExternal = new Set(['https://schoolz.me']);
@@ -26,6 +30,18 @@ const ARROW = '<svg class="concierge-arrow" aria-hidden="true" width="14" height
 // reports is still the real one.
 const MIN_FILL_MS = 3200;
 const COUNT_FROM = 1800;
+// The backup script answers after a short pause, so a reply reads as a reply.
+const BACKUP_PAUSE = 650;
+// A failure that is about the question itself (too long, unreadable) is the
+// visitor's to fix. Every other failure means Olivia's AI can't answer.
+const INPUT_ERRORS = new Set([400, 413]);
+const NOTE = 'AI answers can be wrong. Messages go to Anthropic.';
+const BACKUP_NOTE = 'Olivia’s AI answers are offline right now. Your messages reach the team only when you send them.';
+const pause = (ms, signal) => new Promise((resolve, reject) => {
+  if (signal.aborted) { reject(signal.reason); return; }
+  const timer = setTimeout(resolve, ms);
+  signal.addEventListener('abort', () => { clearTimeout(timer); reject(signal.reason); }, { once: true });
+});
 const escape = value => String(value).replace(/[&<>"']/g, character => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[character]));
 const micIcon = '<svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><rect x="7" y="2" width="6" height="11" rx="3"/><path d="M4 9v1a6 6 0 0 0 12 0V9M10 16v3M7 19h6"/></svg>';
 
@@ -57,7 +73,7 @@ export function renderConcierge() {
     </form>
     <p class="concierge-status" data-concierge-status role="status" aria-live="polite" aria-atomic="true"></p>
     <div class="concierge-starters" data-concierge-empty>${suggestions.map(([label, question]) => `<button type="button" data-concierge-starter="${escape(question)}">${escape(label)}</button>`).join('')}</div>
-    <div class="concierge-fineprint"><span>AI answers can be wrong. Messages go to Anthropic.</span><a href="/privacy/">Privacy</a><button type="button" class="concierge-text-button" data-concierge-talk hidden>Talk to a person</button><button type="button" class="concierge-text-button" data-concierge-stop-reading hidden>Stop reading</button><button type="button" class="concierge-text-button" data-concierge-clear hidden>Start over</button></div>
+    <div class="concierge-fineprint"><span data-concierge-note>${NOTE}</span><a href="/privacy/">Privacy</a><button type="button" class="concierge-text-button" data-concierge-talk hidden>Talk to a person</button><button type="button" class="concierge-text-button" data-concierge-stop-reading hidden>Stop reading</button><button type="button" class="concierge-text-button" data-concierge-clear hidden>Start over</button></div>
   </section>`;
 }
 
@@ -99,12 +115,13 @@ export function mountConcierge(host) {
   const log = find('log'), form = find('form'), input = form.querySelector('textarea'), heading = find('heading');
   const status = find('status'), send = find('send'), empty = find('empty'), typing = find('typing');
   const count = find('count'), resultLinks = find('result-links'), mic = find('mic');
-  const cancelVoice = find('cancel-voice'), stopReading = find('stop-reading'), clear = find('clear'), talk = find('talk');
+  const cancelVoice = find('cancel-voice'), stopReading = find('stop-reading'), clear = find('clear'), talk = find('talk'), note = find('note');
+  const typingLabel = typing.querySelector('small');
   const leadCard = find('leadcard'), leadForm = find('leadform'), leadSend = find('lead-send'), leadStatus = find('lead-status'), leadDone = find('lead-done');
   const leadName = leadForm.elements.name, leadEmail = leadForm.elements.email, leadTrap = leadForm.elements.website;
   const Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
   const speechOutput = Boolean(window.speechSynthesis && window.SpeechSynthesisUtterance);
-  let disposed = false, pending = null, recognition = null, listening = false, draftMode = session.draftMode, leadSending = false;
+  let disposed = false, pending = null, recognition = null, listening = false, draftMode = session.draftMode, leadSending = false, backupSending = false;
   let voiceBase = '', voiceBaseMode = 'text', voiceTranscript = '', voiceError = false, utterance = null;
   const listeners = [];
   const on = (element, event, callback) => { element.addEventListener(event, callback); listeners.push(() => element.removeEventListener(event, callback)); };
@@ -116,20 +133,22 @@ export function mountConcierge(host) {
   const scrollLog = () => { log.scrollTop = log.scrollHeight; };
   const renderLead = () => {
     const { lead } = session, started = session.messages.length > 0;
-    leadCard.hidden = !started || !(lead.state === 'open' || lead.state === 'sent');
+    // The backup script asks for the name and email itself, so the card stays out of the way.
+    leadCard.hidden = !started || Boolean(session.backup) || !(lead.state === 'open' || lead.state === 'sent');
     leadForm.hidden = lead.state === 'sent';
     leadDone.hidden = lead.state !== 'sent';
     if (lead.state === 'sent') leadDone.textContent = `Thanks, ${lead.sentName}. The team has this conversation and will write to ${lead.sentTo}.`;
-    talk.hidden = !started || lead.state !== 'dismissed';
+    talk.hidden = !started || Boolean(session.backup) || lead.state !== 'dismissed';
     leadSend.disabled = leadSending;
     leadSend.textContent = leadSending ? 'Sending…' : 'Have someone reach out';
   };
   const updateBusy = () => {
-    const busy = Boolean(pending), started = session.messages.length > 0 || busy;
+    const busy = Boolean(pending) || backupSending, started = session.messages.length > 0 || busy;
+    const backup = session.backup, prompt = backup ? backupPrompt(backup.step) : null;
     input.disabled = busy || listening;
-    send.disabled = listening;
-    send.innerHTML = busy ? 'Stop' : `Ask ${ARROW}`;
-    send.setAttribute('aria-label', busy ? 'Stop reply request' : 'Send question');
+    send.disabled = listening || backupSending;
+    send.innerHTML = pending ? 'Stop' : backup ? `Send ${ARROW}` : `Ask ${ARROW}`;
+    send.setAttribute('aria-label', pending ? 'Stop reply request' : backup ? 'Send reply' : 'Send question');
     mic.disabled = busy;
     mic.setAttribute('aria-pressed', String(listening));
     const micLabel = listening ? 'Finish dictation' : 'Dictate your question';
@@ -138,10 +157,17 @@ export function mountConcierge(host) {
     typing.hidden = !busy;
     root.dataset.busy = String(busy);
     root.dataset.started = String(started);
-    heading.textContent = started ? FOLLOW_UP : HEADING;
-    input.placeholder = started ? 'Ask a follow-up' : 'Describe your project or ask a question';
+    root.dataset.backup = String(Boolean(backup));
+    heading.textContent = !started ? HEADING : backup ? 'Reply to Olivia' : FOLLOW_UP;
+    input.placeholder = prompt ? prompt.placeholder : started ? 'Ask a follow-up' : 'Describe your project or ask a question';
+    // The script asks for a name, then an email: hint the keyboard and autofill.
+    if (prompt) { input.setAttribute('autocomplete', prompt.autocomplete); input.setAttribute('inputmode', prompt.inputmode); }
+    else { input.removeAttribute('autocomplete'); input.removeAttribute('inputmode'); }
+    typingLabel.textContent = backupSending ? 'Sending your message to the team…' : backup ? 'Olivia is typing…' : 'Thinking through your question…';
+    note.textContent = backup ? BACKUP_NOTE : NOTE;
     empty.hidden = started;
     clear.hidden = session.messages.length === 0;
+    clear.disabled = backupSending;
     root.querySelectorAll('[data-concierge-starter]').forEach(button => button.disabled = busy || listening);
     renderLead();
   };
@@ -151,12 +177,19 @@ export function mountConcierge(host) {
   };
   const showResultLinks = links => { resultLinks.replaceChildren(); appendLinks(resultLinks, links); resultLinks.hidden = !links.length; };
   const appendMessage = (message, index = null) => {
+    // Quick replies belong to the newest question only.
+    log.querySelectorAll('.concierge-quick').forEach(node => node.remove());
     const article = document.createElement('article'); article.className = `concierge-message concierge-message--${message.role}`;
     const speaker = document.createElement('p'); speaker.className = 'concierge-speaker'; speaker.textContent = message.role === 'user' ? 'You' : 'Olivia';
     const body = document.createElement('p'); body.className = 'concierge-message-text'; body.textContent = message.content;
     article.append(speaker, body);
     if (message.role === 'assistant') {
       if (message.links?.length) { const links = document.createElement('nav'); links.className = 'concierge-message-links'; links.setAttribute('aria-label', 'Places mentioned in this reply'); appendLinks(links, message.links); article.append(links); }
+      if (message.quick?.length && index === session.messages.length - 1) {
+        const quick = document.createElement('div'); quick.className = 'concierge-quick';
+        for (const label of message.quick) { const button = document.createElement('button'); button.type = 'button'; button.dataset.conciergeQuick = label; button.textContent = label; quick.append(button); }
+        article.append(quick);
+      }
       if (speechOutput && index !== null) { const read = document.createElement('button'); read.type = 'button'; read.className = 'concierge-read'; read.dataset.conciergeRead = String(index); read.textContent = 'Read aloud'; article.append(read); }
     }
     log.append(article); return article;
@@ -189,6 +222,50 @@ export function mountConcierge(host) {
     const control = field === 'name' ? leadName : leadEmail; control.setAttribute('aria-invalid', String(Boolean(message)));
   };
 
+  // ── Backup script ─── When her AI can't answer, Olivia keeps the
+  // conversation going on concierge-backup.js and sends a lead at the end.
+  const keepContact = state => {
+    if (state.name) session.lead.name = leadName.value = state.name;
+    if (state.email) session.lead.email = leadEmail.value = state.email;
+  };
+  const say = reply => {
+    const message = { role: 'assistant', content: reply.content, links: safeLinks(reply.links), quick: reply.quick, scripted: true };
+    session.messages.push(message);
+    if (disposed) return;
+    appendMessage(message, session.messages.length - 1); updateBusy(); scrollLog(); announce('Reply received.'); focusComposer();
+  };
+  const sendBackup = async who => {
+    backupSending = true; updateBusy(); announce('Sending your message to the team…');
+    let result;
+    try {
+      const wait = MIN_FILL_MS - (Date.now() - session.openedAt);
+      if (wait > 0) await new Promise(resolve => setTimeout(resolve, wait));
+      // The team gets the visitor's own words and any real answers, not the script's questions.
+      const kept = session.messages.filter(message => message.role === 'user' ? KEPT_KINDS.has(message.kind ?? 'question') : !message.scripted);
+      const description = conversationSummary(kept, { host: location.host || 'geekingout.net', backup: true });
+      result = await sendLead({ name: who.name, email: who.email, description, elapsedMs: Date.now() - session.openedAt, website: leadTrap.value });
+    } catch { result = { ok: false }; }
+    const next = backupSent(session.backup, result, who);
+    session.backup = next.state; backupSending = false;
+    if (result.ok) Object.assign(session.lead, { state: 'sent', sentName: who.name, sentTo: who.email });
+    if (next.state.step === 'email') session.lead.email = leadEmail.value = '';
+    if (next.state.step === 'name') session.lead.name = leadName.value = '';
+    say(next.reply);
+  };
+  const scripted = async request => {
+    clearTimeout(request.timer);
+    // Stop, Start over or closing the panel during the pause hands the text back, as for a real reply.
+    try { await pause(BACKUP_PAUSE, request.controller.signal); } catch { return; }
+    if (disposed || pending !== request) return;
+    const generic = request.text.length < 25 || suggestions.some(([, question]) => question === request.text);
+    const turn = backupTurn(session.backup, request.text, { lead: session.lead, generic });
+    session.backup = turn.state; keepContact(turn.state);
+    session.messages.push({ role: 'user', content: request.text, kind: turn.kind });
+    pending = null;
+    if (turn.send) await sendBackup(turn.send); else say(turn.reply);
+  };
+  const startBackup = request => { session.backup = { step: 'start' }; updateBusy(); return scripted(request); };
+
   input.value = session.draft; saveDraft();
   leadName.value = session.lead.name; leadEmail.value = session.lead.email;
   // Restore the log silently; only genuinely new turns should be announced.
@@ -201,6 +278,8 @@ export function mountConcierge(host) {
   on(root, 'click', event => {
     const starter = event.target.closest?.('[data-concierge-starter]');
     if (starter && root.contains(starter) && !pending && !listening) { input.value = starter.dataset.conciergeStarter; draftMode = 'text'; saveDraft(); form.requestSubmit(); return; }
+    const quick = event.target.closest?.('[data-concierge-quick]');
+    if (quick && root.contains(quick) && !pending && !listening && !backupSending) { input.value = quick.dataset.conciergeQuick; draftMode = 'text'; saveDraft(); form.requestSubmit(); return; }
     const read = event.target.closest?.('[data-concierge-read]');
     if (!read || !root.contains(read) || !speechOutput) return;
     const message = session.messages[Number(read.dataset.conciergeRead)]; if (!message || message.role !== 'assistant') return;
@@ -212,24 +291,29 @@ export function mountConcierge(host) {
     try { window.speechSynthesis.speak(voice); } catch { utterance = null; stopReading.hidden = true; announce('Read aloud is not available right now.'); }
   });
   on(form, 'submit', async event => {
-    event.preventDefault(); if (disposed || listening) return;
+    event.preventDefault(); if (disposed || listening || backupSending) return;
     if (pending) { abortRequest(); return; }
     const text = input.value.trim(); if (!text) { input.focus(); return; }
     if (text.length > 2000) { announce('Keep your question to 2,000 characters.', true); return; }
     cancelSpeech(); showResultLinks([]);
     const mode = draftMode, controller = new AbortController();
-    const request = { controller, text, mode, article: appendMessage({ role: 'user', content: text }), timer: null };
-    pending = request; request.timer = setTimeout(() => { if (pending === request) abortRequest('timeout'); }, 45000);
-    input.value = ''; draftMode = 'text'; saveDraft(); updateBusy(); scrollLog(); announce('Sending your question to Olivia…');
+    const request = { controller, text, mode, article: appendMessage({ role: 'user', content: text }), timer: null, timedOut: false };
+    pending = request;
+    input.value = ''; draftMode = 'text'; saveDraft(); updateBusy(); scrollLog();
+    if (session.backup) { announce('Sending your reply to Olivia…'); scripted(request); return; }
+    // A reply this slow counts as Olivia being down: the backup script takes the question.
+    request.timer = setTimeout(() => { if (pending === request) { request.timedOut = true; controller.abort(); } }, 45000);
+    announce('Sending your question to Olivia…');
     try {
       const response = await fetch('/api/concierge', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, credentials: 'same-origin', signal: controller.signal, body: JSON.stringify({ messages: requestMessages(text), mode }) });
       const payload = await response.json().catch(() => null);
       if (disposed || pending !== request) return;
       if (!response.ok) {
-        const fallback = response.status === 503 ? 'Olivia isn’t available right now. You can still contact the team.' : response.status === 429 ? 'Olivia is busy. Wait a moment and try again.' : 'We couldn’t get a reply. Try again or contact the team.';
-        const error = new Error(typeof payload?.error?.message === 'string' ? payload.error.message.slice(0, 500) : fallback); error.links = safeLinks(payload?.links); throw error;
+        // No key, no credit, the daily cap, Anthropic down: the backup script takes over.
+        if (!INPUT_ERRORS.has(response.status)) { startBackup(request); return; }
+        const error = new Error(typeof payload?.error?.message === 'string' ? payload.error.message.slice(0, 500) : 'We couldn’t get a reply. Try again or contact the team.'); error.links = safeLinks(payload?.links); throw error;
       }
-      if (!payload || typeof payload.reply !== 'string' || !payload.reply.trim() || payload.reply.length > 16000) throw new Error('The reply could not be read. Try again or contact the team.');
+      if (!payload || typeof payload.reply !== 'string' || !payload.reply.trim() || payload.reply.length > 16000) { startBackup(request); return; }
       const assistant = { role: 'assistant', content: payload.reply.trim(), links: safeLinks(payload.links) };
       session.messages.push({ role: 'user', content: text }, assistant);
       appendMessage(assistant, session.messages.length - 1);
@@ -240,10 +324,12 @@ export function mountConcierge(host) {
       focusComposer();
     } catch (error) {
       if (disposed || pending !== request) return;
+      // A timeout, or no connection to /api/concierge at all.
+      if (request.timedOut || error instanceof TypeError) { startBackup(request); return; }
       pending = null; clearTimeout(request.timer); request.article.remove(); input.value = text; draftMode = mode; saveDraft(); updateBusy();
       showResultLinks(error.links?.length ? error.links : [{ label: 'Talk to the team', href: '/contact/' }]);
-      const message = error instanceof TypeError ? 'We couldn’t reach Olivia. Try again.' : error.message || 'We couldn’t connect. Try again.';
-      announce(controller.signal.aborted ? 'Request stopped. Your question is ready to edit.' : message, true); focusComposer();
+      // Only a problem with the question itself is left here (INPUT_ERRORS).
+      announce(error.message || 'We couldn’t get a reply. Try again.', true); focusComposer();
     }
   });
   on(leadName, 'input', () => { session.lead.name = leadName.value; leadError('name'); });
@@ -306,7 +392,8 @@ export function mountConcierge(host) {
   on(cancelVoice, 'click', () => stopDictation(true));
   on(stopReading, 'click', () => { cancelSpeech(); announce('Reading stopped.'); });
   on(clear, 'click', () => {
-    abortRequest(); stopDictation(true); cancelSpeech(); session.messages.length = 0;
+    if (backupSending) return;
+    abortRequest(); stopDictation(true); cancelSpeech(); session.messages.length = 0; session.backup = null;
     if (session.lead.state !== 'sent') session.lead.state = 'hidden';
     input.value = ''; draftMode = 'text'; saveDraft(); log.replaceChildren(); showResultLinks([]); updateBusy(); announce('Conversation cleared. Ask a new question whenever you are ready.'); input.focus({ preventScroll: true });
   });
