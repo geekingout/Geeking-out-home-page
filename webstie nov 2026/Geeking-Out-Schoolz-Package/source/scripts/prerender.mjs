@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const dist=path.join(root,'dist','client');
-const {renderSite,heroMarkup,renderLanding,renderWebPage,PAGES,NOT_FOUND}=await import(path.join(root,'.render/entry-server.js'));
+const {renderSite,heroMarkup,renderLanding,renderWebPage,PAGES,NOT_FOUND,contentData:content}=await import(path.join(root,'.render/entry-server.js'));
 // Two shells (2026-12-09). The regular website — / and every content page — is
 // plain HTML on index.html (no store code). The optional 3D studio is
 // studio/index.html: /studio/ is its open floor, and each page also exists as a
@@ -42,6 +42,27 @@ for(const page of [...PAGES,NOT_FOUND]){
 const publicPages=PAGES.filter(p=>!p.noIndex);
 fs.writeFileSync(path.join(dist,'sitemap.xml'),'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+publicPages.map(p=>`<url><loc>${origin}${p.path==='/'?'/':p.path+'/'}</loc></url>`).join('\n')+'\n</urlset>\n');
 fs.writeFileSync(path.join(dist,'robots.txt'),process.env.INDEX_SITE==='true'?`User-agent: *\nAllow: /\nSitemap: ${origin}/sitemap.xml\n`:'User-agent: *\nDisallow: /\n');
+// llms.txt (2026-12-18): the site in one plain-text file for AI assistants, in the
+// llmstxt.org shape. Every line is a page's own title and description from routes.ts,
+// so it lists exactly what the sitemap lists and cannot drift from the pages.
+{
+  const name=page=>page.doc.split(' | ')[0].replace(/ Case Study: /,': ').trim();
+  const line=page=>`- [${name(page)}](${origin}${page.path==='/'?'/':page.path+'/'}): ${page.desc}`;
+  const group=(title,pages)=>pages.length?`## ${title}\n\n${pages.map(line).join('\n')}\n`:'';
+  const listed=new Set(),take=test=>publicPages.filter(p=>p.path!=='/'&&!listed.has(p)&&test(p)&&listed.add(p));
+  const services=take(p=>p.path==='/services'||p.path.startsWith('/services/'));
+  const work=take(p=>p.path==='/products'||p.path.startsWith('/products/')||p.path==='/sunny');
+  const contact=take(p=>p.path==='/contact'||p.path==='/connect');
+  const optional=take(p=>p.path==='/arcade'||p.path==='/studio');
+  const company=take(()=>true);
+  const home=PAGES.find(p=>p.path==='/');
+  fs.writeFileSync(path.join(dist,'llms.txt'),[
+    '# Geeking Out',
+    `> ${home.desc}`,
+    `Geeking Out, LLC is a software and AI agency in New York City, founded in ${content.FOUNDED}. Email ${content.EMAIL}, phone ${content.PHONE_DISPLAY}. To start a project, use the form at ${origin}/contact/.`,
+    group('Services',services),group('Products and case studies',work),group('Company',company),group('Contact',contact),group('Optional',optional),
+  ].filter(Boolean).map(part=>part.trim()).join('\n\n')+'\n');
+}
 fs.writeFileSync(path.join(dist,'.htaccess'),`ErrorDocument 404 /404.html
 <IfModule mod_headers.c>
 <FilesMatch \"\\.html$\">
@@ -52,4 +73,4 @@ Header set Cache-Control \"public, max-age=31536000, immutable\"
 </FilesMatch>
 </IfModule>
 `);
-console.log(`Rendered ${documents} complete route documents (the website and the studio), sitemap, robots and Apache config.`);
+console.log(`Rendered ${documents} complete route documents (the website and the studio), sitemap, robots, llms.txt and Apache config.`);

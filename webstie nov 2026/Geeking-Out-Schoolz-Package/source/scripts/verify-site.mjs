@@ -139,4 +139,24 @@ assert.ok(read('accessible/index.html').includes("location.replace('/')"),'Acces
 for(const id of ['contact-name','contact-email','contact-description'])assert.ok(read('contact/index.html').includes(`<label for="${id}"`),`Contact form label: ${id}`);
 assert.ok(read('concierge/index.html').includes('data-concierge'),'The guide is on its page');
 assert.ok(!read('studio/index.html').includes('href="/accessible/"'),'The studio links to the website, not the old accessible page');
+// Search and AI answer engines (2026-12-18): the FAQ page's structured data is the page's
+// own questions, the company block names a logo that exists and only profiles the site
+// links to, and llms.txt lists every page the sitemap does.
+{
+  const ld=file=>[...read(file).matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].flatMap(m=>{const b=JSON.parse(m[1]);return b['@graph']||[b]});
+  const faqLd=ld('faq/index.html').find(n=>n['@type']==='FAQPage');
+  assert.ok(faqLd&&ld('faq/index.html').find(n=>n['@type']==='BreadcrumbList'),'faq/index.html: FAQPage and BreadcrumbList data');
+  assert.equal(faqLd.mainEntity.length,content.FAQ.length,'faq/index.html: a data entry for every question');
+  for(const q of faqLd.mainEntity)assert.ok(pages.faq.includes(clean(q.name))&&pages.faq.includes(clean(q.acceptedAnswer.text)),`faq/index.html: FAQ data matches the page: ${q.name}`);
+  for(const file of ['index.html','studio/index.html']){
+    const org=ld(file).find(n=>n['@type']==='Organization');
+    assert.ok(org&&org.description&&org.sameAs.length>=3,`${file}: the company block has a description and profiles`);
+    assert.ok(fs.existsSync(path.join(dist,new URL(org.logo).pathname)),`${file}: the company logo file exists`);
+    for(const profile of org.sameAs)assert.ok(content.SOCIAL.some(link=>link.href===profile),`${file}: ${profile} is a profile the site links to`);
+  }
+  const llms=read('llms.txt');
+  assert.ok(llms.startsWith('# Geeking Out\n\n> '),'llms.txt: a title and a summary');
+  for(const page of PAGES.filter(p=>!p.noIndex&&p.path!=='/'))assert.ok(llms.includes(`](https://geekingout.net${page.path}/): ${page.desc}`),`llms.txt lists ${page.path}/ with its description`);
+  for(const page of PAGES.filter(p=>p.noIndex))assert.ok(!llms.includes(`${page.path}/)`),`llms.txt leaves out ${page.path}/`);
+}
 console.log('Verified every page of the website and its studio panel, local links and assets, and all services/products/team/FAQ/process/philosophy/testimonials copy.');

@@ -33,6 +33,16 @@ node tools/configure-domain.mjs https://geekingout.net --index
 
 For a staging domain, replace the address and use `--noindex`. This updates metadata, the social preview image URL, sitemap and robots settings without rebuilding the graphics. It does not change DNS or publish anything.
 
+### What search engines and AI assistants are given
+
+Each build writes three files beside the pages, all from the pages themselves:
+
+- `sitemap.xml` lists every indexable page with the day its content last changed. Those days are kept in `site-lastmod.json` (tracked in git): a page keeps its date until the words or markup inside its `<main>` change, so a rebuild alone moves nothing. Commit that file with the change that moved it.
+- `llms.txt` is the site in one plain-text file for AI assistants: each page's own title and description from `source/src/routes.ts`. Nothing in it is written by hand.
+- `robots.txt` allows everything once `--index` is on.
+
+The FAQ page, each service page, Sunny's page and each case study also carry structured data built from the same lists the page draws; `source/scripts/verify-site.mjs` fails the build if the two disagree.
+
 ## What's included
 
 - `website/` — ready-to-upload public files, including all routes and 3D assets.
