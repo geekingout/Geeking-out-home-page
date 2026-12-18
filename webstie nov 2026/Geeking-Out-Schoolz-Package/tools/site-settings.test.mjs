@@ -36,3 +36,24 @@ test('launch/staging toggles update metadata without indexing chat/legal/404', a
     assert.ok((await fs.readFile(path.join(root, 'website/robots.txt'), 'utf8')).includes('Disallow: /'));
   } finally { await fs.rm(root, { recursive: true, force: true }); }
 });
+
+test('the sitemap dates a page by when its content last changed, not by when it was built', async () => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'geeking-site-lastmod-'));
+  const page = body => `<meta name="robots" content="noindex, follow"><link rel="canonical" href="https://old.example/"><script src="/assets/web-main-AbCd1234.js"></script><main>${body}<a href="https://one.example/services/">Services</a></main>`;
+  const write = async (file, body) => { await fs.mkdir(path.dirname(path.join(root, 'website', file)), { recursive: true }); await fs.writeFile(path.join(root, 'website', file), page(body)); };
+  const dates = async () => Object.fromEntries([...(await fs.readFile(path.join(root, 'website/sitemap.xml'), 'utf8')).matchAll(/<loc>https:\/\/[^/]+(\/[^<]*)<\/loc><lastmod>([^<]+)<\/lastmod>/g)].map(m => [m[1], m[2]]));
+  try {
+    await write('index.html', 'Home'); await write('services/index.html', 'Services'); await write('terms/index.html', 'Terms');
+    await fs.writeFile(path.join(root, 'website/llms.txt'), '- [Services](https://one.example/services/)\n');
+    await configureSite(root, 'https://one.example', true, '2026-01-01');
+    assert.deepEqual(await dates(), { '/': '2026-01-01', '/services/': '2026-01-01' });
+    // A rebuild with a new asset hash and a new domain is not an edit; a changed page is.
+    await fs.writeFile(path.join(root, 'website/index.html'), page('Home').replace('AbCd1234', 'ZyXw9876'));
+    await write('services/index.html', 'Services, and a new one');
+    await configureSite(root, 'https://two.example', true, '2026-02-02');
+    assert.deepEqual(await dates(), { '/': '2026-01-01', '/services/': '2026-02-02' });
+    assert.equal(await fs.readFile(path.join(root, 'website/llms.txt'), 'utf8'), '- [Services](https://two.example/services/)\n');
+    const kept = JSON.parse(await fs.readFile(path.join(root, 'site-lastmod.json'), 'utf8'));
+    assert.deepEqual(Object.keys(kept), ['/', '/services/']);
+  } finally { await fs.rm(root, { recursive: true, force: true }); }
+});

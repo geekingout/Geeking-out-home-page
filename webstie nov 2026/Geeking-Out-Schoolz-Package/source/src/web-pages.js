@@ -7,9 +7,10 @@ import { productShot } from './product-shots.js';
 import { renderConcierge } from './concierge.js';
 import { e, pad, newTab, mark, icon, dots, siteHeader, siteFooter, pageHead, ctaBand, guideLauncher, PARTNER } from './web-chrome.js';
 import { contactForm, nextSteps } from './web-form.js';
-import { SERVICE_PAGES, servicesHub, servicesHubHead, serviceHead, servicePage, servicePath } from './service-pages.js';
+import { SERVICE_PAGES, servicesHub, servicesHubHead, serviceHead, servicePage, servicePath, json } from './service-pages.js';
 import { sunnyHead, sunnyPage } from './sunny-page.js';
 import { CASE_STUDIES, caseHead, casePage, casePath } from './case-study-pages.js';
+import { SITE_ORIGIN } from './routes.ts';
 
 const external = (href, label, cls = '') => `<a${cls ? ` class="${cls}"` : ''} href="${e(href)}" target="_blank" rel="noopener noreferrer">${label}${newTab}</a>`;
 const more = (href, label) => `<a class="lp-more" href="${href}">${label}${icon.out()}</a>`;
@@ -126,7 +127,15 @@ function process() {
 
 // ── Questions & answers ────────────────────────────────────
 function faq() {
-  return `<section class="lp-section" aria-label="Questions and answers"><div class="lp-wrap pg-narrow"><div class="pg-faq">${FAQ.map((item, i) => `<details><summary><span class="lp-num">${pad(i + 1)}</span><h2>${e(item.question)}</h2><span class="pg-plus" aria-hidden="true"></span></summary><p>${e(item.answer)}</p></details>`).join('')}</div><p class="pg-aside">Still wondering? <a href="/concierge/">Ask our guide</a> or email <a href="mailto:${EMAIL}">${EMAIL}</a>.</p></div></section>`;
+  return `<section class="lp-section" aria-label="Questions and answers"><div class="lp-wrap pg-narrow"><div class="pg-faq">${FAQ.map((item, i) => `<details><summary><span class="lp-num">${pad(i + 1)}</span><h2>${e(item.question)}</h2><span class="pg-plus" aria-hidden="true"></span></summary><p>${e(item.answer)}</p></details>`).join('')}</div><p class="pg-aside">Still wondering? <a href="/concierge/">Ask our guide</a> or email <a href="mailto:${EMAIL}">${EMAIL}</a>.</p></div></section>${json(faqData())}`;
+}
+// The same questions as structured data (2026-12-18), built from the list the page
+// draws, so the two cannot disagree. verify-site.mjs checks each one against the page.
+function faqData() {
+  return { '@context': 'https://schema.org', '@graph': [
+    { '@type': 'FAQPage', mainEntity: FAQ.map(item => ({ '@type': 'Question', name: item.question, acceptedAnswer: { '@type': 'Answer', text: item.answer } })) },
+    { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_ORIGIN}/` }, { '@type': 'ListItem', position: 2, name: 'FAQ', item: `${SITE_ORIGIN}/faq/` }] },
+  ] };
 }
 
 // ── Client feedback ────────────────────────────────────────
