@@ -139,6 +139,26 @@ assert.ok(read('accessible/index.html').includes("location.replace('/')"),'Acces
 for(const id of ['contact-name','contact-email','contact-description'])assert.ok(read('contact/index.html').includes(`<label for="${id}"`),`Contact form label: ${id}`);
 assert.ok(read('concierge/index.html').includes('data-concierge'),'The guide is on its page');
 assert.ok(!read('studio/index.html').includes('href="/accessible/"'),'The studio links to the website, not the old accessible page');
+// Education's page (2026-12-18): reachable from every page's footer, with the lead form and
+// structured data that matches what it shows. Its facts about our own products are the case
+// studies', so each product it names links to its case study.
+{
+  const file='education/index.html',html=read(file),text=clean(html);
+  assert.ok(read('index.html').includes('href="/education/"'),'Every page links to /education/ from the footer');
+  assert.ok(!fs.existsSync(path.join(dist,'studio',file)),`${file}: no studio copy`);
+  assert.ok(html.includes('<link rel="canonical" href="https://geekingout.net/education/"'),`${file}: canonical`);
+  for(const id of ['site-contact-form','contact-name','contact-email','contact-description'])assert.ok(html.includes(`id="${id}"`),`${file}: form field ${id}`);
+  assert.ok(html.includes('name="interest"')&&html.includes('value="Education"'),`${file}: interest and service fields`);
+  assert.ok(html.includes('href="#start"')&&html.includes('id="start"'),`${file}: calls to action reach the form`);
+  for(const slug of ['schoolz','kabonzo','mumu'])assert.ok(html.includes(`href="/products/${slug}/"`),`${file}: links the ${slug} case study`);
+  const graph=[...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].flatMap(m=>{const b=JSON.parse(m[1]);return b['@graph']||[b]});
+  const faqLd=graph.find(n=>n['@type']==='FAQPage'),svc=graph.find(n=>n['@type']==='Service');
+  assert.ok(faqLd&&svc&&graph.find(n=>n['@type']==='BreadcrumbList'),`${file}: Service, FAQPage and BreadcrumbList data`);
+  assert.equal(svc.url,'https://geekingout.net/education/',`${file}: service url`);
+  for(const q of faqLd.mainEntity)assert.ok(text.includes(clean(q.name))&&text.includes(clean(q.acceptedAnswer.text)),`${file}: FAQ data matches the page: ${q.name}`);
+  const route=PAGES.find(p=>p.key==='education');
+  assert.ok(route.doc.length<=66&&route.desc.length<=175,`education: title ${route.doc.length} and description ${route.desc.length} fit search results`);
+}
 // Search and AI answer engines (2026-12-18): the FAQ page's structured data is the page's
 // own questions, the company block names a logo that exists and only profiles the site
 // links to, and llms.txt lists every page the sitemap does.

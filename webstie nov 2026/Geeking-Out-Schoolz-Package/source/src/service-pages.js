@@ -453,5 +453,5 @@ export function servicePage(sp) {
   return `${uses}${explain}${compare}${steps}${get}${proofBlock(sp)}${facts('Before you ask', 'Price, time and your data', sp.timing)}${form}${faqs}${related}${json(ld)}`;
 }
 
-// Shared with the Sunny page (sunny-page.js).
-export { sectionHead, compareCols, json, ORG };
+// Shared with the Sunny page (sunny-page.js) and the education page (education-page.js).
+export { sectionHead, compareCols, json, ORG, facts, proofBlock };

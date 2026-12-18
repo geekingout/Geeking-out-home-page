@@ -50,7 +50,7 @@ fs.writeFileSync(path.join(dist,'robots.txt'),process.env.INDEX_SITE==='true'?`U
   const line=page=>`- [${name(page)}](${origin}${page.path==='/'?'/':page.path+'/'}): ${page.desc}`;
   const group=(title,pages)=>pages.length?`## ${title}\n\n${pages.map(line).join('\n')}\n`:'';
   const listed=new Set(),take=test=>publicPages.filter(p=>p.path!=='/'&&!listed.has(p)&&test(p)&&listed.add(p));
-  const services=take(p=>p.path==='/services'||p.path.startsWith('/services/'));
+  const services=take(p=>p.path==='/services'||p.path.startsWith('/services/')||p.path==='/education');
   const work=take(p=>p.path==='/products'||p.path.startsWith('/products/')||p.path==='/sunny');
   const contact=take(p=>p.path==='/contact'||p.path==='/connect');
   const optional=take(p=>p.path==='/arcade'||p.path==='/studio');
