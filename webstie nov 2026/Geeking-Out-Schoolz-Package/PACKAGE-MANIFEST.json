@@ -1,6 +1,6 @@
 {
   "name": "Geeking Out — Schoolz hosting package",
-  "generatedAt": "2026-12-18T16:29:58.329Z",
+  "generatedAt": "2026-12-18T16:51:20.563Z",
   "sourceRevision": "ff194291f0f0340d5e79bbec631f2acff0cb6f32",
   "origin": "https://geekingout.net",
   "searchIndexingEnabled": true,
@@ -695,8 +695,8 @@
     },
     {
       "path": "source/src/education-page.js",
-      "bytes": 13397,
-      "sha256": "43f8b97ec8183382d9c0a45dbd79fd8a6c827f99cc926d933cfd7f580651b80c"
+      "bytes": 13398,
+      "sha256": "7079fdcb0b86840827f9c31f269c62e4e01dfb79245f1b063543022f5550829e"
     },
     {
       "path": "source/src/entry-server.js",
