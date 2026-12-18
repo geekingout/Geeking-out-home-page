@@ -59,7 +59,7 @@ ${mark(189, 100, 'lp-cta-mark')}
 
 const FOOTER_COLUMNS = [
   ['Studio', [['/about/', 'About us'], ['/team/', 'The team'], ['/philosophy/', 'Our philosophy'], ['/process/', 'How we work'], ['/testimonials/', 'Client feedback']]],
-  ['Work', [['/services/', 'Services'], ['/products/', 'Products'], ['/faq/', 'Questions & answers'], ['/contact/', 'Start a project'], [social('Stripe'), 'Pay an invoice with Stripe', true]]],
+  ['Work', [['/services/', 'Services'], ['/education/', 'For education'], ['/products/', 'Products'], ['/faq/', 'Questions & answers'], ['/contact/', 'Start a project'], [social('Stripe'), 'Pay an invoice with Stripe', true]]],
   ['Say hello', [[`mailto:${EMAIL}`, EMAIL], [PHONE_TEL, '646-883-4335'], [WHATSAPP, 'WhatsApp', true], [social('LinkedIn'), 'LinkedIn', true], ['/connect/', 'Stay connected']]],
   ['Off the clock', [['/studio/', 'Tour the 3D studio'], ['/arcade/', 'The arcade'], ['/concierge/', 'Ask Olivia']]],
 ];

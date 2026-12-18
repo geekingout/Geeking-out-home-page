@@ -9,6 +9,7 @@ import { e, pad, newTab, mark, icon, dots, siteHeader, siteFooter, pageHead, cta
 import { contactForm, nextSteps } from './web-form.js';
 import { SERVICE_PAGES, servicesHub, servicesHubHead, serviceHead, servicePage, servicePath, json } from './service-pages.js';
 import { sunnyHead, sunnyPage } from './sunny-page.js';
+import { educationHead, educationPage } from './education-page.js';
 import { CASE_STUDIES, caseHead, casePage, casePath } from './case-study-pages.js';
 import { SITE_ORIGIN } from './routes.ts';
 
@@ -224,6 +225,8 @@ const PAGES_WEB = {
 for (const sp of SERVICE_PAGES) PAGES_WEB[`service-${sp.tag}`] = { head: () => serviceHead(sp), body: () => servicePage(sp), cta: false, nav: 'services' };
 // Sunny's page (2026-12-14): its form is the call to action, as on a service page.
 PAGES_WEB.sunny = { head: sunnyHead, body: sunnyPage, cta: false };
+// Education's page (2026-12-18): its form is the call to action too.
+PAGES_WEB.education = { head: educationHead, body: educationPage, cta: false, nav: 'services' };
 // A case study per product (2026-12-14): the orange call to action closes each one.
 for (const cs of CASE_STUDIES) PAGES_WEB[`case-${casePath(cs.name).split('/')[2]}`] = { head: () => caseHead(cs), body: () => casePage(cs), nav: 'products' };
 

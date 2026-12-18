@@ -199,6 +199,15 @@ PAGES.push({
     studio: false,
 });
 
+// Education's page (2026-12-18), at the address the old site's education page had.
+PAGES.push({
+    key: 'education',
+    path: '/education',
+    doc: 'Education Software Development for Schools & EdTech | Geeking Out',
+    desc: 'Custom software for schools, districts and education companies: school websites and apps, classroom games, learning apps and platforms, built in-house in NYC.',
+    studio: false,
+});
+
 // The service pages follow the rest, so every existing route keeps its place.
 PAGES.push(...SERVICE_ROUTES.map(({ tag, slug, doc, desc }): PageDef => ({ key: `service-${tag}`, path: `/services/${slug}`, doc, desc, studio: false })));
 

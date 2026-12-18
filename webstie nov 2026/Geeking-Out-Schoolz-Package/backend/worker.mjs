@@ -439,6 +439,13 @@ PAGES.push({
 	desc: "Sunny is the AI web developer inside the CMS behind every site we build. Say what changed and Sunny updates your news, events, alerts and menu once you approve.",
 	studio: false
 });
+PAGES.push({
+	key: "education",
+	path: "/education",
+	doc: "Education Software Development for Schools & EdTech | Geeking Out",
+	desc: "Custom software for schools, districts and education companies: school websites and apps, classroom games, learning apps and platforms, built in-house in NYC.",
+	studio: false
+});
 PAGES.push(...SERVICE_ROUTES.map(({ tag, slug, doc, desc }) => ({
 	key: `service-${tag}`,
 	path: `/services/${slug}`,
