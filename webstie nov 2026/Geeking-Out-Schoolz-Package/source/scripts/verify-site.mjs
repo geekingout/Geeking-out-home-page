@@ -130,8 +130,8 @@ for(const quote of content.QUOTES)assert.ok(clean(read('testimonials/index.html'
 // The homepage keeps the design's bands, and each links on to its page.
 {
   const html=read('index.html'),text=clean(html);
-  assert.ok(html.includes('href="/studio/" data-tour-studio'),'Homepage: Tour the studio opens /studio/');
-  for(const phrase of ['AI-powered','Human-engineered','Tour the studio','Products from our studio',`View all ${content.PRODUCTS.length} products`,'What we build','How we work','What are you working on?','Upper East Side, NYC · Est. 2007'])assert.ok(text.includes(phrase),`Homepage copy: ${phrase}`);
+  assert.ok(html.includes('href="/studio/" data-tour-studio'),'Homepage: Tour Gohattan opens /studio/');
+  for(const phrase of ['AI-powered','Human-engineered','Tour Gohattan','Gohattan','Products from our studio',`View all ${content.PRODUCTS.length} products`,'What we build','How we work','What are you working on?','Upper East Side, NYC · Est. 2007'])assert.ok(text.includes(phrase),`Homepage copy: ${phrase}`);
   for(const href of ['/products/','/services/','/process/','/contact/','/about/','/team/'])assert.ok(html.includes(`href="${href}"`),`Homepage links to ${href}`);
   for(const service of content.SERVICES)assert.ok(read('services/index.html').includes(`id="${service.tag}"`),`Services page anchor #${service.tag}`);
 }
