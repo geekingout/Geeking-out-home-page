@@ -49,7 +49,7 @@ export function weather(material, { macro = .22, grime = 0, ground = false, road
         ${ground ? `cityPuddle = smoothstep( ${road ? '.50, .66' : '.60, .72'}, cityFbm( vCityPosition.xz * .33 + 11. ) ) * cityWet * step( .6, cityN.y );
         float cityDamp = cityWet * ${road ? '.62' : '.42'} * step( .6, cityN.y );
         diffuseColor.rgb *= 1. - max( cityDamp * .55, cityPuddle * .6 );
-        roughnessFactor = mix( mix( roughnessFactor, ${road ? '.34' : '.46'}, cityDamp ), .05, cityPuddle );` : ''}`)
+        roughnessFactor = mix( mix( roughnessFactor, ${road ? '.34' : '.46'}, cityDamp ), .11, cityPuddle );` : ''}`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
         ${ground ? 'normal = normalize( mix( normal, nonPerturbedNormal, cityPuddle * .94 ) );' : ''}`)
       .replace('#include <opaque_fragment>', `${ground ? /* glsl */`
@@ -57,7 +57,7 @@ export function weather(material, { macro = .22, grime = 0, ground = false, road
           vec3 cityView = normalize( vViewPosition ); float cityFresnel = .035 + .965 * pow( 1. - clamp( dot( normalize( normal ), cityView ), 0., 1. ), 4.2 );
           vec2 citySpot = gl_FragCoord.xy / cityScreen; vec3 cityTilt = normalize( normal ) - normalize( nonPerturbedNormal );
           citySpot += vec2( cityTilt.x * .10, cityTilt.y * .22 );
-          vec3 cityGleam = textureLod( cityMirror, vec2( citySpot.x, citySpot.y ), mix( 4.4, .3, cityPuddle ) ).rgb;
+          vec3 cityGleam = textureLod( cityMirror, vec2( 1. - citySpot.x, citySpot.y ), mix( 4.4, .3, cityPuddle ) ).rgb;
           float cityHold = mix( ${road ? '.62' : '.34'}, 1., cityPuddle ) * cityWet;
           outgoingLight = mix( outgoingLight, outgoingLight * ( 1. - cityFresnel ) + cityGleam * cityFresnel, cityHold );
         }` : ''}
@@ -97,8 +97,10 @@ export function createMaterials({ low = false } = {}) {
   plain('gloss', '#ffffff', .22, .1);
   plain('rubber', '#1b1b1d', .82);
   weather(plain('tar', '#5a5751', .95), { macro: .35 });
+  list.subwayGlobe = new THREE.MeshStandardMaterial({ color: '#2f8f5b', emissive: '#4be08b', emissiveIntensity: .2, roughness: .25 }); list.subwayGlobe.name = 'City_subwayGlobe';
   list.lampGlow = new THREE.MeshStandardMaterial({ color: '#fff3dc', emissive: '#ffd79a', emissiveIntensity: .7, roughness: .5 });
   list.shopGlass = new THREE.MeshPhysicalMaterial({ color: '#dfe6e8', transparent: true, opacity: .12, roughness: .03, metalness: 0, envMapIntensity: 1.5, depthWrite: false, side: THREE.DoubleSide });
+  list.lampGlow.name = 'City_lampGlow'; list.shopGlass.name = 'City_shopGlass';
 
   const loader = new THREE.TextureLoader(), size = low ? '-512' : '';
   // Scans arrive after the first picture; until then each surface shows its average color.
@@ -136,7 +138,8 @@ export function roomGlass({ shop = false, muntins = false } = {}) {
         vRoomRay = vec3( dot( ray, across ), dot( ray, up ), - dot( ray, out3 ) ); }`);
     shader.fragmentShader = shader.fragmentShader.replace('#include <common>', `#include <common>
         uniform float cityNight; varying vec3 vRoomAt; varying vec3 vRoomRay; varying vec3 vRoomSize; varying vec4 vRoomSeed; varying vec2 vPane;${NOISE}
-        vec3 roomHue( float h ){ return .5 + .5 * cos( 6.28318 * ( h + vec3( 0., .33, .67 ) ) ); }
+        vec3 roomHue( float h ){ // book spines, jars and boxes: earthy, with the odd bright one
+          h = fract( h ) * 7.; vec3 c = h < 1. ? vec3( .62, .18, .12 ) : h < 2. ? vec3( .78, .52, .18 ) : h < 3. ? vec3( .20, .33, .27 ) : h < 4. ? vec3( .84, .76, .60 ) : h < 5. ? vec3( .17, .26, .38 ) : h < 6. ? vec3( .45, .27, .17 ) : vec3( .72, .69, .62 ); return c; }
         vec3 traceRoom( out float curtain ){
           vec3 size = vRoomSize, ray = normalize( vRoomRay ); vec4 seed = vRoomSeed;
           vec3 p = vRoomAt; p.x += ( seed.y - .5 ) * ( size.x * .35 ); p.y += ${shop ? '.12' : '.85'};
@@ -149,11 +152,13 @@ export function roomGlass({ shop = false, muntins = false } = {}) {
           if( t == t3.y ){ color = ray.y < 0. ? mix( vec3( .32, .24, .17 ), vec3( .5 ), step( .5, fract( ( floor( hit.x * 1.6 ) + floor( hit.z * 1.6 ) ) * .5 ) ) * seed.w ) : vec3( .62 );
             if( ray.y > 0. ){ vec2 lampAt = abs( fract( vec2( hit.x * .55 + .5, hit.z * .4 ) ) - .5 ); color += vec3( 1., .9, .72 ) * 5. * ( 1. - smoothstep( .05, .12, max( lampAt.x * .35, lampAt.y * 1.4 ) ) ); } }
           else { // shelves of goods on the walls
-            vec2 s = t == t3.z ? hit.xy : hit.zy; float row = floor( s.y / .42 ), item = floor( s.x / .17 + cityHash( vec2( row, seed.z * 9. ) ) );
+            vec2 s = t == t3.z ? hit.xy : hit.zy; float kind = floor( fract( seed.x * 5.7 + .13 ) * 4. ), wide = kind < 1. ? .09 : kind < 2. ? .2 : kind < 3. ? .34 : .15; float row = floor( s.y / .42 ), item = floor( s.x / wide + cityHash( vec2( row, seed.z * 9. ) ) );
             float shelf = step( .06, fract( s.y / .42 ) ), tall = .45 + .5 * cityHash( vec2( item, row + seed.z * 31. ) );
             vec3 goods = mix( roomHue( cityHash( vec2( item * 1.7, row ) ) * .5 + seed.x ), vec3( .9, .85, .75 ), .32 ) * ( .45 + .5 * cityHash( vec2( item, row * 3. ) ) );
-            color = mix( wall * .55, goods, shelf * step( fract( s.y / .42 ), tall ) * step( .08, fract( s.x / .17 ) ) * step( s.y, 2.3 ) );
-            color = mix( vec3( .23, .16, .11 ), color, shelf ); }
+            color = mix( wall * .55, goods, shelf * step( fract( s.y / .42 ), tall ) * step( kind < 1. ? .08 : .22, fract( s.x / wide + cityHash( vec2( row, seed.z * 9. ) ) ) ) * step( s.y, 2.0 ) * step( .12, cityHash( vec2( item * 3.1, row + seed.z ) ) ) );
+            // some shops have a lit menu board or pictures rather than stock to the ceiling
+            if( kind > 1.5 && s.y > 1.25 ){ vec2 b = vec2( fract( s.x / 1.5 ), ( s.y - 1.25 ) / 1.15 ); float board = step( .06, b.x ) * step( b.x, .94 ) * step( .1, b.y ) * step( b.y, .9 ); vec3 ink = kind > 2.5 ? vec3( .07, .075, .08 ) : roomHue( floor( s.x / 1.5 ) * .31 + seed.x ) * .8; float writing = step( .5, fract( b.y * 7. ) ) * step( .14, b.x ) * step( b.x, .3 + .5 * cityHash( vec2( floor( b.y * 7. ), floor( s.x / 1.5 ) ) ) ) * step( 2.5, kind ); color = mix( wall * .5, mix( ink, vec3( .85, .8, .68 ), writing ), board ); }
+            color = mix( vec3( .23, .16, .11 ), color, max( shelf, step( 1.5, kind ) * step( 1.25, s.y ) ) ); }
           // a counter and stools across the middle of the shop
           float plane = ( size.z * .45 - p.z ) / ray.z; vec3 mid = p + ray * plane;
           if( plane > 0. && plane < t && mid.y < 1.02 + .3 * step( .8, cityHash( vec2( floor( mid.x * 2.6 ), seed.z ) ) ) && abs( mid.x - seed.y ) < size.x * .33 ){ color = mix( vec3( .36, .24, .15 ), hue * .5 + .2, seed.w * .6 ) * ( mid.y > .97 ? 1.5 : 1. ); depth = .45; }
@@ -181,7 +186,7 @@ export function roomGlass({ shop = false, muntins = false } = {}) {
         }`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
         float roomCurtain; vec3 room = traceRoom( roomCurtain ); float litBy = vRoomSeed.w;
-        ${shop ? 'totalEmissiveRadiance += room * mix( vec3( .52, .49, .44 ), vec3( 1.5, 1.24, .92 ), cityNight );'
+        ${shop ? 'totalEmissiveRadiance += room * mix( vec3( .40, .38, .34 ), vec3( .95, .76, .54 ), cityNight );'
     : `float lit = step( fract( vRoomSeed.x * 7.31 + vRoomSeed.z ), .46 );
         vec3 lampTint = mix( vec3( 1., .66, .34 ), vec3( .95, .86, .72 ), step( .72, vRoomSeed.y ) );
         vec3 daylight = room * ( .10 + roomCurtain * .30 ), evening = room * mix( vec3( .012, .015, .026 ), lampTint * ( .75 + .55 * vRoomSeed.z ), lit );

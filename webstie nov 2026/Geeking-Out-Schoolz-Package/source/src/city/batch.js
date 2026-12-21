@@ -52,6 +52,7 @@ export const fromGeometry = geometry => {
 export function createBatch(scene, { cell = 26 } = {}) {
   const buckets = new Map();
   function add(source, material, { matrix = identity, tint = '#ffffff', cast = true, receive = true, worldUv = true } = {}) {
+    if (source.isBufferGeometry) source = fromGeometry(source);
     const e = matrix.elements, bx = Math.floor(e[12] / cell), bz = Math.floor(e[14] / (cell * 1.5));
     const key = `${material.uuid}|${bx}|${bz}|${cast}|${receive}`; let b = buckets.get(key);
     if (!b) buckets.set(key, b = { material, cast, receive, position: [], normal: [], uv: [], color: [], index: [], count: 0 });
@@ -83,12 +84,12 @@ export function createBatch(scene, { cell = 26 } = {}) {
 }
 
 /** Merge a finished group's static meshes in place (the original store is built mesh by mesh). */
-export function mergeStatic(root, keep = () => false) {
+export function mergeStatic(root, keep = () => false, also = new Set()) {
   root.updateMatrixWorld(true);
   const groups = new Map(), doomed = [];
   root.traverse(object => {
     if (!object.isMesh || object.isInstancedMesh || object.isSkinnedMesh || Array.isArray(object.material) || !object.visible) return;
-    if (object.material.transparent || object.renderOrder) return;
+    if (object.material.transparent ? !also.has(object.material) : object.renderOrder) return;
     for (let o = object; o && o !== root.parent; o = o.parent) if (keep(o)) return;
     const key = `${object.material.uuid}|${object.castShadow}|${object.receiveShadow}`;
     if (!groups.has(key)) groups.set(key, []); groups.get(key).push(object);
@@ -104,7 +105,7 @@ export function mergeStatic(root, keep = () => false) {
       count += p.count; doomed.push(mesh);
     }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(position, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(normal, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(index);
-    const merged = new THREE.Mesh(g, list[0].material); merged.name = `Merged_${list[0].material.name}`; merged.castShadow = list[0].castShadow; merged.receiveShadow = list[0].receiveShadow; merged.matrixAutoUpdate = false; root.add(merged);
+    const merged = new THREE.Mesh(g, list[0].material); merged.name = `Merged_${list[0].material.name}`; merged.castShadow = list[0].castShadow; merged.receiveShadow = list[0].receiveShadow; merged.renderOrder = list[0].renderOrder; merged.matrixAutoUpdate = false; root.add(merged);
   }
   doomed.forEach(mesh => mesh.removeFromParent());
   return doomed.length;

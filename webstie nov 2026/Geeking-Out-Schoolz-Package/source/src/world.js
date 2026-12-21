@@ -1,15 +1,19 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { createLiveScreens } from './live-screens.js';
-import { brickTexture, woodTexture, plasterTexture, leafTexture, pavementTexture, surfaceMaps, canvasTexture, labelTexture, screenTexture, shadowTexture, random } from './textures.js';
+import { brickTexture, woodTexture, plasterTexture, leafTexture, surfaceMaps, canvasTexture, labelTexture, screenTexture, shadowTexture, random } from './textures.js';
 import { character } from './characters.js';
 import { createCounterBot } from './counter-bot.js';
 import { SERVICES, PRODUCTS, TEAM, QUOTES } from './content.ts';
 import { ARCADE_NOOK } from './navigation.js';
+import { createSchoolz } from './schoolz.js';
+import { createCity } from './city/index.js';
+import { mergeStatic } from './city/batch.js';
 
 export function createWorld(scene) {
-  const characters=[],windCanopies=[],vehicles=[],pedestrians=[],arcadeTargets=[];
-  const live=createLiveScreens({mobile:matchMedia("(pointer:coarse)").matches});
+  const characters=[],arcadeTargets=[];
+  const mobile=matchMedia("(pointer:coarse)").matches;
+  const live=createLiveScreens({mobile});
   const material=(color,extra={})=>new THREE.MeshStandardMaterial({color,roughness:.8,...extra});
   const brick=brickTexture(),wood=woodTexture(),floorWood=woodTexture({floor:true});
   function brickMaps(width,height){return Object.fromEntries(Object.entries(surfaceMaps(brick)).map(([key,map])=>{const texture=map.clone();texture.repeat.set(width/1.024,height/1.024);return [key,texture]}))}
@@ -19,7 +23,6 @@ export function createWorld(scene) {
     wood:material('#ffffff',{...surfaceMaps(wood),bumpScale:.005,roughness:.66}),
     floor:new THREE.MeshPhysicalMaterial({color:'#ffffff',...surfaceMaps(floorWood),bumpScale:.006,roughness:.72,clearcoat:.10,clearcoatRoughness:.6}),
     oak:material('#e0c29a',{...surfaceMaps(wood),bumpScale:.003,roughness:.59}),
-    brick:material('#ffffff',{...brickMaps(14.5,10),bumpScale:.025,roughness:.98}),
     interiorBrick:material('#ffffff',{...brickMaps(20.4,4.6),bumpScale:.025,roughness:.98}),
     metal:material('#303034',{roughness:.34,metalness:.78}),brass:material('#ba9b66',{roughness:.29,metalness:.8}),
     black:material('#242427',{roughness:.45,metalness:.3}),orange:material('#ed713a',{roughness:.46}),paper:material('#ede5cf'),
@@ -27,7 +30,7 @@ export function createWorld(scene) {
     leafLight:material('#7b8754',{roughness:.7}),leafDark:material('#405b3f',{roughness:.74}),bark:material('#66523b'),
     pot:material('#bca786',{roughness:.79}),soil:material('#3b3327',{roughness:1}),
     glass:new THREE.MeshPhysicalMaterial({color:'#e4e4e3',transparent:true,opacity:.055,roughness:.065,metalness:.015,clearcoat:.22,clearcoatRoughness:.07,ior:1.5,envMapIntensity:.3,depthWrite:false,side:THREE.DoubleSide}),
-    pavement:material('#ffffff',{...surfaceMaps(pavementTexture()),bumpScale:.012,roughness:.96}),asphalt:material('#696868'),light:new THREE.MeshBasicMaterial({color:'#fff1cf'}),
+    light:new THREE.MeshBasicMaterial({color:'#fff1cf'}),
   };
   for(const [key,mat] of Object.entries(M))mat.name=`Store_${key}`;
   const boxGeo=new THREE.BoxGeometry(1,1,1);
@@ -83,18 +86,6 @@ export function createWorld(scene) {
   }
   function addCharacter(x,z,options={},rotation=0){const c=character(options);c.group.position.set(x,0,z);c.group.rotation.y=rotation;scene.add(c.group);characters.push(c);shadow(x,z,.9,.8);return c}
 
-  // The street and pavement continue seamlessly through the open doorway.
-  box(70,.2,70,0,-.20,4,material('#b9ae96'),scene,false);
-  box(48,.16,13,0,-.08,6.5,M.pavement,scene,false);
-  box(48,.24,.22,0,-.09,13,M.cream,scene,false);
-  // Cast curb stones, drainage and worn lane paint give the street a human scale.
-  for(let x=-23;x<24;x+=1.45)box(.012,.18,.24,x,-.025,13,M.metal,scene,false);
-  const drain=new THREE.Group();drain.position.set(-6.5,-.15,13.7);scene.add(drain);for(let i=0;i<9;i++)box(.8,.018,.035,0,0,-.34+i*.085,M.metal,drain,false);
-  box(60,.10,10,0,-.22,18.2,M.asphalt,scene,false);
-  for(let x=-27;x<28;x+=6)box(2.7,.012,.1,x,-.16,18.2,material('#d6c392'),scene,false);
-  for(let z=14;z<23;z+=1.2)box(4,.013,.62,16,-.158,z,M.paper,scene,false);
-  box(50,.2,7,0,-.12,26.5,M.pavement,scene,false);
-
   // Warm oak floors, brick walls, exposed structure and a legible central aisle.
   const floor=box(14,.12,20,0,-.03,-10,M.floor,scene,false);
   box(.30,4.6,20.4,-7.1,2.3,-10,M.interiorBrick);box(.30,4.6,20.4,7.1,2.3,-10,M.interiorBrick);
@@ -123,7 +114,9 @@ export function createWorld(scene) {
   // Projecting cornice and layered cast-iron shopfront make the glass feel recessed.
   box(14.55,.06,.84,0,3.43,.23,M.black);
   for(const side of [-1,1]){roundedBox(.37,3.5,.37,side*7.02,1.75,.04,M.metal,scene,.022);box(.39,.13,.43,side*7.02,.13,.04,M.metal);box(.44,.15,.47,side*7.02,3.37,.04,M.metal)}
-  label('g/  GEEKING OUT',11,.85,0,4.1,.30,{background:'#303034',color:'#f97636',size:110});
+  // Raised letters on the fascia, lit by the same sun as the metal behind them.
+  const signLetters=canvasTexture(2048,160,(c,w,h)=>{c.clearRect(0,0,w,h);c.fillStyle='#ff6a1f';c.font='700 128px "Barlow Condensed", Arial';c.textAlign='center';c.textBaseline='middle';c.fillText('g/  GEEKING OUT',w/2,h*.54)});
+  const signFace=new THREE.Mesh(new THREE.PlaneGeometry(11,.86),new THREE.MeshStandardMaterial({map:signLetters,transparent:true,depthWrite:false,roughness:.5,emissiveMap:signLetters,emissive:'#ffffff',emissiveIntensity:.5}));signFace.position.set(0,4.1,.292);signFace.renderOrder=1;scene.add(signFace);
   box(.32,3.55,.3,-7.05,1.775,0,M.metal);box(.32,3.55,.3,7.05,1.775,0,M.metal);
   for(const side of [-1,1]){
     const center=side*4.35;
@@ -155,194 +148,7 @@ export function createWorld(scene) {
     for(const y of [.06,3.39])box(1.44,.075,.09,dx,y,0,M.metal,door);
     box(.035,.55,.045,side*-1.23,1.45,.12,M.oak,door);
   }
-  box(14.5,10,.6,0,9.7,-.3,M.brick);
-  for(const y of [6.5,10,13.3]){
-    for(const x of [-5.3,-2.1,2.1,5.3]){
-      box(1.55,2.2,.13,x,y,.06,M.metal);box(1.34,1.99,.04,x,y,.14,material('#56595d',{roughness:.2,metalness:.4}));box(.045,2.1,.08,x,y,.19,M.metal);box(1.48,.055,.08,x,y,.19,M.metal);box(1.8,.12,.4,x,y-1.1,.12,M.cream);
-    }
-    // Black iron fire escape on the right-hand side of the brick facade.
-    box(4.3,.10,1.25,3.7,y-1.17,.65,M.metal);for(let x=1.65;x<=5.8;x+=.27)box(.025,.95,.025,x,y-.65,1.25,M.metal);
-    box(4.3,.04,.04,3.7,y-.2,1.25,M.metal);for(const x of [1.55,5.85])box(.035,.95,1.3,x,y-.65,.65,M.metal);
-    if(y<13){const ladder=box(.07,3.2,.07,5.5,y+.8,.72,M.metal);ladder.rotation.z=-.22;for(let i=0;i<10;i++)box(.72,.035,.07,5.45+i*.025,y-.6+i*.29,.72,M.metal)}
-  }
-
-  // ── Street windows ─────────────────────────────────────────────────────
-  // Every facade window is trim, glass (a few warmly lit), a cross mullion, a
-  // stone sill and lintel. They're collected as instances and drawn as one
-  // mesh per part, so a whole street of windows costs a handful of draw
-  // calls — fewer than the flat two-box windows they replace.
-  const windowParts={frame:[],glass:[],lit:[],mullion:[],sill:[],lintel:[]};
-  const windowMats={
-    frame:material('#ebe4d4',{roughness:.62}),
-    glass:new THREE.MeshPhysicalMaterial({color:'#1d242b',roughness:.06,metalness:.25,envMapIntensity:1.7,clearcoat:.5,clearcoatRoughness:.05}),
-    lit:material('#4f3a24',{emissive:'#ffc27a',emissiveIntensity:.5,roughness:.35}),
-    mullion:material('#ebe4d4',{roughness:.62}),
-    sill:material('#d7cdb8',{roughness:.88}),
-    lintel:material('#cdc2ab',{roughness:.9}),
-  };
-  const windowPlacement=new THREE.Matrix4(),windowRotation=new THREE.Quaternion();
-  function placePart(key,sx,sy,sz,px,py,pz){windowParts[key].push(windowPlacement.clone().compose(new THREE.Vector3(px,py,pz),windowRotation,new THREE.Vector3(sx,sy,sz)))}
-  // `facing` is +1 for a wall seen from +z (beside the shop), -1 from -z (across the street).
-  function streetWindow(x,y,z,w=1.1,h=1.8,facing=1){
-    const f=facing;
-    placePart('frame',w+.22,h+.22,.08,x,y,z);
-    placePart(random()<.2?'lit':'glass',w,h,.05,x,y,z+.035*f);
-    placePart('mullion',.055,h,.04,x,y,z+.07*f);
-    placePart('mullion',w,.055,.04,x,y+h*.14,z+.07*f);
-    placePart('sill',w+.42,.12,.34,x,y-h/2-.15,z+.16*f);
-    placePart('lintel',w+.38,.24,.14,x,y+h/2+.19,z+.07*f);
-  }
-  function drawStreetWindows(){
-    for(const [key,parts] of Object.entries(windowParts)){
-      if(!parts.length)continue;
-      const mesh=new THREE.InstancedMesh(boxGeo,windowMats[key],parts.length);
-      parts.forEach((matrix,i)=>mesh.setMatrixAt(i,matrix));
-      mesh.instanceMatrix.needsUpdate=true;mesh.receiveShadow=true;mesh.computeBoundingSphere();scene.add(mesh);
-    }
-  }
-  // Brick facades share the storefront's brick (procedural now, the real PBR
-  // maps once they load), tinted per building for a varied block.
-  function brickFacade(width,height,tint){
-    const facade=material(tint,{...brickMaps(width,height),bumpScale:.02,roughness:.95});
-    facade.userData.real={id:'brick_wall_001',repeat:[width/1.2,height/1.2],normal:.55};
-    return facade;
-  }
-
-  function neighbor(x,width,color,sign){
-    const facade=brickFacade(width,17,'#'+new THREE.Color(color).lerp(new THREE.Color('#ffffff'),.5).getHexString());box(width,17,1,x,8.5,-.65,facade);
-    for(const y of [6.6,10.3,14])for(let dx=-width/2+1.1;dx<width/2-.5;dx+=2.4)streetWindow(x+dx,y,-.11,1.1,1.8,1);
-    box(width-.35,3.4,.08,x,1.7,-.07,material('#454549'));label(sign,width-.8,.6,x,3.65,.05,{background:'#343438',color:'#e7dcc3',size:70});
-    for(let dx=-width/2+.7;dx<width/2;dx+=2)box(.08,3.4,.14,x+dx,1.7,.04,M.metal);
-    box(width+.15,.22,.5,x,4.3,.0,M.cream);box(width+.15,.27,.6,x,16.9,.0,M.cream);
-  }
-  neighbor(-12.1,9.7,'#a48973','CORNER COFFEE');neighbor(12.1,9.7,'#b4a18b','THE NEIGHBORHOOD');neighbor(-22,10,'#9b8975','BOOKS & THINGS');neighbor(22,10,'#b6ab94','NEW YORK');
-  // The block across the street: brick walk-ups in varied tones, each with a
-  // storefront and awning at street level, a stone belt course, trimmed
-  // windows and a projecting cornice. Facades abut (no sky slits between).
-  const brickTints=['#ffffff','#ead2bf','#cdb9a8','#f3e3d2','#bfae9f','#e2c4ae'];
-  const awningColors=['#2f5a46','#8e2f2a','#24364f','#c8662f','#4a3f37','#6b2f45'];
-  const stone=material('#d3c8b2',{roughness:.88}),shopfront=material('#26292c',{roughness:.45,metalness:.2});
-  for(let x=-24,i=0;x<28;x+=7,i++){
-    const width=7,height=14+random()*9,front=28.5;
-    box(width,height,3,x,height/2,30,brickFacade(width,height,brickTints[i%brickTints.length]),scene,false);
-    box(width-.5,3.25,.1,x,1.62,front-.06,shopfront,scene,false);
-    box(width-1.3,2.3,.05,x,1.45,front-.12,windowMats.glass,scene,false);
-    box(width,.3,.38,x,3.55,front-.18,stone,scene,false);
-    const awning=box(width-.7,.07,1.25,x,3.05,front-.72,material(awningColors[i%awningColors.length],{roughness:.86}),scene,false);awning.rotation.x=-.3;
-    box(width+.2,.5,.85,x,height-.25,front-.35,stone,scene,false);
-    box(width+.05,.18,.55,x,height-.62,front-.2,stone,scene,false);
-    for(let y=5.4;y<height-1.7;y+=3.1)for(const dx of [-2.15,0,2.15])streetWindow(x+dx,y,front-.04,1.1,1.8,-1);
-  }
-  drawStreetWindows();
-
-  function tree(x,z){
-    box(1.6,.05,1.6,x,.02,z,M.soil);cyl(.105,.20,4.65,x,2.325,z,M.bark,scene,14);
-    const canopy=new THREE.Group();canopy.position.set(x,4.7,z);scene.add(canopy);
-    // Real leaf silhouettes replace large geometric blobs. One draw per tree.
-    const count=780,foliage=new THREE.InstancedMesh(leafGeometry,M.leaf,count),transform=new THREE.Object3D();
-    const lean=x>0?-.8:.5;
-    for(let i=0;i<count;i++){
-      const theta=random()*Math.PI*2,vertical=random()*2-1,radius=Math.cbrt(random()),ring=Math.sqrt(1-vertical*vertical);
-      transform.position.set(lean+Math.cos(theta)*ring*radius*2.8,vertical*radius*1.35,Math.sin(theta)*ring*radius*2.15);
-      transform.rotation.set((random()-.5)*2,random()*Math.PI*2,(random()-.5)*1.4);transform.scale.setScalar(.65+random()*.4);transform.updateMatrix();foliage.setMatrixAt(i,transform.matrix);
-      foliage.setColorAt(i,new THREE.Color(['#c6cc9d','#b5c18e','#95aa74','#d3ce9e','#a8b782'][i%5]));
-    }
-    foliage.castShadow=true;foliage.receiveShadow=true;foliage.instanceMatrix.needsUpdate=true;canopy.add(foliage);windCanopies.push({group:canopy,phase:random()*Math.PI*2});
-    for(let i=0;i<7;i++){const angle=i*2.4,length=1.25+random()*.5;rod([x,3.05,z],[x+lean+Math.sin(angle)*length,4.3+random()*.65,z+Math.cos(angle)*length],.045,M.bark)}
-    // A fine cast-iron tree guard keeps the original walking footprint.
-    for(const side of [-1,1]){box(1.9,.035,.035,x,.7,z+side*.95,M.metal);box(.035,.035,1.9,x+side*.95,.7,z,M.metal);for(let i=-3;i<=3;i++){box(.018,.65,.018,x+i*.26,.36,z+side*.95,M.metal);box(.018,.65,.018,x+side*.95,.36,z+i*.26,M.metal)}}
-    shadow(x,z,3,2.8);
-  }tree(-10,6.6);tree(11,6.6);tree(-19,8);tree(21,8);
-  for(const x of [-15,15]){
-    cyl(.055,.10,5.4,x,2.7,11,M.metal,scene,16);cyl(.16,.21,.22,x,.11,11,M.metal,scene,16);
-    const lampArm=new THREE.CatmullRomCurve3([new THREE.Vector3(x,5.35,11),new THREE.Vector3(x+.3,5.62,11),new THREE.Vector3(x+1,5.65,11),new THREE.Vector3(x+1.2,5.4,11)]);
-    scene.add(new THREE.Mesh(new THREE.TubeGeometry(lampArm,16,.035,8,false),M.metal));cyl(.16,.32,.17,x+1.2,5.34,11,M.metal,scene,24);cyl(.29,.29,.015,x+1.2,5.25,11,M.light,scene,24);
-  }
-  // Familiar sidewalk details are modeled at their real scale, away from the entrance.
-  const bench=new THREE.Group();bench.position.set(-10,0,5.55);bench.rotation.y=.2;scene.add(bench);
-  for(let i=0;i<5;i++)roundedBox(1.55,.045,.09,0,.46,-.25+i*.105,M.oak,bench,.012);
-  for(let i=0;i<4;i++){const slat=roundedBox(1.55,.085,.04,0,.70+i*.095,-.27,M.oak,bench,.012);slat.rotation.x=-.12}
-  for(const x of [-.58,.58]){rod([x,.07,-.22],[x,.46,-.18],.035,M.metal,bench);rod([x,.07,.24],[x,.46,.18],.035,M.metal,bench);rod([x,.46,-.23],[x,1.04,-.32],.025,M.metal,bench)}
-  function bike(x,z){
-    const g=new THREE.Group();g.position.set(x,.02,z);g.rotation.y=.35;scene.add(g);
-    const tireGeo=new THREE.TorusGeometry(.355,.025,7,36),rimGeo=new THREE.TorusGeometry(.32,.008,4,36),spokes=[];
-    for(const dx of [-.61,.61]){
-      const tire=new THREE.Mesh(tireGeo,M.black);tire.position.set(dx,.39,0);tire.castShadow=true;g.add(tire);
-      const rim=new THREE.Mesh(rimGeo,M.brass);rim.position.set(dx,.39,0);g.add(rim);
-      for(let i=0;i<16;i++){const a=i/16*Math.PI*2;spokes.push(dx,.39,.005,dx+Math.cos(a)*.32,.39+Math.sin(a)*.32,.005)}
-    }
-    const spokeGeometry=new THREE.BufferGeometry();spokeGeometry.setAttribute('position',new THREE.Float32BufferAttribute(spokes,3));g.add(new THREE.LineSegments(spokeGeometry,new THREE.LineBasicMaterial({color:'#aaa7a2'})));
-    const paint=material('#57585c',{roughness:.38,metalness:.5});
-    for(const [a,b] of [[[-.61,.39,0],[-.16,.4,0]],[[-.61,.39,0],[-.25,.88,0]],[[-.25,.88,0],[-.16,.4,0]],[[-.16,.4,0],[.34,.87,0]],[[-.25,.88,0],[.34,.87,0]],[[.34,.87,0],[.61,.39,0]]])rod(a,b,.018,paint,g);
-    rod([.34,.87,0],[.29,1.05,0],.015,M.metal,g);rod([.29,1.05,-.19],[.29,1.05,.19],.012,M.metal,g);roundedBox(.26,.04,.13,-.26,.96,0,M.black,g,.018);rod([-.25,.88,0],[-.26,.95,0],.012,M.metal,g);
-    return g;
-  }bike(-8.95,6.65);
-  const post=new THREE.Group();post.position.set(-15.4,0,9);scene.add(post);const postBlue=material('#405868',{roughness:.57,metalness:.35});
-  roundedBox(.61,.88,.48,0,.79,0,postBlue,post,.16);for(const x of [-.2,.2])box(.045,.34,.045,x,.17,0,M.metal,post);roundedBox(.43,.035,.025,0,1.0,.25,M.black,post,.008);shadow(-15.4,9,.95,.8);
   plant(-6.25,.26,1.0);plant(6.25,.26,1.0);
-
-  // Continuous curved bodywork, inset glazing and round tires replace the block taxi.
-  function sedan({color='#cc9e38',taxi=false,x=0,z=17,direction=1,moving=false,speed=1.5}={}){
-    const group=new THREE.Group();group.position.set(x,-.155,z);group.rotation.y=direction<0?Math.PI:0;scene.add(group);
-    // Low metalness lets the paint color read; the clearcoat still carries
-    // the reflections (at .56 metalness every car mirrored the gray street).
-    const paint=new THREE.MeshPhysicalMaterial({color,metalness:.22,roughness:.32,clearcoat:1,clearcoatRoughness:.1});
-    const glass=material('#3e4147',{roughness:.11,metalness:.65,envMapIntensity:1.25});
-    const bodyShape=new THREE.Shape();bodyShape.moveTo(-2.23,.42);bodyShape.lineTo(-2.31,.77);bodyShape.quadraticCurveTo(-2.30,.96,-2.03,1.0);bodyShape.lineTo(-1.25,1.04);bodyShape.lineTo(.9,1.01);bodyShape.lineTo(1.95,.87);bodyShape.quadraticCurveTo(2.31,.82,2.34,.65);bodyShape.lineTo(2.29,.43);bodyShape.closePath();
-    const bodyGeometry=new THREE.ExtrudeGeometry(bodyShape,{depth:1.67,bevelEnabled:true,bevelSegments:3,bevelSize:.07,bevelThickness:.07,steps:1,curveSegments:24});bodyGeometry.translate(0,0,-.835);bodyGeometry.computeVertexNormals();
-    const body=new THREE.Mesh(bodyGeometry,paint);body.castShadow=true;body.receiveShadow=true;group.add(body);
-    const cabinShape=new THREE.Shape();cabinShape.moveTo(-1.48,1.01);cabinShape.quadraticCurveTo(-1.12,1.57,-.76,1.60);cabinShape.lineTo(.26,1.60);cabinShape.quadraticCurveTo(.5,1.57,1.06,1.01);cabinShape.closePath();
-    const cabinGeometry=new THREE.ExtrudeGeometry(cabinShape,{depth:1.43,bevelEnabled:true,bevelSegments:3,bevelSize:.045,bevelThickness:.045,steps:1,curveSegments:20});cabinGeometry.translate(0,0,-.715);const cabin=new THREE.Mesh(cabinGeometry,paint);cabin.castShadow=true;group.add(cabin);
-    function glazing(points,mat=glass){const geometry=new THREE.BufferGeometry();geometry.setAttribute('position',new THREE.Float32BufferAttribute(points.flat(),3));geometry.setIndex([0,1,2,0,2,3]);geometry.computeVertexNormals();const mesh=new THREE.Mesh(geometry,mat);mesh.material.side=THREE.DoubleSide;group.add(mesh);return mesh}
-    for(const side of [-1,1]){
-      const zz=side*.766;
-      glazing([[-1.25,1.08,zz],[-.78,1.52,zz],[-.3,1.52,zz],[-.3,1.08,zz]]);
-      glazing([[-.22,1.08,zz],[-.22,1.52,zz],[.27,1.52,zz],[.87,1.08,zz]]);
-      roundedBox(.18,.028,.018,-.55,1.04,side*.917,M.brass,group,.005);roundedBox(.18,.028,.018,.54,1.02,side*.917,M.brass,group,.005);
-      roundedBox(3.65,.065,.045,0,.38,side*.90,M.black,group,.012);
-    }
-    function windshield(rear=false){
-      const positions=[],indices=[];
-      for(let i=0;i<=8;i++){const t=i/8,u=1-t;const xx=rear?u*u*-1.48+2*u*t*-1.12+t*t*-.76:u*u*.26+2*u*t*.5+t*t*1.06;const yy=rear?u*u*1.01+2*u*t*1.57+t*t*1.60:u*u*1.60+2*u*t*1.57+t*t*1.01;positions.push(xx,yy+.052,-.69,xx,yy+.052,.69);if(i<8){const a=i*2;indices.push(a,a+1,a+2,a+1,a+3,a+2)}}
-      const geometry=new THREE.BufferGeometry();geometry.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));geometry.setIndex(indices);geometry.computeVertexNormals();group.add(new THREE.Mesh(geometry,glass));
-    }windshield();windshield(true);
-    const wheels=[];
-    for(const xx of [-1.47,1.47])for(const zz of [-.91,.91]){
-      const wheel=new THREE.Group();wheel.position.set(xx,.37,zz);group.add(wheel);
-      const tire=new THREE.Mesh(new THREE.TorusGeometry(.275,.087,10,32),M.black);tire.castShadow=true;wheel.add(tire);
-      const rim=new THREE.Mesh(new THREE.CylinderGeometry(.245,.245,.14,20),material('#aeaba6',{metalness:.85,roughness:.22}));rim.rotation.x=Math.PI/2;wheel.add(rim);
-      const hub=new THREE.Mesh(new THREE.CircleGeometry(.16,5),M.metal);hub.position.z=zz<0?-.076:.076;hub.material.side=THREE.DoubleSide;wheel.add(hub);wheels.push(wheel);
-    }
-    roundedBox(.05,.18,.77,2.365,.58,0,M.black,group,.012);
-    for(const side of [-1,1]){roundedBox(.045,.13,.34,2.342,.78,side*.58,M.light,group,.02);roundedBox(.04,.12,.33,-2.345,.75,side*.6,new THREE.MeshBasicMaterial({color:'#a94e3b'}),group,.015);roundedBox(.045,.065,.21,2.365,.45,side*.68,M.brass,group,.012)}
-    if(taxi){roundedBox(.45,.14,.30,-.12,1.76,0,M.paper,group,.035);label('TAXI',.40,.105,-.12,1.76,.158,{width:256,height:90,size:55},0,group)}
-    const vehicleShadow=new THREE.Mesh(new THREE.PlaneGeometry(5.3,2.4),shadowMat);vehicleShadow.rotation.x=-Math.PI/2;vehicleShadow.position.set(0,.01,0);group.add(vehicleShadow);
-    vehicles.push({group,wheels,moving,speed,direction,initialX:x});return group;
-  }
-  sedan({color:'#f2b51e',taxi:true,x:-11,z:16.4,moving:true,speed:2.2});
-  sedan({color:'#b9bcbf',x:8.4,z:14.1});sedan({color:'#2c4466',x:-8,z:14.1,direction:-1});
-  sedan({color:'#8a2c28',x:14,z:20.2,direction:-1,moving:true,speed:1.7});
-  // Straight visible walks join smooth U-turns beyond either edge of the storefront.
-  // The path has constant arc-length speed, so a person's stride never slides to a stop.
-  function sidewalkRoute(distance,baseZ){
-    const halfWidth=22,radius=.65,straight=halfWidth*2,arc=Math.PI*radius,total=straight*2+arc*2;
-    let d=THREE.MathUtils.euclideanModulo(distance,total);
-    if(d<straight)return {x:-halfWidth+d,z:baseZ,heading:Math.PI/2};
-    d-=straight;
-    if(d<arc){const angle=-Math.PI/2+d/radius;return {x:halfWidth+Math.cos(angle)*radius,z:baseZ+radius+Math.sin(angle)*radius,heading:Math.atan2(-Math.sin(angle),Math.cos(angle))}}
-    d-=arc;
-    if(d<straight)return {x:halfWidth-d,z:baseZ+radius*2,heading:-Math.PI/2};
-    d-=straight;const angle=Math.PI/2+d/radius;
-    return {x:-halfWidth+Math.cos(angle)*radius,z:baseZ+radius+Math.sin(angle)*radius,heading:Math.atan2(-Math.sin(angle),Math.cos(angle))};
-  }
-  for(let i=0;i<3;i++){
-    const person=character({role:'pedestrian',female:i!==1,skin:['#b6815b','#8b5f42','#cbad8b'][i],hair:['#352a24','#282725','#705743'][i],height:[1.70,1.81,1.67][i]});
-    const offset=[16.2,44+Math.PI*.65+16.2,23.7][i],z=[3.2,3.9,4.8][i],pose=sidewalkRoute(offset,z);
-    person.group.position.set(pose.x,0,pose.z);person.group.rotation.y=pose.heading;scene.add(person.group);characters.push(person);
-    const footShadow=new THREE.Mesh(new THREE.PlaneGeometry(.9,.65),shadowMat);footShadow.rotation.x=-Math.PI/2;footShadow.position.set(pose.x,.013,pose.z);scene.add(footShadow);
-    person.walkSpeed=0;
-    pedestrians.push({person,offset,speed:[.92,1.04,.86][i],z,shadow:footShadow});
-  }
 
   // The help counter is visible all the way from the sidewalk.
   roundedBox(5.2,1.03,1.25,0,.515,-13.2,M.wood,scene,.035);roundedBox(5.4,.12,1.4,0,1.09,-13.2,M.oak,scene,.025);box(5.15,.1,.02,0,.06,-12.566,M.metal);
@@ -570,11 +376,20 @@ export function createWorld(scene) {
   }
   const rugMat=material('#353439');box(2.6,.008,1.05,0,.038,-.6,rugMat,scene,false);
 
+  // The shop was built mesh by mesh; what never moves is drawn as one piece per material.
+  const moving=new Set([...characters.map(c=>c.group),...arcadeTargets.map(t=>t.group),...live.targets.map(t=>t.group)]);
+  mergeStatic(scene,object=>moving.has(object)||object===floor,new Set([shadowMat]));
+  const schoolz=createSchoolz(scene,{live,low:mobile});characters.push(...schoolz.characters);stationLinks.push(...schoolz.stations);
+  const city=createCity(scene,{low:mobile,shadowMaterial:shadowMat});
+
   let previousWorldTime=null;
   return {
-    floor, greeter, counterGuide, stationLinks, arcadeTargets,
+    // Light is captured once inside each shop and shared by everything that stands in it.
+    rooms:[{name:'store',position:new THREE.Vector3(0,2.2,-7.5),collect(add){for(const [key,mat] of Object.entries(M))if(!['glass','light'].includes(key))add(mat);const visit=object=>{if(object.userData.street||object.userData.room)return;const mat=object.material;if(object.isMesh&&mat&&!Array.isArray(mat)&&mat.isMeshStandardMaterial&&!mat.name.startsWith('City_')&&!mat.transparent)add(mat);object.children.forEach(visit)};visit(scene)}},schoolz.room],
+    loads:[...city.loads,schoolz.ready],setNight(value){city.setNight(value);schoolz.setNight(value)},
+    city, floor, greeter, counterGuide, stationLinks, arcadeTargets,
     get screenTargets(){return live.targets},
-    update(time,paused,visitor){
+    update(time,paused,visitor,camera){
       const dt=previousWorldTime===null?0:Math.max(0,time-previousWorldTime);previousWorldTime=time;
       if(!paused){
         // The guide follows the visitor: she turns to face them wherever they stand in
@@ -588,12 +403,10 @@ export function createWorld(scene) {
         }
         const facingDt=Math.min(dt,.1),facingError=THREE.MathUtils.euclideanModulo(guideTarget-greeter.group.rotation.y+Math.PI,Math.PI*2)-Math.PI;
         if(Math.abs(facingError)>.015)greeter.group.rotation.y+=THREE.MathUtils.clamp(facingError*(1-Math.exp(-facingDt*4)),-facingDt*2.2,facingDt*2.2);
-        for(const canopy of windCanopies){canopy.group.rotation.z=Math.sin(time*.53+canopy.phase)*.014;canopy.group.rotation.x=Math.sin(time*.37+canopy.phase)*.01}
-        for(const vehicle of vehicles)if(vehicle.moving){vehicle.group.position.x=THREE.MathUtils.euclideanModulo(vehicle.initialX+time*vehicle.speed*vehicle.direction+30,60)-30;for(const wheel of vehicle.wheels)wheel.rotation.z=-time*vehicle.speed/.36}
-        for(const pedestrian of pedestrians){const point=sidewalkRoute(pedestrian.offset+time*pedestrian.speed,pedestrian.z);const distance=Math.hypot(point.x-pedestrian.person.group.position.x,point.z-pedestrian.person.group.position.z);pedestrian.person.walkSpeed=dt>0?Math.min(1.5,distance/dt):0;pedestrian.person.group.position.set(point.x,0,point.z);pedestrian.person.group.rotation.y=point.heading;pedestrian.shadow.position.x=point.x;pedestrian.shadow.position.z=point.z}
       }
       characters.forEach(person=>person.update(time,paused,paused?0:(person.walkSpeed||0)));
       live.update(time,paused,visitor);
+      schoolz.update(time,paused);city.update(time,paused,camera);
     },
     setDemoPhase(phase){
       const old=automationScreen.material.map;automationScreen.material.map=screenTexture('automation',phase);old.dispose();

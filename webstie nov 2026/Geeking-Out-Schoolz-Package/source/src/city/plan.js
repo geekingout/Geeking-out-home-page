@@ -19,6 +19,8 @@ export const FAR = { minZ: -64, maxZ: 88 };
 
 /** The Schoolz shop, next door: x, back wall and doorway. */
 export const SCHOOLZ = { x0: 7.55, x1: 17.05, back: -15.4, doorX0: 11.35, doorX1: 13.25 };
+/** What stands against the Schoolz walls: two giant pencils and a run of lockers. */
+export const SCHOOLZ_EXTRAS = { pencils: [{ x: 8.05, z: -11.3 }, { x: 16.55, z: -14.6 }], lockers: [{ x: 16.8, z: -11.6, w: 2.6, d: .42 }] };
 
 // Buildings on the street. `face` is the way the front looks; `sides` are street corners.
 // w: width along the street · floors above the shop · brick: a material in city/materials.js
@@ -61,7 +63,7 @@ export const LAMPS = [
 ];
 export const HYDRANTS = [[-12.2, 5.7], [24, 5.7], [51.4, 19], [90, 5.7]];
 export const CANS = [[-28.6, 5.6], [28.6, 5.6], [-28.6, 19.2], [28.6, 19.2], [49.4, 5.6], [98.6, 19.2]];
-export const BENCHES = [[-10.9, 3.3, 0], [21.8, 3.9, 0], [86, 3.4, 0], [-20, 21.8, Math.PI]];
+export const BENCHES = [[-22.8, 5.45, 0], [87, 5.45, 0], [-22, 22.6, Math.PI], [96.4, 22.6, Math.PI]];
 export const CAFE = [[-27.6, 2.1], [-24.6, 2.3], [-21.4, 2.1]];
 export const PLANTERS = [[-17.6, .55], [-8.4, .55], [18.3, .55], [29, .55], [49.2, .55], [69.6, .55]];
 export const BIKES = [[-13.4, 5.75, .1], [23, 5.75, .12], [66.4, 5.7, -.1]];
@@ -89,7 +91,11 @@ export const parkedRect = ([x, lane, model]) => {
 const rect = (x0, x1, z0, z1, id) => ({ minX: x0, maxX: x1, minZ: z0, maxZ: z1, ...(id ? { id } : {}) });
 const post = ([x, z], r = .22) => rect(x - r, x + r, z - r, z + r);
 const stoops = SOUTH.filter(lot => lot.stoop).map(lot => rect(lot.x1 - 3, lot.x1 - .7, STREET.southWall - 2, STREET.southWall));
+// Sandwich boards outside the shops that would have one: [x, z, turn].
+export const BOARDS = [...NORTH.filter(lot => ['coffee', 'books', 'ramen', 'wine'].includes(lot.shop)).map(lot => [lot.x1 - 1.4, 1.5, .35]), ...SOUTH.filter(lot => ['pizza', 'flowers', 'bagels'].includes(lot.shop)).map(lot => [lot.x0 + 1.4, STREET.southWall - 1.3, Math.PI + .3])];
 export const cityObstacles = [
+  ...SCHOOLZ_EXTRAS.pencils.map(({ x, z }) => post([x, z], .2)), ...SCHOOLZ_EXTRAS.lockers.map(({ x, z, w, d }) => rect(x - d / 2, x + d / 2, z - w / 2, z + w / 2)),
+  ...BOARDS.map(([x, z]) => rect(x - .32, x + .32, z - .28, z + .28)),
   // The two street walls, block by block. The shops' own walls are in navigation.js.
   rect(-30, -7.35, FAR.minZ, 0), rect(17.05, 30, FAR.minZ, 0), rect(48, 100, FAR.minZ, 0),
   rect(-7.35, 17.6, FAR.minZ, -20.4), rect(7.35, 17.6, -20.4, SCHOOLZ.back),

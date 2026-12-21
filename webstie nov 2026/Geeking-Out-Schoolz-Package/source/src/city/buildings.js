@@ -165,7 +165,7 @@ export function createBuildings(scene, batch, M, { low = false } = {}) {
   function cornice(f, width, y, tint, detail) {
     f.piece(width, .62, .16, width / 2, y - .5, .05, M.paint, tint, .015); f.piece(width + .1, .16, .74, width / 2, y - .06, .26, M.paint, tint, .03); f.piece(width + .2, .1, .88, width / 2, y + .07, .32, M.paint, tint, .03); f.piece(width, .08, .26, width / 2, y - .84, .1, M.paint, tint, .02);
     if (!detail) return;
-    const brackets = Math.max(2, Math.round(width / 1.35)); for (let i = 0; i <= brackets; i++) { const x = .16 + i * (width - .32) / brackets; f.piece(.15, .5, .34, x, y - .42, .25, M.paint, tint, .02); f.piece(.15, .24, .2, x, y - .72, .16, M.paint, tint, .02); }
+    const brackets = Math.max(2, Math.round(width / 1.35)); for (let i = 0; i <= brackets; i++) { const x = .16 + i * (width - .32) / brackets; f.piece(.15, .5, .34, x, y - .42, .25, M.paint, tint, 0); f.piece(.15, .24, .2, x, y - .72, .16, M.paint, tint, 0, 0, { cast: false }); }
     const dentils = Math.floor(width / .3); for (let i = 0; i < dentils; i++) f.piece(.12, .12, .13, .15 + i * .3, y - .2, .2, M.paint, tint, 0, 0, { cast: false });
   }
 
@@ -185,8 +185,8 @@ export function createBuildings(scene, batch, M, { low = false } = {}) {
         for (let k = 0; k < count; k++) {
           const x = gap * (k + .5), z = -.2;
           f.pane('room', ww, hh, x, y + hh / 2, z - .02, [2.7, 2.9, 3.6]);
-          for (const s of [-1, 1]) f.piece(.075, hh, .1, x + s * (ww / 2 - .037), y + hh / 2, z + .03, M.paint, frame, .008); f.piece(ww, .08, .1, x, y + hh - .04, z + .03, M.paint, frame, .008); f.piece(ww, .09, .1, x, y + .045, z + .03, M.paint, frame, .008); f.piece(ww, .06, .08, x, y + hh * .5, z + .03, M.paint, frame, .008);
-          if (lot.trim === 'iron') f.piece(.04, hh, .05, x, y + hh / 2, z + .03, M.paint, frame, 0);
+          for (const s of [-1, 1]) f.piece(.075, hh, .1, x + s * (ww / 2 - .037), y + hh / 2, z + .03, M.paint, frame, 0, 0, { cast: false }); f.piece(ww, .08, .1, x, y + hh - .04, z + .03, M.paint, frame, 0, 0, { cast: false }); f.piece(ww, .09, .1, x, y + .045, z + .03, M.paint, frame, 0, 0, { cast: false }); f.piece(ww, .06, .08, x, y + hh * .5, z + .03, M.paint, frame, 0, 0, { cast: false });
+          if (lot.trim === 'iron') f.piece(.04, hh, .05, x, y + hh / 2, z + .03, M.paint, frame, 0, 0, { cast: false });
           f.piece(ww + .34, .14, .42, x, y - .07, -.02, M.stone, stoneTint, .02);
           if (lot.trim === 'stone') { f.piece(ww + .36, .3, .3, x, y + hh + .15, -.08, M.stone, stoneTint, .02); f.piece(ww + .5, .08, .4, x, y + hh + .34, -.04, M.stone, stoneTint, .02); f.piece(.2, .38, .34, x, y + hh + .18, -.05, M.stone, stoneTint, .02); }
           else f.piece(ww + .3, .26, .36, x, y + hh + .13, -.15, M.stone, stoneTint, .015);
