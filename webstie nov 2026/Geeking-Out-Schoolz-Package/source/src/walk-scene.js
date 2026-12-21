@@ -4,6 +4,7 @@ import { preloadCharacters } from './characters.js';
 import { preloadRealMaterials, applyRealMaterials } from './real-materials.js';
 import { slideMove, findPath, zoneAt, ARCADE_NOOK } from './navigation.js';
 import { installLook } from './city/look.js';
+import { ORANGE, brandFonts } from './brand.js';
 import { createPicture } from './city/picture.js';
 import { walkingIntentForKey, canClaimSceneKeys, readWalkAxes, walkStep, joystickAxes, WALK_SPEED, RUN_SPEED } from './walk-controls.js';
 import { TOUR } from './content.ts';
@@ -29,7 +30,7 @@ export async function mountWalkScene(stage){
   const explore=()=>hero.classList.add('is-exploring');
   const fail=error=>{if(error)console.error('Unable to render the storefront:',error);stage.dataset.failed='true';clearInput()};
   try{
-    await Promise.race([document.fonts.ready,new Promise(resolve=>setTimeout(resolve,1000))]);
+    await Promise.race([brandFonts().catch(()=>{}),new Promise(resolve=>setTimeout(resolve,2600))]); // a sign painted before its typeface arrives stays wrong, so allow a slow connection time
     installLook(); // before any material compiles
     // Desktops with room for it get the full lens in city/picture.js; phones get the grade alone.
     const composed=!mobile.matches&&stage.clientWidth>=850&&(navigator.deviceMemory||8)>=6;
@@ -41,7 +42,7 @@ export async function mountWalkScene(stage){
     host.append(canvas);
     scene=new THREE.Scene();
     camera=new THREE.PerspectiveCamera(mobile.matches?64:54,1,.08,420);
-    if(stage.clientWidth<650){camera.position.set(.1,1.72,7.7);yaw=targetYaw=.015;pitch=targetPitch=.035;}
+    if(stage.clientWidth<650){camera.position.set(-.9,1.72,8.3);yaw=targetYaw=0;pitch=targetPitch=.035;} // narrow: the GO mark whole, over the open door
     // A wide screen opens down the block: the storefront, Schoolz next door and the avenue in one frame, all clear of the welcome card.
     else if(stage.clientWidth>=1000){camera.position.set(-6.4,1.72,4.9);yaw=targetYaw=-1.18;pitch=targetPitch=.08;}else camera.position.set(2.2,1.72,6.2);
     camera.rotation.set(pitch,yaw,0,'YXZ');
@@ -49,9 +50,10 @@ export async function mountWalkScene(stage){
     picture=createPicture({renderer,scene,camera,low:mobile.matches,composed});
     const indoor=new THREE.PointLight('#ffd79c',65,28,2);indoor.position.set(0,3.3,-8);scene.add(indoor);
     const studio=new THREE.PointLight('#fff0c6',35,15,2);studio.position.set(0,3.4,-18);scene.add(studio);
-    // A phone gets no extra lamp for Schoolz: the back room's, which can't be seen from next door, goes with the visitor.
-    let lampNextDoor=false;
-    const lampFor=nextDoor=>{if(!mobile.matches)return;lampNextDoor=nextDoor;if(nextDoor){studio.color.set('#fff8ee');studio.position.set(12.3,3.2,-6.4);studio.intensity=15}else{studio.color.set('#fff0c6');studio.position.set(0,3.4,-18);studio.intensity=document.documentElement.dataset.siteTheme!=='dark'?22:34}};
+    // A phone gets no extra lamp for the shops either side: the back room's, which can't be seen from them, goes with the visitor.
+    const NEXT_DOOR={schoolz:['#fff8ee',12.3],staffy:['#fff4e2',-12.425]},nextDoorAt=x=>x>6.6?'schoolz':x<-6.6?'staffy':null;
+    let lampNextDoor=null;
+    const lampFor=nextDoor=>{if(!mobile.matches)return;lampNextDoor=nextDoor;if(nextDoor){const [color,x]=NEXT_DOOR[nextDoor];studio.color.set(color);studio.position.set(x,3.2,-6.4);studio.intensity=15}else{studio.color.set('#fff0c6');studio.position.set(0,3.4,-18);studio.intensity=document.documentElement.dataset.siteTheme!=='dark'?22:34}};
     // Day or dark: the sky, the sun and the lamps change at once; the light they throw into
     // the street and the shops is captured again as soon as the new sky has arrived.
     let relightQueued=0;
@@ -71,7 +73,7 @@ export async function mountWalkScene(stage){
     world=createWorld(scene);
     for(const load of world.loads)progressiveLoads.push(load.then(arrived).catch(error=>console.warn('Some of the street could not load.',error)));
     // Materials inside a shop are lit by that shop, not by the sky.
-    picture.interiors.push(...world.rooms);picture.enterRoom=room=>lampFor(room?room.name==='schoolz':camera.position.x>6.6);
+    picture.interiors.push(...world.rooms);picture.enterRoom=room=>lampFor(room?NEXT_DOOR[room.name]?room.name:null:nextDoorAt(camera.position.x));
     on(document,'site-theme-change',applyTheme);progressiveLoads.push(applyTheme());
     const stationNav=stage.querySelector('.world-station-links');
     const stationCue=stage.querySelector('.world-station-cue');
@@ -233,7 +235,7 @@ export async function mountWalkScene(stage){
     const sfx=(name,detail={})=>document.dispatchEvent(new CustomEvent('store-sfx',{detail:{name,...detail}}));
     const angleDelta=(a,b)=>THREE.MathUtils.euclideanModulo(a-b+Math.PI,Math.PI*2)-Math.PI;
     const auto={path:[],look:null,done:null,stuck:0,tour:false};
-    const marker=new THREE.Mesh(new THREE.RingGeometry(.17,.25,40),new THREE.MeshBasicMaterial({color:'#ff5a1f',transparent:true,opacity:.9,depthWrite:false,toneMapped:false}));
+    const marker=new THREE.Mesh(new THREE.RingGeometry(.17,.25,40),new THREE.MeshBasicMaterial({color:ORANGE,transparent:true,opacity:.9,depthWrite:false,toneMapped:false}));
     marker.rotation.x=-Math.PI/2;marker.position.y=.035;marker.visible=false;marker.renderOrder=2;scene.add(marker);
     const floorPlane=new THREE.Plane(new THREE.Vector3(0,1,0),0),floorHit=new THREE.Vector3();
     function cancelAuto(){if(!auto.path.length&&!auto.look)return;auto.path=[];auto.look=null;auto.done=null;marker.visible=false;needsFrame=true}
@@ -302,6 +304,7 @@ export async function mountWalkScene(stage){
       arcade:{at:{x:ARCADE_NOOK.standingX,z:ARCADE_NOOK.standingZ},look:{x:(ARCADE_NOOK.cabinetXs[0]+ARCADE_NOOK.cabinetXs[1])/2,y:1.35,z:ARCADE_NOOK.z}},
       studio:{at:{x:-1.6,z:-16.9},look:{x:3.8,y:1.7,z:-19.7}},
       schoolz:{at:{x:12.3,z:-4.9},look:{x:12.3,y:1.75,z:-12}},
+      staffy:{at:{x:-12.425,z:-4.9},look:{x:-12.425,y:1.75,z:-12}},
     };
     const tourEsc=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     const tour={active:false,index:0};
@@ -460,7 +463,7 @@ export async function mountWalkScene(stage){
       const area=zoneAt(camera.position.x,camera.position.z),nowInside=area!=='sidewalk';if(nowInside!==wasInside){if(nowInside)sfx('chime');wasInside=nowInside}
       updateStationLinks();
       if(!paused&&!reduced.matches)worldTime+=dt;world.update(worldTime,paused||reduced.matches,camera.position,camera);
-      if(mobile.matches&&lampNextDoor!==camera.position.x>6.6)lampFor(!lampNextDoor);
+      if(mobile.matches){const beside=nextDoorAt(camera.position.x);if(beside!==lampNextDoor)lampFor(beside)}
       picture.adapt=area==='store'||area==='studio'?1.26:1;needsFrame=picture.render(dt,moving);
       if(stage.dataset.rendered!=='true'&&picture.presentable){stage.dataset.rendered='true';if(tourQueued){tourQueued=false;setTimeout(startTour,400)}}
       if(stage.dataset.area!==area){stage.dataset.area=area;document.dispatchEvent(new CustomEvent('store-area',{detail:{area}}))}

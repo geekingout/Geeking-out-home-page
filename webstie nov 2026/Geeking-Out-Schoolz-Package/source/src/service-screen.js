@@ -1,4 +1,4 @@
-import { serviceArt, BG, INK, MUTED, LINE, ORANGE, CONDENSED, BODY, pad, ease } from './service-art.js';
+import { serviceArt, BG, INK, MUTED, LINE, ORANGE, LABEL, CONDENSED, BODY, pad, ease, drawMark } from './service-art.js';
 import { SERVICES } from './content.ts';
 
 /**
@@ -19,10 +19,10 @@ export function mountServiceScreen(root) {
   function draw(now) {
     const s = SERVICES[index], w = canvas.width, h = canvas.height, t = reduced ? 6 : (now - start) / 1000;
     c.fillStyle = BG; c.fillRect(0, 0, w, h); c.textBaseline = 'top'; c.textAlign = 'left';
-    c.fillStyle = ORANGE; c.font = `700 30px ${CONDENSED}`; c.fillText('g/', 40, 32);
-    c.fillStyle = MUTED; c.font = `500 22px ${BODY}`; c.fillText(`${pad(index + 1)} / ${pad(SERVICES.length)}`, 92, 38);
+    drawMark(c, 40, 34, 30);
+    c.fillStyle = MUTED; c.font = `500 22px ${BODY}`; c.fillText(`${pad(index + 1)} / ${pad(SERVICES.length)}`, 122, 38);
     c.globalAlpha = reduced ? 1 : ease(t / .5);
-    c.fillStyle = INK; c.font = `600 54px ${CONDENSED}`; c.fillText(s.title, 40, 84 + (reduced ? 0 : (1 - ease(t / .5)) * 14), w - 80);
+    c.fillStyle = INK; c.font = `400 40px ${CONDENSED}`; c.fillText(s.title, 40, 84 + (reduced ? 0 : (1 - ease(t / .5)) * 14), w - 80);
     c.globalAlpha = 1;
     c.fillStyle = LINE; c.fillRect(40, 158, w - 80, 2);
     c.save(); c.beginPath(); c.rect(30, 176, w - 60, h - 196); c.clip();

@@ -3,26 +3,26 @@
    The stage keeps the theme's own .product-art background (dark-theme.css / day-theme.css);
    only the product's accent is added, as a soft glow behind the devices. */
 
-.product-art--live { --device-ink: #141914; --device-rim: #f7f0dd24; gap: 14px; }
-:root[data-site-theme=day] .product-art--live { --device-rim: #14191400; }
+.product-art--live { --device-ink: #2b211a; --device-rim: #fbf6ec24; gap: 14px; }
+:root[data-site-theme=day] .product-art--live { --device-rim: #2b211a00; }
 
 .product-devices { position: relative; flex: 1; display: flex; align-items: center; min-height: 0; padding: 4px 0 10px; isolation: isolate; }
-.product-devices::before { content: ''; position: absolute; inset: 4% 8% 0 2%; z-index: -1; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--product-accent, #ff5a1f) 55%, transparent), transparent); filter: blur(28px); opacity: .75; pointer-events: none; }
+.product-devices::before { content: ''; position: absolute; inset: 4% 8% 0 2%; z-index: -1; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--product-accent, #f26a1b) 55%, transparent), transparent); filter: blur(28px); opacity: .75; pointer-events: none; }
 :root[data-site-theme=day] .product-devices::before { opacity: .55; }
 
 /* Laptop: bezel + browser bar + 16:10 viewport, then the base. */
 .product-laptop { position: relative; width: 80%; filter: drop-shadow(0 22px 26px #0000004d); }
 .product-laptop-screen { background: var(--device-ink); border-radius: 11px 11px 3px 3px; padding: 7px 7px 9px; box-shadow: 0 0 0 1px var(--device-rim); }
-.product-browser-bar { display: flex; align-items: center; gap: 4px; height: 18px; padding: 0 8px; background: #ebe7dc; border-radius: 4px 4px 0 0; }
-.product-browser-bar > i { width: 6px; height: 6px; border-radius: 50%; background: #c9c2b2; flex: none; }
+.product-browser-bar { display: flex; align-items: center; gap: 4px; height: 18px; padding: 0 8px; background: #f0e6d6; border-radius: 4px 4px 0 0; }
+.product-browser-bar > i { width: 6px; height: 6px; border-radius: 50%; background: #ccc1af; flex: none; }
 .product-browser-bar > i:first-child { background: #ff5f57; }
 .product-browser-bar > i:nth-child(2) { background: #febc2e; }
 .product-browser-bar > i:nth-child(3) { background: #28c840; }
-.product-browser-bar > span { margin: 0 auto; transform: translateX(-12px); max-width: 60%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 1px 12px; border-radius: 3px; background: #fff; color: #4a4d48; font-size: 8px; letter-spacing: .4px; line-height: 12px; }
+.product-browser-bar > span { margin: 0 auto; transform: translateX(-12px); max-width: 60%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 1px 12px; border-radius: 3px; background: #fff; color: #59483a; font-size: 8px; letter-spacing: .4px; line-height: 12px; }
 .product-laptop-view { position: relative; aspect-ratio: 16 / 10; overflow: hidden; background: #fff; }
 .product-scroll { display: block; width: 100%; height: auto; animation: product-scroll 24s ease-in-out infinite; will-change: transform; }
-.product-laptop-base { position: relative; height: 11px; margin: 0 -7%; border-radius: 1px 1px 12px 12px; background: linear-gradient(#3a403a, var(--device-ink) 55%); box-shadow: 0 0 0 1px var(--device-rim); }
-.product-laptop-base::after { content: ''; position: absolute; left: 50%; top: 0; width: 15%; height: 4px; transform: translateX(-50%); border-radius: 0 0 6px 6px; background: #0a0d0a; }
+.product-laptop-base { position: relative; height: 11px; margin: 0 -7%; border-radius: 1px 1px 12px 12px; background: linear-gradient(#4b3b2d, var(--device-ink) 55%); box-shadow: 0 0 0 1px var(--device-rim); }
+.product-laptop-base::after { content: ''; position: absolute; left: 50%; top: 0; width: 15%; height: 4px; transform: translateX(-50%); border-radius: 0 0 6px 6px; background: #140902; }
 
 /* Phone: overlaps the laptop's lower right corner. */
 .product-phone { position: absolute; right: 1%; bottom: 0; width: 22%; padding: 5px; border-radius: 22px; background: var(--device-ink); box-shadow: 0 0 0 1px var(--device-rim), 0 20px 30px -6px #00000059; }

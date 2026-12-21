@@ -42,7 +42,7 @@
   }
   :root[data-page-motion=ready] .team-person:hover .team-person-avatar {
     transform: translate3d(0,-4px,0) rotate(-2deg);
-    box-shadow: 0 8px 0 #17171914;
+    box-shadow: 0 8px 0 #21140914;
   }
   :root[data-page-motion=ready] .service-row summary h3,
   :root[data-page-motion=ready] .faq-item summary h3 {
@@ -55,7 +55,7 @@
     transition: filter 500ms ease;
   }
   :root[data-page-motion=ready] .product-art:hover .mini-app,
-  :root[data-page-motion=ready] .product-art:hover .ues-phone { filter: drop-shadow(0 9px 10px #17171920); }
+  :root[data-page-motion=ready] .product-art:hover .ues-phone { filter: drop-shadow(0 9px 10px #21140920); }
 }
 
 @keyframes studio-flow { to { stroke-dashoffset: -40; } }

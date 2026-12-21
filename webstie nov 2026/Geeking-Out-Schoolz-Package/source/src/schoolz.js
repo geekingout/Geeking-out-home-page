@@ -1,8 +1,9 @@
 import * as THREE from 'three';
-import { createBatch, box } from './city/batch.js';
+import { box } from './city/batch.js';
 import { SCHOOLZ, SCHOOLZ_EXTRAS } from './city/plan.js';
 import { SCHOOLZ_PLAN } from './navigation.js';
 import { random } from './textures.js';
+import { arch, createShopKit, ease, extrude, rounded, wrap } from './shop-kit.js';
 import { character } from './characters.js';
 
 /**
@@ -18,32 +19,17 @@ function drawMark(c, x, y, size, outline = INK) { // the vector mark, `size` hig
   const s = size / 672; c.save(); c.translate(x, y); c.scale(s, s); c.translate(-146, -232); c.lineWidth = 36; c.lineJoin = 'round'; c.strokeStyle = outline;
   for (const [kind, a, b, w, h, fill] of MARK) { c.beginPath(); if (kind === 'rect') c.rect(a, b, w, h); else { c.moveTo(a, b + h); c.lineTo(a, b + w / 2); c.arc(a + w / 2, b + w / 2, w / 2, Math.PI, 0); c.lineTo(a + w, b + h); c.closePath(); } c.fillStyle = fill; c.fill(); c.stroke(); } c.restore(); return size * 732 / 672;
 }
-const rounded = (c, x, y, w, h, r) => { c.beginPath(); c.roundRect(x, y, w, h, r); };
-const ease = t => 1 - Math.pow(1 - Math.min(1, Math.max(0, t)), 3);
 /** The site's card: white, a thick ink line, a hard shadow under it. */
 function card(c, x, y, w, h, { fill = '#fff', r = 26, line = 5, drop = 9, stroke = INK } = {}) { c.fillStyle = stroke; rounded(c, x, y + drop, w, h, r); c.fill(); c.fillStyle = fill; rounded(c, x, y, w, h, r); c.fill(); c.lineWidth = line; c.strokeStyle = stroke; c.stroke(); }
-function wrap(c, text, x, y, width, lead, max = 6) { let line = '', n = 0; for (const word of String(text).split(' ')) { const next = line ? `${line} ${word}` : word; if (c.measureText(next).width > width && line) { c.fillText(line, x, y); y += lead; line = word; if (++n >= max - 1 && false) break; } else line = next; } if (line) { c.fillText(line, x, y); y += lead; } return y; }
 const type = (c, weight, size, family = DISPLAY) => { c.font = `${weight} ${size}px ${family}`; };
 
 export function createSchoolz(scene, { live, low = false } = {}) {
-  const { x0, x1, back, doorX0, doorX1 } = SCHOOLZ, cx = (x0 + x1) / 2, width = x1 - x0, height = 4.3, group = new THREE.Group(); group.name = 'Schoolz'; group.userData.room = 'schoolz'; scene.add(group);
-  const front = new THREE.Group(); front.name = 'SchoolzFront'; front.userData.street = true; scene.add(front);
-  const solid = (name, extra) => { const m = new THREE.MeshStandardMaterial({ color: '#ffffff', vertexColors: true, ...extra }); m.name = `Schoolz_${name}`; return m; };
-  const matte = solid('matte', { roughness: .82 }), satin = solid('satin', { roughness: .34 }), metal = solid('metal', { roughness: .28, metalness: .85 }), soft = solid('soft', { roughness: .96 }), glow = new THREE.MeshStandardMaterial({ color: '#ffffff', emissive: '#fff6ea', emissiveIntensity: 1.55 }); glow.name = 'Schoolz_glow';
+  const { x0, x1, back, doorX0, doorX1 } = SCHOOLZ, cx = (x0 + x1) / 2, width = x1 - x0, height = 4.3;
+  const { group, front, solid, matte, satin, metal, soft, batch, facade, at, put, shape, art, panel, screen, phone: standPhone, picture, lettered, lightRoom } = createShopKit(scene, { name: 'Schoolz', room: 'schoolz', bezelColor: INK, live });
+  const glow = new THREE.MeshStandardMaterial({ color: '#ffffff', emissive: '#fff6ea', emissiveIntensity: 1.55 }); glow.name = 'Schoolz_glow';
   const wall = solid('front', { roughness: .4 }), trim = solid('frontTrim', { roughness: .3 });
-  const batch = createBatch(group, { cell: 1e4 }), facade = createBatch(front, { cell: 1e4 }), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), one = new THREE.Vector3(1, 1, 1);
-  const at = (x, y, z, ry = 0, rx = 0, rz = 0, s = one) => m4.compose(new THREE.Vector3(x, y, z), q.setFromEuler(e.set(rx, ry, rz, 'YXZ')), s);
-  const put = (w, h, d, x, y, z, color, { material = matte, bevel = .015, ry = 0, rx = 0, rz = 0, cast = true, to = batch } = {}) => to.add(box(w, h, d, bevel), material, { matrix: at(x, y, z, ry, rx, rz), tint: color, cast });
-  const shape = (geometry, x, y, z, color, { material = matte, ry = 0, rx = 0, rz = 0, scale = one, cast = true, to = batch } = {}) => to.add(geometry, material, { matrix: at(x, y, z, ry, rx, rz, scale), tint: color, cast, worldUv: false });
-
-  // Lettering and artwork repaint once Fredoka has arrived; the canvases exist from the start.
-  const repaint = [];
-  const art = (w, h, paint, { transparent = false } = {}) => { const canvas = document.createElement('canvas'); canvas.width = w; canvas.height = h; const c = canvas.getContext('2d'), texture = new THREE.CanvasTexture(canvas); texture.colorSpace = THREE.SRGBColorSpace; texture.anisotropy = 8; const draw = () => { c.clearRect(0, 0, w, h); c.save(); c.textBaseline = 'alphabetic'; paint(c, w, h); c.restore(); texture.needsUpdate = true; }; draw(); repaint.push(draw); texture.userData = { transparent }; return texture; };
-  const panel = (texture, w, h, x, y, z, ry = 0, { parent = group, lit = true, glowBy = 0, rx = 0 } = {}) => { const transparent = texture.userData.transparent, material = lit ? new THREE.MeshStandardMaterial({ map: texture, roughness: .6, transparent, depthWrite: !transparent, ...(glowBy ? { emissiveMap: texture, emissive: '#ffffff', emissiveIntensity: glowBy } : {}) }) : new THREE.MeshBasicMaterial({ map: texture, transparent, depthWrite: !transparent }); material.name = 'Schoolz_art'; const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), material); mesh.position.set(x, y, z); mesh.rotation.set(rx, ry, 0, 'YXZ'); mesh.receiveShadow = lit; if (transparent) mesh.renderOrder = 1; parent.add(mesh); return mesh; };
 
   // ── The front: the logo, built ─────────────────────────────────────────────
-  const arch = (path, a, b, y0, y1, rise) => { path.moveTo(a, y0); path.lineTo(b, y0); path.lineTo(b, y1 - rise); path.absellipse((a + b) / 2, y1 - rise, (b - a) / 2, rise, 0, Math.PI, false); path.lineTo(a, y0); return path; };
-  const extrude = (path, depth, bevel = .02) => new THREE.ExtrudeGeometry(path, { depth, bevelEnabled: bevel > 0, bevelSize: bevel, bevelThickness: bevel, bevelSegments: 2, curveSegments: 20 });
   const L = 7.27, R = 17.23, windows = [[L + .62, doorX0 - .46], [doorX1 + .46, R - .62]], top = 3.42;
   const face = new THREE.Shape(); face.moveTo(L, 0); face.lineTo(doorX0, 0); face.lineTo(doorX0, 2.17); face.absellipse((doorX0 + doorX1) / 2, 2.17, (doorX1 - doorX0) / 2, .95, Math.PI, 0, true); face.lineTo(doorX1, 0); face.lineTo(R, 0); face.lineTo(R, top); face.lineTo(L, top); face.closePath(); for (const [a, b] of windows) face.holes.push(arch(new THREE.Path(), a, b, .56, 3.12, .92));
   const flat = { to: facade, material: wall }, outline = { to: facade, material: trim };
@@ -85,11 +71,8 @@ export function createSchoolz(scene, { live, low = false } = {}) {
   for (const { x, z } of SCHOOLZ_EXTRAS.pencils) { const r = .17, six = (a, b, h) => new THREE.CylinderGeometry(a, b, h, 6); shape(six(r, r, 2.55), x, 1.55, z, BUTTER, { material: satin }); shape(six(r * 1.02, .05, .42), x, .2, z, '#f3d3a4', { material: matte }); shape(new THREE.CylinderGeometry(.055, .002, .12, 6), x, .05, z, INK); shape(new THREE.CylinderGeometry(r * 1.03, r * 1.03, .2, 20), x, 2.92, z, '#c9cfd4', { material: metal }); shape(new THREE.CylinderGeometry(r, r, .24, 20), x, 3.13, z, ROSE, { material: soft }); shape(new THREE.SphereGeometry(r, 20, 10, 0, 6.3, 0, 1.57).scale(1, .5, 1), x, 3.25, z, ROSE, { material: soft }); }
 
   // ── Screens ────────────────────────────────────────────────────────────────
-  const screenGeometry = (w, h) => new THREE.PlaneGeometry(w, h), shown = [];
-  function screen(w, h, x, y, z, ry, show, href, { rx = 0, parent = group, bezel = .06 } = {}) { const holder = new THREE.Group(); holder.position.set(x, y, z); holder.rotation.set(rx, ry, 0, 'YXZ'); parent.add(holder); const body = new THREE.Mesh(new THREE.BoxGeometry(w + bezel * 2, h + bezel * 2, .05), new THREE.MeshStandardMaterial({ color: INK, roughness: .32 })); body.material.name = 'Schoolz_bezel'; body.position.z = -.03; body.castShadow = true; holder.add(body); const mesh = new THREE.Mesh(screenGeometry(w, h), new THREE.MeshBasicMaterial({ color: '#d9d9d9' })); mesh.name = 'SchoolzScreen'; holder.add(mesh); shown.push(live.add(mesh, show, href)); return holder; }
   const base = (c, w, h) => { c.textBaseline = 'alphabetic'; const g = c.createLinearGradient(0, 0, w, h); g.addColorStop(0, '#F2EBFF'); g.addColorStop(.45, CREAM); g.addColorStop(1, '#FFD9B8'); c.fillStyle = g; c.fillRect(0, 0, w, h); };
   const button = (c, text, x, y, size, fill = ORANGE, ink = '#fff') => { type(c, 600, size); const w = c.measureText(text).width + size * 1.9, h = size * 2.05; card(c, x, y, w, h, { fill, r: h / 2, line: 4, drop: 6 }); c.fillStyle = ink; c.fillText(text, x + size * .95, y + size * 1.36); return w; };
-  const pictures = new Map(), picture = (src, ready) => { let p = pictures.get(src); if (!p) { p = { img: new Image(), ready: false, wait: [] }; p.img.onload = () => { p.ready = true; p.wait.splice(0).forEach(fn => fn()); }; p.img.src = src; pictures.set(src, p); } if (!p.ready) p.wait.push(ready); return p; };
   const browser = (c, x, y, w, h, scroll, invalidate) => { card(c, x, y, w, h, { r: 20 }); c.save(); rounded(c, x + 3, y + 3, w - 6, h - 6, 17); c.clip(); c.fillStyle = '#efe6d8'; c.fillRect(x, y, w, 34); [ROSE, BUTTER, MINT].forEach((tone, i) => { c.fillStyle = tone; c.beginPath(); c.arc(x + 24 + i * 20, y + 19, 6, 0, 7); c.fill(); }); const shot = picture('/images/products/schoolz-desktop.webp', invalidate); if (shot.ready) { const s = w / shot.img.width; c.beginPath(); c.rect(x, y + 34, w, h - 34); c.clip(); c.drawImage(shot.img, x, y + 34 - scroll * Math.max(0, shot.img.height * s - h + 34), w, shot.img.height * s); } c.restore(); };
   const phone = (c, x, y, w, h, scroll, invalidate) => { card(c, x, y, w, h, { fill: INK, r: w * .15 }); c.save(); rounded(c, x + w * .045, y + w * .045, w * .91, h - w * .09, w * .11); c.clip(); c.fillStyle = CREAM; c.fillRect(x, y, w, h); const shot = picture('/images/products/schoolz-mobile.webp', invalidate); if (shot.ready) { const s = w * .91 / shot.img.width; c.drawImage(shot.img, x + w * .045, y + w * .045 - scroll * Math.max(0, shot.img.height * s - h + w * .09), w * .91, shot.img.height * s); } c.restore(); c.fillStyle = INK; rounded(c, x + w * .36, y + w * .07, w * .28, w * .055, 20); c.fill(); };
 
@@ -120,7 +103,7 @@ export function createSchoolz(scene, { live, low = false } = {}) {
   const table = (x, z) => { put(2.0, .1, 1.1, x, .86, z, '#fffdf8', { material: satin, bevel: .03 }); put(2.06, .05, 1.16, x, .80, z, INK, { material: satin }); for (const dx of [-.86, .86]) for (const dz of [-.42, .42]) shape(new THREE.CylinderGeometry(.045, .03, .8, 14), x + dx, .4, z + dz, ORANGE, { material: satin }); put(1.72, .05, .84, x, .3, z, BUTTER, { material: satin }); };
   const [first, second] = SCHOOLZ_PLAN.tables; table(first.x, first.z); table(second.x, second.z);
   screen(.98, .64, first.x - .36, 1.30, first.z + .02, .12, live.site('SCHOOLZ'), `${SITE}/website-mobile-app`, { rx: -.12, bezel: .03 }); put(.98, .03, .62, first.x - .36, .925, first.z + .22, '#cfd3d8', { material: metal, ry: .12 }); put(.1, .4, .1, first.x - .36, 1.05, first.z - .07, INK, { material: satin });
-  { const holder = new THREE.Group(); holder.position.set(first.x + .56, 0, first.z + .08); holder.rotation.y = -.16; group.add(holder); const shell = new THREE.Mesh(extrude((() => { const s = new THREE.Shape(), w = .235, h = .5, r = .07; s.moveTo(-w + r, -h); s.lineTo(w - r, -h); s.absarc(w - r, -h + r, r, -Math.PI / 2, 0); s.lineTo(w, h - r); s.absarc(w - r, h - r, r, 0, Math.PI / 2); s.lineTo(-w + r, h); s.absarc(-w + r, h - r, r, Math.PI / 2, Math.PI); s.lineTo(-w, -h + r); s.absarc(-w + r, -h + r, r, Math.PI, Math.PI * 1.5); return s; })(), .04, .008), new THREE.MeshStandardMaterial({ color: INK, roughness: .25, metalness: .3 })); shell.material.name = 'Schoolz_phone'; shell.position.set(0, 1.46, -.05); shell.castShadow = true; holder.add(shell); const face2 = new THREE.Mesh(new THREE.PlaneGeometry(.435, .94), new THREE.MeshBasicMaterial({ color: '#d9d9d9' })); face2.position.set(0, 1.46, .001); holder.add(face2); shown.push(live.add(face2, { slides: 1, seconds: 10, draw(c, w, h, _i, t, _n, s) { c.fillStyle = CREAM; c.fillRect(0, 0, w, h); const shot = picture('/images/products/schoolz-mobile.webp', s.invalidate); if (shot.ready) { const k = w / shot.img.width, room = Math.max(0, shot.img.height * k - h); c.drawImage(shot.img, 0, -room * ease((t - 1.5) / 5), w, shot.img.height * k); } } }, `${SITE}/website-mobile-app#app`)); put(.3, .06, .22, first.x + .56, .94, first.z + .05, INK, { material: satin, ry: -.16 }); }
+  standPhone(first.x + .56, first.z + .08, -.16, { slides: 1, seconds: 10, draw(c, w, h, _i, t, _n, s) { c.fillStyle = CREAM; c.fillRect(0, 0, w, h); const shot = picture('/images/products/schoolz-mobile.webp', s.invalidate); if (shot.ready) { const k = w / shot.img.width, room = Math.max(0, shot.img.height * k - h); c.drawImage(shot.img, 0, -room * ease((t - 1.5) / 5), w, shot.img.height * k); } } }, `${SITE}/website-mobile-app#app`); put(.3, .06, .22, first.x + .56, .94, first.z + .05, INK, { material: satin, ry: -.16 });
   const tag = (text, x, y, z, w = .9) => panel(art(720, 130, (c, W, H) => { card(c, 8, 8, W - 16, H - 28, { fill: BUTTER, r: 40, line: 6, drop: 8 }); c.fillStyle = INK; type(c, 600, 52); c.textAlign = 'center'; c.fillText(text, W / 2, 76); }, { transparent: true }), w, w * 130 / 720, x, y, z);
   tag('One update, both places', first.x, .62, first.z + .592, 1.35); tag('Six designs to start from', second.x, .62, second.z + .592, 1.35);
   const DESIGNS = [
@@ -167,12 +150,13 @@ export function createSchoolz(scene, { live, low = false } = {}) {
   batch.flush('Schoolz'); facade.flush('SchoolzFront');
   const lamp = low ? null : new THREE.PointLight('#fff8ee', 15, 15, 1.8); if (lamp) { lamp.position.set(cx, 3.2, -6.4); group.add(lamp); }
   const host = character({ role: 'staff', variant: 'jay', height: 1.8 }); host.group.position.set(d.x + .72, 0, d.z - .95); group.add(host.group);
-  const ready = new FontFace('Fredoka', 'url(/fonts/fredoka-latin.woff2)', { weight: '300 700' }).load().then(font => { document.fonts.add(font); repaint.forEach(fn => fn()); shown.forEach(item => item?.invalidate()); }).catch(() => {});
+  const fredoka = new FontFace('Fredoka', 'url(/fonts/fredoka-latin.woff2)', { weight: '300 700' }).load();
+  const ready = lettered(fredoka.then(font => document.fonts.add(font)));
 
   const V = (x, y, z) => new THREE.Vector3(x, y, z), link = path => ({ href: `${SITE}${path}`, external: true, zone: 'schoolz' });
   return {
     group, front, ready, characters: [host], lamp,
-    room: { name: 'schoolz', gain: .8, position: V(cx, 2.1, -5.6), collect(add) { group.traverse(o => { const m = o.material; if (o.isMesh && m && !Array.isArray(m) && m.isMeshStandardMaterial && !m.transparent) add(m); }); } },
+    room: lightRoom(.8, V(cx, 2.1, -5.6)),
     stations: [
       { id: 'schoolz', label: 'Visit schoolz.me', ...link('/'), zone: undefined, outside: true, anchor: V(cx, 2.7, .35), position: V(cx, 0, 1.6), radius: 3.2 },
       { id: 'schoolz-platform', label: 'Website & mobile app', ...link('/website-mobile-app'), anchor: V(x0 + .2, 1.12, -5.7), position: V(9.6, 0, -5.7), radius: 2.9 },

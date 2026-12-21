@@ -5,7 +5,7 @@ export function mountTheme(){
   const apply=theme=>{
     const dark=theme==='dark';
     document.documentElement.dataset.siteTheme=dark?'dark':'day';
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content',dark?'#19161c':'#edcdb9');
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content',dark?'#2B211A':'#F5EEE2');
     if(button){
       button.setAttribute('aria-label',dark?'Switch to daylight mode':'Switch to dark mode');
       button.setAttribute('title',dark?'Switch to daylight mode':'Switch to dark mode');

@@ -49,3 +49,10 @@ test('the shop next door is its own area, with an open door',()=>{
   assert.equal(zoneAt(12.3,-5),'schoolz');assert.equal(zoneAt(0,-5),'store');assert.equal(zoneAt(12.3,3),'sidewalk');
   assert.equal(canStand(12.3,0),true);assert.equal(canStand(9,0),false);
 });
+
+test('the shop on the other side is its own area, with an open door and no way through the wall',()=>{
+  assert.equal(zoneAt(-12.4,-5),'staffy');assert.equal(zoneAt(-12.4,3),'sidewalk');assert.equal(zoneAt(-6,-5),'store');
+  assert.equal(canStand(-12.4,0),true);assert.equal(canStand(-9.3,0),false);assert.equal(canStand(-7.2,-5),false);assert.equal(canStand(-12.4,-15.2),false);
+  const inside=findPath({x:2.8,z:5.6},{x:-12.4,z:-9});assert.ok(inside.length>1);assert.ok(inside.every(p=>canStand(p.x,p.z)));
+  for(const station of ['staffy','staffyDoor'])assert.ok(canStand(destinations[station].x,destinations[station].z),station);
+});

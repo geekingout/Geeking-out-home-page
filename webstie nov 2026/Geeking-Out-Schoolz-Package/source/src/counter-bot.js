@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { INK, ORANGE, PAPER, DISPLAY, drawMark } from './brand.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
 // A small, clearly nonhuman companion for the front counter, facing +Z.
@@ -13,11 +14,11 @@ export function createCounterBot({ name = '' } = {}) {
   group.add(body);
   group.userData.assetReady = true;
   group.userData.assetKey = 'geekingout-counter-bot';
-  const peach = new THREE.MeshStandardMaterial({name:'CounterBot_OrangeHousing',color:'#ff5a1f',roughness:.5,metalness:0});
-  const faceMaterial = new THREE.MeshStandardMaterial({name:'CounterBot_OpenFace',color:'#ffa877',roughness:.7,metalness:0});
-  const orange = new THREE.MeshStandardMaterial({name:'CounterBot_DeepOrange',color:'#c9441a',roughness:.55,metalness:0});
-  const ink = new THREE.MeshStandardMaterial({name:'CounterBot_Expression',color:'#30343d',roughness:.8,metalness:0});
-  const glow = new THREE.MeshStandardMaterial({name:'CounterBot_HoverAccent',color:'#ff5a1f',emissive:'#ff5a1f',emissiveIntensity:.12,roughness:.7,metalness:0});
+  const peach = new THREE.MeshStandardMaterial({name:'CounterBot_OrangeHousing',color:ORANGE,roughness:.5,metalness:0});
+  const faceMaterial = new THREE.MeshStandardMaterial({name:'CounterBot_OpenFace',color:'#FFB27F',roughness:.7,metalness:0});
+  const orange = new THREE.MeshStandardMaterial({name:'CounterBot_DeepOrange',color:'#C24A10',roughness:.55,metalness:0});
+  const ink = new THREE.MeshStandardMaterial({name:'CounterBot_Expression',color:INK,roughness:.8,metalness:0});
+  const glow = new THREE.MeshStandardMaterial({name:'CounterBot_HoverAccent',color:ORANGE,emissive:ORANGE,emissiveIntensity:.12,roughness:.7,metalness:0});
 
   const add = (name, geometry, material, x, y, z) => {
     const mesh = new THREE.Mesh(geometry, material);
@@ -57,16 +58,16 @@ export function createCounterBot({ name = '' } = {}) {
   for (const smileX of [-.068,.068]) add('CounterBot_SmileRoundEnd',new THREE.SphereGeometry(.006,12,8),ink,smileX,-.028,.151);
 
   if (name) {
-    // Name badge: cream tag, dark lettering, the g/ mark in brand orange.
-    const badge = new THREE.MeshStandardMaterial({name:'CounterBot_NameBadge',color:'#f7f0dd',roughness:.6,metalness:0});
+    // Name badge: paper tag, ink lettering, the GO mark.
+    const badge = new THREE.MeshStandardMaterial({name:'CounterBot_NameBadge',color:PAPER,roughness:.6,metalness:0});
     add('CounterBot_NameBadge',new RoundedBoxGeometry(.235,.056,.012,3,.012),badge,0,-.147,.123);
     if (typeof document !== 'undefined') {
       const canvas=document.createElement('canvas');canvas.width=512;canvas.height=122;
       const context=canvas.getContext('2d');
       if (context) {
-        context.textBaseline='middle';context.font='700 70px monospace';context.fillStyle='#e84d17';context.fillText('g/',26,64);
-        context.font='700 74px "Barlow Condensed", "Arial Narrow", Arial, sans-serif';context.fillStyle='#131714';context.textAlign='center';
-        context.fillText(name.toUpperCase(),300,66,370);
+        drawMark(context,24,34,54);context.textBaseline='middle';
+        context.font=`400 68px ${DISPLAY}`;context.fillStyle=INK;context.textAlign='center';
+        context.fillText(name.toUpperCase(),326,64,330);
         const map=new THREE.CanvasTexture(canvas);map.colorSpace=THREE.SRGBColorSpace;map.anisotropy=4;
         add('CounterBot_NameText',new THREE.PlaneGeometry(.222,.053),new THREE.MeshBasicMaterial({map,transparent:true,depthWrite:false,toneMapped:false}),0,-.147,.1305);
       }

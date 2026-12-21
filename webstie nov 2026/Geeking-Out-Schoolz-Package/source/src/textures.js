@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { INK, CREAM, PAPER, PANEL, ORANGE, LABEL, MUTED, DISPLAY, TEXT, MONO, drawMark } from './brand.js';
 
 let seed = 1729;
 const surfaceChannels = new WeakMap();
@@ -134,42 +135,42 @@ export function pavementTexture() {
 
 export function screenTexture(kind='automation',phase=-1) {
   return canvasTexture(1024,640,(c,w,h)=>{
-    c.fillStyle='#242429';c.fillRect(0,0,w,h);
-    c.fillStyle='#ff6d32';c.font='bold 35px Arial';c.fillText('g/',46,65);
-    c.fillStyle='#cbb28c';c.font='bold 22px Arial';c.fillText(kind==='automation'?'AUTOMATION & AGENTS':kind==='code'?'BUILD SOMETHING GOOD.':kind==='schoolz'?'SCHOOLZ':'LOOMINO.AI',112,61);
-    c.fillStyle='#535158';c.fillRect(40,90,944,2);
+    c.fillStyle=CREAM;c.fillRect(0,0,w,h);
+    drawMark(c,46,36,30);
+    c.fillStyle=INK;c.font=`400 24px ${DISPLAY}`;c.fillText(kind==='automation'?'AUTOMATION & AGENTS':kind==='code'?'BUILD SOMETHING GOOD.':kind==='schoolz'?'SCHOOLZ':'LOOMINO.AI',126,61);
+    c.fillStyle='#D8CBB6';c.fillRect(40,90,944,2);
     if(kind==='automation'){
-      c.fillStyle='#c9bfaf';c.font='18px Arial';c.fillText('FROM A CUSTOMER REQUEST TO A CLEAR NEXT STEP.',46,140);
+      c.fillStyle=MUTED;c.font=`500 18px ${TEXT}`;c.fillText('FROM A CUSTOMER REQUEST TO A CLEAR NEXT STEP.',46,140);
       const labels=['REQUEST','ORGANIZE','REVIEW','READY'];
       labels.forEach((label,i)=>{
         const x=48+i*244,active=phase>=i;
-        c.fillStyle=active?'#e96c37':'#424146';c.beginPath();c.roundRect(x,215,204,160,12);c.fill();
-        c.fillStyle=active?'#242429':'#b7afa0';c.font='bold 40px Arial';c.fillText(phase>i?'✓':String(i+1).padStart(2,'0'),x+28,278);
-        c.font='bold 15px Arial';c.fillText(label,x+25,339);
-        if(i<3){c.fillStyle='#bfb9a8';c.font='26px Arial';c.fillText('→',x+214,308)}
+        c.fillStyle=active?ORANGE:PANEL;c.beginPath();c.roundRect(x,215,204,160,12);c.fill();
+        c.fillStyle=active?INK:MUTED;c.font=`400 37px ${DISPLAY}`;c.fillText(phase>i?'✓':String(i+1).padStart(2,'0'),x+28,278);
+        c.font=`400 14px ${DISPLAY}`;c.fillText(label,x+25,339);
+        if(i<3){c.fillStyle=MUTED;c.font=`500 26px ${TEXT}`;c.fillText('→',x+214,308)}
       });
-      c.fillStyle='#cbb28c';c.font='bold 33px Arial';c.fillText(phase===3?'READY FOR THE HUMAN TOUCH.':'LESS BUSYWORK. MORE POSSIBILITY.',46,465);
-      c.fillStyle='#b3aa9b';c.font='19px Arial';c.fillText('ILLUSTRATIVE DEMO  /  GO-001',46,562);
+      c.fillStyle=INK;c.font=`400 30px ${DISPLAY}`;c.fillText(phase===3?'READY FOR THE HUMAN TOUCH.':'LESS BUSYWORK. MORE POSSIBILITY.',46,465);
+      c.fillStyle=MUTED;c.font=`500 19px ${TEXT}`;c.fillText('ILLUSTRATIVE DEMO  /  GO-001',46,562);
     }else if(kind==='code'){
       const lines=['const idea = await discover();','','const project = {','  strategy: "make it useful",','  design: "make it human",','  build: "make it work",','};','','await team.ship(project);'];
-      lines.forEach((line,i)=>{c.font='23px monospace';c.fillStyle='#78716b';c.fillText(String(i+1).padStart(2,'0'),40,152+i*43);c.fillStyle=i%3===0?'#e9a071':'#c7bba7';c.fillText(line,100,152+i*43)})
+      lines.forEach((line,i)=>{c.font=`500 22px ${MONO}`;c.fillStyle=MUTED;c.fillText(String(i+1).padStart(2,'0'),40,152+i*43);c.fillStyle=i%3===0?LABEL:INK;c.fillText(line,100,152+i*43)})
     }else{
-      c.fillStyle='#2b2a2e';c.fillRect(45,130,934,445);
-      c.fillStyle='#202024';c.fillRect(45,130,210,445);
-      ['Overview','Your workspace','Projects','Your team','Settings'].forEach((t,i)=>{c.fillStyle=i===0?'#f1854b':'#afa08c';c.font='19px Arial';c.fillText(t,66,179+i*62)});
-      c.fillStyle='#cbb28c';c.font='bold 31px Arial';c.fillText('Good things are taking shape.',290,194);
-      for(let i=0;i<3;i++){c.fillStyle=['#3f3e43','#554333','#4a4643'][i];c.fillRect(290+i*220,235,195,110);c.fillStyle='#c7b08a';c.font='bold 20px Arial';c.fillText(['BUILD','CREATE','EXPLORE'][i],310+i*220,280)}
-      for(let i=0;i<5;i++){c.fillStyle='#5b5550';c.fillRect(290,385+i*32,620-i*60,13)}
+      c.fillStyle=PAPER;c.fillRect(45,130,934,445);
+      c.fillStyle=PANEL;c.fillRect(45,130,210,445);
+      ['Overview','Your workspace','Projects','Your team','Settings'].forEach((t,i)=>{c.fillStyle=i===0?LABEL:MUTED;c.font=`500 19px ${TEXT}`;c.fillText(t,66,179+i*62)});
+      c.fillStyle=INK;c.font=`400 29px ${DISPLAY}`;c.fillText('Good things are taking shape.',290,194);
+      for(let i=0;i<3;i++){c.fillStyle=[PANEL,'#F7C59E',PANEL][i];c.fillRect(290+i*220,235,195,110);c.fillStyle=INK;c.font=`400 18px ${DISPLAY}`;c.fillText(['BUILD','CREATE','EXPLORE'][i],310+i*220,280)}
+      for(let i=0;i<5;i++){c.fillStyle='#D8CBB6';c.fillRect(290,385+i*32,620-i*60,13)}
     }
   });
 }
 
-export function labelTexture(text, { background='#242429', color='#cbb28c', sub='', width=1024, height=256, size=88, align='center' }={}) {
+export function labelTexture(text, { background=CREAM, color=INK, sub='', width=1024, height=256, size=88, align='center' }={}) {
   return canvasTexture(width,height,(c,w,h)=>{
     c.fillStyle=background;c.fillRect(0,0,w,h);
-    c.fillStyle=color;c.textAlign=align;c.textBaseline='middle';c.font=`700 ${size}px "Barlow Condensed", "Arial Narrow", Arial`;
+    c.fillStyle=color;c.textAlign=align;c.textBaseline='middle';c.font=`400 ${Math.round(size*.86)}px ${DISPLAY}`;
     c.fillText(text,align==='center'?w/2:40,sub?h*.4:h*.51,w-65);
-    if(sub){c.font='500 26px Barlow, Arial';c.fillStyle=color;c.globalAlpha=.8;c.fillText(sub,align==='center'?w/2:40,h*.76,w-65)}
+    if(sub){c.font=`500 26px ${TEXT}`;c.fillStyle=color;c.globalAlpha=.8;c.fillText(sub,align==='center'?w/2:40,h*.76,w-65)}
   });
 }
 

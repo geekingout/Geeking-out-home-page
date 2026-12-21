@@ -19,6 +19,10 @@ export const FAR = { minZ: -64, maxZ: 88 };
 
 /** The Schoolz shop, next door: x, back wall and doorway. */
 export const SCHOOLZ = { x0: 7.55, x1: 17.05, back: -15.4, doorX0: 11.35, doorX1: 13.25 };
+/** The Staffy shop, on the other side, laid out as its mirror image. */
+export const STAFFY = { x0: -17.3, x1: -7.55, back: -15.4, doorX0: -13.375, doorX1: -11.475 };
+/** What stands against the Staffy walls: a pair of speakers and a wall of tapes. */
+export const STAFFY_EXTRAS = { speakers: [{ x: -16.55, z: -14.75 }, { x: -8.3, z: -14.75 }], shelves: [{ x: -7.84, z: -11.9, w: 2.7, d: .34 }] };
 /** What stands against the Schoolz walls: two giant pencils and a run of lockers. */
 export const SCHOOLZ_EXTRAS = { pencils: [{ x: 8.05, z: -11.3 }, { x: 16.55, z: -14.6 }], lockers: [{ x: 16.8, z: -11.6, w: 2.6, d: .42 }] };
 
@@ -26,7 +30,6 @@ export const SCHOOLZ_EXTRAS = { pencils: [{ x: 8.05, z: -11.3 }, { x: 16.55, z: 
 // w: width along the street · floors above the shop · brick: a material in city/materials.js
 export const NORTH = [
   { x0: -30, x1: -17.6, floors: 4, brick: 'brickTan', shop: 'coffee', sides: ['-x'], trim: 'stone', escape: false },
-  { x0: -17.6, x1: -7.25, floors: 3, brick: 'brickDark', shop: 'books', trim: 'iron', escape: true },
   { x0: 17.25, x1: 30, floors: 5, brick: 'brickPale', shop: 'market', sides: ['+x'], trim: 'stone' },
   { x0: 48, x1: 61, floors: 5, brick: 'brickRed', shop: 'pharmacy', sides: ['-x'], trim: 'stone' },
   { x0: 61, x1: 70, floors: 3, brick: 'brickBrown', shop: 'barber', trim: 'iron', escape: true },
@@ -51,7 +54,7 @@ export const DEPTH = 15;
 
 // ── Street furniture (x, z) ─────────────────────────────────────────────────
 export const TREES = [
-  [-25.4, 5.3], [-15.2, 5.3], [-9.2, 5.3], [20.6, 5.3], [27, 5.3],
+  [-25.4, 5.3], [-17.2, 5.3], [-8.2, 5.3], [20.6, 5.3], [27, 5.3],
   [-24, 19.5], [-14, 19.5], [-5.5, 19.5], [9, 19.5], [19, 19.5],
   [54, 5.3], [64, 5.3], [74, 5.3], [84, 5.3], [94, 5.3],
   [57, 19.5], [66.5, 19.5], [77, 19.5], [88, 19.5],
@@ -61,21 +64,21 @@ export const LAMPS = [
   [-20.4, 5.9], [17.9, 5.9], [-9.8, 18.9], [14, 18.9], [59, 5.9], [79, 5.9], [71, 18.9], [92, 18.9],
   [-44.6, 12], [114.6, 12], [-33.4, -20], [33.4, -20], [33.4, 44], [44.6, 44],
 ];
-export const HYDRANTS = [[-12.2, 5.7], [24, 5.7], [51.4, 19], [90, 5.7]];
+export const HYDRANTS = [[-9.9, 5.7], [24, 5.7], [51.4, 19], [90, 5.7]];
 export const CANS = [[-28.6, 5.6], [28.6, 5.6], [-28.6, 19.2], [28.6, 19.2], [49.4, 5.6], [98.6, 19.2]];
 export const BENCHES = [[-22.8, 5.45, 0], [87, 5.45, 0], [-22, 22.6, Math.PI], [96.4, 22.6, Math.PI]];
 export const CAFE = [[-27.6, 2.1], [-24.6, 2.3], [-21.4, 2.1]];
-export const PLANTERS = [[-17.6, .55], [-8.4, .55], [18.3, .55], [29, .55], [49.2, .55], [69.6, .55]];
-export const BIKES = [[-13.4, 5.75, .1], [23, 5.75, .12], [66.4, 5.7, -.1]];
+export const PLANTERS = [[18.3, .55], [29, .55], [49.2, .55], [69.6, .55]];
+export const BIKES = [[-15.2, 5.75, .1], [23, 5.75, .12], [66.4, 5.7, -.1]];
 export const UTILITY = [[-29.1, -6, Math.PI / 2], [30.9, -7, -Math.PI / 2], [60.4, 19, 0]];
 // A corner newsstand-size kiosk and the subway stairs.
 export const SUBWAY = { x0: 22.4, x1: 27.9, z0: 20.3, z1: 21.9 };
 export const FOOD_CART = { x0: 49.6, x1: 52.6, z0: 21, z1: 22.7 };
 export const SHELTER = { x0: 81.2, x1: 85.2, z0: 18.9, z1: 20.4 };
 
-// Parked cars: [x, lane, model, paint]. Nothing parks in front of the two shops' doors.
+// Parked cars: [x, lane, model, paint]. Nothing parks in front of the three shops' doors.
 export const PARKED = [
-  [-26, 'n', 'sedan', '#7e8790'], [-20.2, 'n', 'suv', '#23272d'], [-14.4, 'n', 'sedan', '#7c1f22'],
+  [-26, 'n', 'sedan', '#7e8790'], [-20.2, 'n', 'suv', '#23272d'],
   [22.4, 'n', 'suv', '#dfe2e4'], [-25.4, 's', 'suv', '#33475f'], [-19.6, 's', 'sedan', '#c9ccce'], [-13.6, 's', 'tarp', ''],
   [-7.6, 's', 'sedan', '#20242a'], [-1.4, 's', 'coupe', '#0d5a3c'], [10.8, 's', 'suv', '#6d2a22'], [17, 's', 'sedan', '#4c6a86'],
   [56, 'n', 'sedan', '#b9bcbf'], [62, 'n', 'suv', '#1f2f45'], [68.2, 'n', 'sedan', '#2b2e33'], [80.6, 'n', 'coupe', '#8d1414'], [92.4, 'n', 'sedan', '#8b8f8a'],
@@ -87,17 +90,18 @@ export const parkedRect = ([x, lane, model]) => {
   return { x0: x - length / 2, x1: x + length / 2, z0: z - width / 2, z1: z + width / 2 };
 };
 
-// ── Walking obstacles outside the two shops ─────────────────────────────────
+// ── Walking obstacles outside the three shops ─────────────────────────────────
 const rect = (x0, x1, z0, z1, id) => ({ minX: x0, maxX: x1, minZ: z0, maxZ: z1, ...(id ? { id } : {}) });
 const post = ([x, z], r = .22) => rect(x - r, x + r, z - r, z + r);
 const stoops = SOUTH.filter(lot => lot.stoop).map(lot => rect(lot.x1 - 3, lot.x1 - .7, STREET.southWall - 2, STREET.southWall));
 // Sandwich boards outside the shops that would have one: [x, z, turn].
-export const BOARDS = [...NORTH.filter(lot => ['coffee', 'books', 'ramen', 'wine'].includes(lot.shop)).map(lot => [lot.x1 - 1.4, 1.5, .35]), ...SOUTH.filter(lot => ['pizza', 'flowers', 'bagels'].includes(lot.shop)).map(lot => [lot.x0 + 1.4, STREET.southWall - 1.3, Math.PI + .3])];
+export const BOARDS = [...NORTH.filter(lot => ['coffee', 'ramen', 'wine'].includes(lot.shop)).map(lot => [lot.x1 - 1.4, 1.5, .35]), ...SOUTH.filter(lot => ['pizza', 'flowers', 'bagels'].includes(lot.shop)).map(lot => [lot.x0 + 1.4, STREET.southWall - 1.3, Math.PI + .3])];
 export const cityObstacles = [
   ...SCHOOLZ_EXTRAS.pencils.map(({ x, z }) => post([x, z], .2)), ...SCHOOLZ_EXTRAS.lockers.map(({ x, z, w, d }) => rect(x - d / 2, x + d / 2, z - w / 2, z + w / 2)),
+  ...STAFFY_EXTRAS.speakers.map(({ x, z }) => rect(x - .43, x + .43, z - .31, z + .31)), ...STAFFY_EXTRAS.shelves.map(({ x, z, w, d }) => rect(x - d / 2, x + d / 2, z - w / 2, z + w / 2)),
   ...BOARDS.map(([x, z]) => rect(x - .32, x + .32, z - .28, z + .28)),
   // The two street walls, block by block. The shops' own walls are in navigation.js.
-  rect(-30, -7.35, FAR.minZ, 0), rect(17.05, 30, FAR.minZ, 0), rect(48, 100, FAR.minZ, 0),
+  rect(-30, STAFFY.x0, FAR.minZ, 0), rect(STAFFY.x0, -7.35, FAR.minZ, STAFFY.back), rect(17.05, 30, FAR.minZ, 0), rect(48, 100, FAR.minZ, 0),
   rect(-7.35, 17.6, FAR.minZ, -20.4), rect(7.35, 17.6, -20.4, SCHOOLZ.back),
   rect(-30, 30, STREET.southWall, FAR.maxZ), rect(48, 100, STREET.southWall, FAR.maxZ),
   ...stoops,

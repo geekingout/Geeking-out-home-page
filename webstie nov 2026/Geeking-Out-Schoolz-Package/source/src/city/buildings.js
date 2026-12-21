@@ -255,11 +255,12 @@ export function createBuildings(scene, batch, M, { low = false } = {}) {
   // ── The street ─────────────────────────────────────────────────────────────
   for (const lot of NORTH) lotBuilding(lot, '+z', -DEPTH, STREET.northWall);
   for (const lot of SOUTH) lotBuilding(lot, '-z', STREET.southWall, STREET.southWall + DEPTH);
-  // The two shops one can walk into bring their own ground floors.
+  // The three shops one can walk into bring their own ground floors.
   lotBuilding({ x0: -7.25, x1: 7.25, floors: 3, brick: 'brickRed', trim: 'iron', cornice: '#2f3237', tint: '#ffffff' }, '+z', -20.4, 0, { solid: false, base: 4.82 });
-  fireEscape(front('+z', -7.25, 7.25, -20.4, 0), 10.9, 3, 4.82);
+  fireEscape(front('+z', -7.25, 7.25, -20.4, 0), 12.4, 3, 4.82); // clear of the raised sign
   lotBuilding({ x0: 7.25, x1: 17.25, floors: 4, brick: 'brickTan', trim: 'stone', cornice: '#8b8272', tint: '#fff3e6' }, '+z', -DEPTH, 0, { solid: false, base: 4.82 });
-  for (const [x0, x1, back, top] of [[-7.25, 7.25, -20.4, 15.6], [7.25, 17.25, -DEPTH, 18.9]]) batch.add(box(x1 - x0, top - 4.82, -back - 1, 0), M.tar, { matrix: new THREE.Matrix4().makeTranslation((x0 + x1) / 2, (top + 4.82) / 2, (back - 1) / 2), tint: '#5f574f' });
+  lotBuilding({ x0: -17.6, x1: -7.25, floors: 3, brick: 'brickPale', trim: 'stone', cornice: '#e4ddcc', tint: '#fff8ea' }, '+z', -DEPTH, 0, { solid: false, base: 4.88 });
+  for (const [x0, x1, back, top] of [[-17.6, -7.25, -DEPTH, 15.6], [-7.25, 7.25, -20.4, 15.6], [7.25, 17.25, -DEPTH, 18.9]]) batch.add(box(x1 - x0, top - 4.82, -back - 1, 0), M.tar, { matrix: new THREE.Matrix4().makeTranslation((x0 + x1) / 2, (top + 4.82) / 2, (back - 1) / 2), tint: '#5f574f' });
 
   // ── Up and down the avenues ────────────────────────────────────────────────
   const names = Object.keys(SHOPS), bricks = ['brickRed', 'brickTan', 'brickBrown', 'brickPale', 'brickDark', 'limestone'];
@@ -267,7 +268,7 @@ export function createBuildings(scene, batch, M, { low = false } = {}) {
   const filler = (x0, x1, z0, z1, face, detail, floors) => lotBuilding({ x0, x1, floors: floors || 4 + Math.floor(random() * 4), brick: bricks[next % bricks.length], shop: names[(next++ * 5 + 3) % names.length], trim: next % 3 ? 'stone' : 'iron' }, face, z0, z1, { detail });
   const north = [[-DEPTH, -28], [-28, -44], [-44, FAR.minZ]], south = [[STREET.southWall + DEPTH, 52], [52, 70], [70, FAR.maxZ]];
   for (const [x, face] of [[-30, '-x'], [30, '+x'], [48, '-x'], [100, '+x']]) for (const [i, [a, b]] of [...north, ...south].entries()) {
-    const z0 = Math.min(a, b), z1 = Math.max(a, b), x0 = face === '-x' ? x : x - 14; filler(x0, x0 + 14, z0, z1, face, i % 3 === 0 && !low ? 1 : 0);
+    const z0 = Math.min(a, b), z1 = Math.max(a, b), x0 = face === '-x' ? x : x - 12; filler(x0, x0 + 12, z0, z1, face, i % 3 === 0 && !low ? 1 : 0); // 12 m deep: any more and they reach into the shops' back corners
   }
   // The street ends at an avenue on both sides: a taller corner closes each view.
   for (const [x0, face] of [[-62, '+x'], [118, '-x']]) { const cuts = [FAR.minZ, -40, -18, 1, 23, 41, 62, FAR.maxZ]; for (let i = 0; i < cuts.length - 1; i++) filler(x0, x0 + 14, cuts[i], cuts[i + 1], face, i > 1 && i < 5 && !low ? 1 : 0, i === 3 ? 9 : 5 + (i * 7) % 4); }

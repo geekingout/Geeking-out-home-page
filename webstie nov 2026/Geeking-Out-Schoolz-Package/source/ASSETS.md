@@ -65,3 +65,11 @@ Third-party pieces and their licences are listed in `public/city/CITY-ASSET-LICE
 ## The Schoolz shop next door (2026-12-21)
 
 `src/schoolz.js`. The front is the Schoolz logo built as a building; the mark, colours and Fredoka wordmark follow the Schoolz brand files. Fredoka is served locally with its SIL Open Font License (`public/fonts/Fredoka-OFL.txt`). All copy is schoolz.me's own published copy. No school or client is named, on purpose.
+
+## The Staffy shop on the other side (2026-12-21)
+
+`src/staffy.js`, on the same helpers as Schoolz (`src/shop-kit.js`). The front is the Staffy mark built as a building; the mark, palette and copy are staffy.io's own. The instruments, speakers and tapes are project-created geometry. Archivo, Staffy's typeface, loads from Google Fonts (SIL Open Font License), as Anton, Manrope and JetBrains Mono do on the rest of the site. The App Store is named in words only: Apple's badge artwork is not used.
+
+## Geeking Out's own signs (2026-12-21)
+
+`src/brand.js` holds the GO mark, the palette and the typefaces of geekingout.net for everything drawn on a canvas in the store: the storefront, the hanging seal, the desk, the screens, the robots and the Gohattan banners.

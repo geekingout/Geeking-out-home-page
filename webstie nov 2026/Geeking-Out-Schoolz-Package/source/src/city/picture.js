@@ -62,7 +62,7 @@ export function createPicture({ renderer, scene, camera, low, composed }) {
   // so new things join a few materials per frame, streets and facades first, at the pace the machine shows
   // it can take. Once the driver has them cached everything is in within a few frames.
   const waiting = [], known = new WeakSet([sky.mesh]), probed = [], pixel = new Uint8Array(4); let batchSize = 3, coreLeft = 0;
-  const CORE = /^City_(asphalt|sidewalk|curb|brick|stone|paint|room|shopRoom)|^Store_(black|steel|charcoal)|^Schoolz_front$/, NEXT = /^(City|Store|Schoolz)_(?!coupe)/;
+  const CORE = /^City_(asphalt|sidewalk|curb|brick|stone|paint|room|shopRoom)|^Store_(black|steel|charcoal)|^(Schoolz|Staffy)_front$/, NEXT = /^(City|Store|Schoolz|Staffy)_(?!coupe)/;
   const rank = name => CORE.test(name) ? 2 : NEXT.test(name) ? 1 : 0;
   /** Takes in whatever was added to the scene since the last call. */
   function admit() {

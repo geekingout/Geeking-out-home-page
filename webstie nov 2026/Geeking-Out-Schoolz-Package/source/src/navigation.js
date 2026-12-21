@@ -1,4 +1,4 @@
-import { OPEN, SCHOOLZ, cityObstacles } from './city/plan.js';
+import { OPEN, SCHOOLZ, STAFFY, cityObstacles } from './city/plan.js';
 
 export const PLAYER_RADIUS = 0.26;
 export const bounds = OPEN;
@@ -16,11 +16,18 @@ export const SCHOOLZ_PLAN = {
   sunny: { x: 14.6, z: -8.4 },
   reading: { x: 9.2, z: -8.3 },
 };
+// The Staffy shop's furniture (staffy.js draws it from these).
+export const STAFFY_PLAN = {
+  counter: { x: -12.425, z: -11.9, width: 3.6, depth: .95 },
+  tables: [{ x: -14.975, z: -3.5 }, { x: -9.875, z: -3.5 }],
+  booth: { x: -15.2, z: -9.7 },
+  guitar: { x: -15.57, z: -.95 }, drums: { x: -9.28, z: -.95 }, // on low stages behind the round windows
+};
 const around = ({ x, z }, w, d) => ({ minX: x - w / 2, maxX: x + w / 2, minZ: z - d / 2, maxZ: z + d / 2 });
 
 // Axis-aligned walking obstacles share dimensions with the visible architecture.
 export const obstacles = [
-  { minX: -7.35, maxX: -6.85, minZ: -20.4, maxZ: 0.25 },
+  { minX: STAFFY.x1, maxX: -6.85, minZ: -20.4, maxZ: 0.25 },
   { minX: 6.85, maxX: SCHOOLZ.x0, minZ: -20.4, maxZ: 0.25 },
   { minX: -7.35, maxX: 7.35, minZ: -20.4, maxZ: -19.65 },
   { minX: -7.35, maxX: -1.65, minZ: -0.22, maxZ: 0.22 },
@@ -49,6 +56,13 @@ export const obstacles = [
   ...SCHOOLZ_PLAN.tables.map(table => around(table, 2, 1.1)),
   around(SCHOOLZ_PLAN.sunny, .9, .8),
   around(SCHOOLZ_PLAN.reading, 1.9, 1.5),
+  // The Staffy shop: its front either side of the door, its furniture and its stages.
+  { minX: STAFFY.x0, maxX: STAFFY.doorX0, minZ: -.22, maxZ: .22 },
+  { minX: STAFFY.doorX1, maxX: STAFFY.x1, minZ: -.22, maxZ: .22 },
+  around(STAFFY_PLAN.counter, STAFFY_PLAN.counter.width, STAFFY_PLAN.counter.depth),
+  ...STAFFY_PLAN.tables.map(table => around(table, 2, 1.1)),
+  ...[STAFFY_PLAN.guitar, STAFFY_PLAN.drums].map(stage => around(stage, 2, 1.1)),
+  around(STAFFY_PLAN.booth, 1.1, 1.3),
   ...cityObstacles,
 ];
 
@@ -72,6 +86,7 @@ export function canStand(x, z, radius = PLAYER_RADIUS) {
 export function zoneAt(x, z) {
   if (z < .8 && z > -20.4 && x > -7.1 && x < 7.1) return z < -15.5 ? 'studio' : 'store';
   if (z < .5 && z > SCHOOLZ.back && x > SCHOOLZ.x0 && x < SCHOOLZ.x1) return 'schoolz';
+  if (z < .5 && z > STAFFY.back && x > STAFFY.x0 && x < STAFFY.x1) return 'staffy';
   return 'sidewalk';
 }
 
@@ -180,6 +195,8 @@ export const destinations = {
   arcade: { x: ARCADE_NOOK.standingX, z: ARCADE_NOOK.standingZ, lookX: -4.975, lookZ: ARCADE_NOOK.z },
   schoolz: { x: 12.3, z: -5.2, lookX: 12.3, lookZ: -12 },
   schoolzDoor: { x: 12.3, z: 2.4, lookX: 12.3, lookZ: -6 },
+  staffy: { x: -12.425, z: -5.2, lookX: -12.425, lookZ: -12 },
+  staffyDoor: { x: -12.425, z: 2.4, lookX: -12.425, lookZ: -6 },
   corner: { x: 38, z: 12, lookX: 48, lookZ: 4 },
   secondBlock: { x: 72, z: 3, lookX: 72, lookZ: 0 },
   acrossTheStreet: { x: 1.5, z: 21.4, lookX: 0, lookZ: 0 },
