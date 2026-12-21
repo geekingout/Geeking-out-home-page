@@ -412,4 +412,92 @@ export const CASE_STUDIES = [
     ],
     service: 'build', cta: 'Have an app for families in mind?', ctaText: 'We design and build iOS and Android apps, web platforms and internal tools in-house in New York City, and keep them running after launch.',
   },
+  // Our own AI agents (2026-12-21). Victor: "I need a new one for agents. do what you can to
+  // show our agents Olivia, Sunny, and the new front facing client website agent. don't show
+  // anything that compromises the business, specially since olivia handles our accounts but
+  // show the technical tech". Not a product card of its own in content.ts PRODUCTS, so it
+  // carries its own `product` (case-study-pages.js reads it) and the products page shows it
+  // after the eight products. Sources: SchoolzCMS docs/25-cms-agent.md (Sunny),
+  // planning/site-chat-pilot-spec.md (the website assistant, nothing built yet, so it is
+  // "in development" everywhere), the concierge's own code here, and the accounts
+  // dashboard's docs (Olivia's inbox).
+  // Left out on purpose, because they describe the business rather than the engineering:
+  // client and account names or counts, invoice amounts and stages, prices, costs and caps,
+  // internal addresses and URLs, how a reply address is formed, Olivia's follow-up
+  // schedule, and any weakness in a guard. The assistant's pilot sites are not named
+  // either: choosing them is still open.
+  {
+    name: 'AGENTS', title: 'Our AI agents', category: 'BusinessApplication', os: 'Web',
+    product: {
+      name: 'AGENTS', domain: 'geekingout.net', category: 'AI Agents',
+      outcome: 'Olivia, Sunny and a website assistant, built and run in-house',
+      desc: 'The agents we build for our own work. Olivia files our client email and greets visitors to this site, Sunny edits websites from a sentence, and a website assistant for our clients’ sites is in development. Each one hands over to a person when its job ends.',
+      links: [{ label: 'Ask Olivia', href: '/concierge/', internal: true }, { label: 'Meet Sunny', href: '/sunny/', internal: true }],
+    },
+    h1: 'Meet the agents that work beside our team.',
+    lead: 'Olivia runs our accounts inbox and greets visitors to this website. Sunny updates websites from a sentence. A third, the website assistant, is being built to answer families on our clients’ sites. We built all three ourselves, and each one knows where its job ends and a person’s begins.',
+    art: 'Three agent cards. Olivia files an email on the right account. Sunny drafts an alert and an event as cards, and a person applies them. The website assistant, in development, answers from the site’s own pages.',
+    glance: [['Our role', 'Design, engineering, prompts and running them'], ['The agents', 'Olivia, Sunny and the website assistant'], ['Built with', 'Claude, edge functions and the tools we already run'], ['The rule they share', 'A person approves what matters']],
+    challenge: {
+      title: 'Small requests all day, and no room for a wrong answer',
+      text: [
+        'Most of a day running websites is small requests: a new event, a staff change, a question about an invoice, a visitor asking what we do. Each one takes minutes. Together they crowd out the work that needs an engineer.',
+        'Handing that to AI only helps if it can be trusted. A client’s email filed under the wrong account, a website change nobody checked, or an answer a model made up would cost more than the time it saved. So before building any agent we wrote down what it may know, what it may do on its own, and when it has to stop and ask.',
+      ],
+    },
+    agents: {
+      title: 'Three agents, three jobs', intro: 'Each one is its own software, with its own model, its own data and its own limits.',
+      items: [
+        {
+          name: 'Olivia', role: 'Accounts and front desk', status: 'Live', icon: 'mail', tone: 'ink',
+          text: 'Olivia is our accounts representative. When a client emails her, the request lands as a task on the right account, and she lets them know the team has it. She drafts the emails we send clients and sends each account its invoice. On this website she is the guide in the corner.',
+          does: ['Files each client email as a task on the right account', 'Drafts client emails for a person to read and approve', 'Sends invoices from a template, with the saved PDF attached', 'Answers visitors’ questions about our services and products'],
+          limit: 'She never quotes a price, promises a date or guesses which account an email belongs to. Mail she can’t place waits for a person.',
+          runs: 'Gmail and Apps Script for the inbox, a React dashboard for approvals, and Claude Haiku behind the website guide.',
+          link: ['Ask Olivia', '/concierge/'],
+        },
+        {
+          name: 'Sunny', role: 'AI web developer in the CMS', status: 'Live', icon: 'sparkle', tone: 'orange',
+          text: 'Sunny lives inside the CMS behind the sites we build. Tell it what changed, typed or spoken, and it drafts the update as cards showing what is there now and what it will be. A person clicks Apply, and every change has an Undo.',
+          does: ['News, events, alerts, staff, menus, links and contact details', 'Places attached flyers, PDFs and photos where they belong', 'Writes up bigger jobs as a request to our developers, ready to send'],
+          limit: 'Nothing is written without a click. Sunny works with the signed-in person’s own permissions and never sees what visitors send through forms.',
+          runs: 'Claude Sonnet through a Vercel edge function, with every tool running in the editor’s own browser session.',
+          link: ['Meet Sunny', '/sunny/'],
+        },
+        {
+          name: 'Website assistant', role: 'For visitors to our clients’ sites', status: 'In development', icon: 'chat', tone: 'teal',
+          text: 'The website assistant is being built for our clients’ websites, starting with Schoolz. A family will ask a question in any language and get a short answer drawn only from what the site has published, with links to the pages it came from.',
+          does: ['Answer from the site’s own pages, news and calendar', 'Open the site’s own inquiry form inside the chat', 'Give the office’s phone and email when it doesn’t know'],
+          limit: 'It is designed never to ask for a child’s details, never to do schoolwork and never to invent a link: every link it shows will be built from the site’s own pages.',
+          runs: 'Claude through an edge function, reading only what the site already shows the public.',
+        },
+      ],
+    },
+    how: {
+      title: 'The rules all three share', intro: 'Three different pieces of software, built on the same decisions.',
+      items: [
+        ['The agent proposes, a person decides', 'Sunny’s changes are cards someone applies, and in Sunny deleting anything takes its own click. Olivia’s emails to clients are drafts someone approves; only her short note that a request arrived goes out on its own.'],
+        ['It only knows what it is given', 'Sunny reads with the signed-in editor’s permissions, so it can do nothing they couldn’t. The website assistant will read only what the site already shows the public, so it can’t repeat anything a visitor couldn’t find. Olivia’s guide knows the facts this website publishes.'],
+        ['The server owns the prompt', 'For Sunny and both website chats, the browser sends only the conversation. The instructions, model, tools and limits live on the server, and a request can’t change them, so nobody can turn one of our agents into a free general-purpose chatbot.'],
+        ['Limits that fail closed', 'Sunny and the website guide each have a usage limit, and the website assistant will too. If the limit can’t be checked, the agent stops rather than running unmetered. Our contact forms do the opposite, because a missed message costs more than a missed answer.'],
+        ['A way out that isn’t AI', 'If the website guide’s AI is unavailable, a scripted Olivia takes the visitor’s name and email and passes the message on. Her inbox files mail by plain rules with no AI at all. Sunny writes up anything beyond it for our developers.'],
+        ['Checked, then tested', 'What a model returns is checked before anyone sees it: Sunny’s proposals pass the same rules as our editors. We run Sunny’s test suite of editing requests after every prompt change, and Olivia’s email routing has tests of its own.'],
+      ],
+    },
+    stack: ['Claude (Haiku and Sonnet)', 'Vercel edge functions', 'Postgres row-level security', 'React', 'TypeScript', 'Google Apps Script', 'Structured outputs', 'Prompt caching'],
+    status: {
+      title: 'Two at work, one on the way',
+      items: [
+        'Olivia answers our accounts inbox and greets visitors to geekingout.net.',
+        'Sunny has been in our CMS since November 2026 and is switched on for every Schoolz school.',
+        'When the website guide’s AI is unavailable, a scripted Olivia still gets the visitor’s message to the team.',
+        'The website assistant is in development, with a pilot on Schoolz sites first.',
+      ],
+    },
+    lessons: [
+      'Write the limits before the prompt. Each agent began as a list of what it must never do, and most of the engineering went into enforcing that list outside the model.',
+      'Give every agent a way out. A clean handover to a person, or a script when the AI is down, is worth more than one more capability.',
+    ],
+    service: 'agents', cta: 'Want an agent of your own?', ctaText: 'We build AI agents and automations that connect to the tools you already use, with a person approving anything that matters.',
+  },
 ];

@@ -501,6 +501,12 @@ PAGES.push(...[
 		slug: "mumu",
 		doc: "Mumu Case Study: Early Learning Apps for Kids | Geeking Out",
 		desc: "How we built Mumu, playful learning apps for young children and their grown-ups: first words in nine languages, music and drawing, with no ads, accounts or uploads."
+	},
+	{
+		name: "AGENTS",
+		slug: "agents",
+		doc: "AI Agents Case Study: Olivia, Sunny and More | Geeking Out",
+		desc: "How we built our own AI agents: Olivia for client email and this site’s chat, Sunny for editing websites in plain English, and a website assistant in development."
 	}
 ].map(({ slug, doc, desc }) => ({
 	key: `case-${slug}`,
