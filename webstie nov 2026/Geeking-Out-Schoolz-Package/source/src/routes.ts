@@ -264,6 +264,12 @@ export const CASE_ROUTES: CaseRoute[] = [
         doc: 'AI Agents Case Study: Olivia, Sunny and More | Geeking Out',
         desc: 'How we built our own AI agents: Olivia for client email and chat, Lucia for project management, Sunny for editing websites, and a website assistant.',
     },
+    // The 3D studio (2026-12-21): the site's own walkable street, after the agents.
+    {
+        name: '3D STUDIO', slug: 'studio',
+        doc: '3D Studio Case Study: A Website You Walk Into | Geeking Out',
+        desc: 'How we built our 3D studio: two walkable blocks of New York in the browser, Schoolz next door, day or night by your clock, and fast on phones.',
+    },
 ];
 
 PAGES.push(...CASE_ROUTES.map(({ slug, doc, desc }): PageDef => ({ key: `case-${slug}`, path: `/products/${slug}`, doc, desc, studio: false })));

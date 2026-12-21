@@ -507,6 +507,12 @@ PAGES.push(...[
 		slug: "agents",
 		doc: "AI Agents Case Study: Olivia, Sunny and More | Geeking Out",
 		desc: "How we built our own AI agents: Olivia for client email and chat, Lucia for project management, Sunny for editing websites, and a website assistant."
+	},
+	{
+		name: "3D STUDIO",
+		slug: "studio",
+		doc: "3D Studio Case Study: A Website You Walk Into | Geeking Out",
+		desc: "How we built our 3D studio: two walkable blocks of New York in the browser, Schoolz next door, day or night by your clock, and fast on phones."
 	}
 ].map(({ slug, doc, desc }) => ({
 	key: `case-${slug}`,

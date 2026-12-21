@@ -509,4 +509,65 @@ export const CASE_STUDIES = [
     ],
     service: 'agents', cta: 'Want an agent of your own?', ctaText: 'We build AI agents and automations that connect to the tools you already use, with a person approving anything that matters.',
   },
+  // The 3D studio (2026-12-21, Victor: "do a case study for https://geekingout.net/studio/ we just
+  // made a ton of updates"). Facts from src/city/, src/schoolz.js, walk-scene.js, navigation.js and
+  // ASSETS.md; no visitor numbers, and nothing about how the business runs.
+  {
+    name: '3D STUDIO', title: 'The 3D studio', category: 'MultimediaApplication', os: 'Web: any current browser, desktop or phone',
+    product: {
+      name: '3D STUDIO', domain: 'geekingout.net/studio', category: 'Interactive 3D',
+      outcome: 'Our website as a street you can walk, built in the browser',
+      desc: 'The 3D studio is our website as a place. Walk up a New York block and into our storefront, and every station opens a page of the site: services, products, the team, the arcade, and Olivia at the door. Next door is Schoolz, our platform for schools. It runs in the browser, on a desktop or a phone.',
+      links: [{ label: 'Walk in', href: '/studio/', internal: true }, { label: 'Take the guided tour', href: '/studio/?tour=1', internal: true }],
+    },
+    shot: { desktop: '/images/products/studio-desktop.webp', desktopSize: [1280, 800], mobile: '/images/products/studio-mobile.webp', mobileSize: [780, 1688], alt: 'The 3D studio by day: the Geeking Out storefront on a New York street, with Schoolz next door' },
+    h1: 'Our website is a street you can walk down.',
+    lead: 'Most agency websites say they can build things. Ours lets you walk into one. The 3D studio is two blocks of New York in the browser: our storefront, Schoolz next door, traffic, passers-by and a sky that follows your clock. Every door and screen opens a real page of this site.',
+    glance: [['Our role', 'Design, 3D, engineering and copy'], ['Runs on', 'Any current browser, desktop or phone'], ['Built with', 'three.js, WebGL 2 and our own shaders'], ['Latest update', 'December 2026: the city, Schoolz and day or night']],
+    challenge: {
+      title: 'A website people remember, that still works as a website',
+      text: [
+        'We build software for a living, and an agency site full of claims reads like every other one. We wanted ours to show the craft instead: a place a visitor walks into, with the work in front of them.',
+        'A 3D site is easy to get wrong. It can take seconds to load, drain a phone’s battery, lose anyone who doesn’t play games, and hide its content from search engines and screen readers. So the street had to open fast, run on a phone and explain itself to someone who has never held a controller, and everything in it had to be a normal web page too.',
+      ],
+    },
+    built: {
+      title: 'Two blocks, built for the browser', intro: 'What a visitor finds, from the sidewalk in.',
+      items: [
+        ['map', 'Two blocks of New York', 'Streets, sidewalks, avenues and a skyline around our storefront. The buildings, shopfronts, signals and cars are our own models, and every shop name except ours and Schoolz is invented.'],
+        ['school', 'Schoolz, next door', 'The shop beside ours is Schoolz, our platform for schools, built as its own logo: an orange schoolhouse with arched windows. Inside, its screens show the website, the app and Sunny drafting an alert a person applies.'],
+        ['users', 'A street that’s alive', 'Cars stop at red lights and for you. Passers-by walk their loops and wait rather than walk into you. At the door, Olivia turns to follow you and says hello.'],
+        ['clock', 'Day or night, by your clock', 'The studio opens in daylight between New York’s sunrise and sunset for the month, and after dark otherwise, with lit windows, street lamps and a rain-wet road. One button switches it.'],
+        ['game', 'Walking for everyone', 'Arrow keys or WASD, a click or tap to walk somewhere, a thumb joystick on phones, or a guided tour that walks you from stop to stop. A welcome card offers all three to first-time visitors.'],
+        ['layout', 'Every station is a page', 'Open a station and its page arrives with a step into the store, not a box over it. Each one is also a regular page of this website, for search engines, screen readers and anyone who would rather read.'],
+      ],
+    },
+    how: {
+      title: 'How it stays fast', intro: 'Most of the engineering went into the frame rate, not the scenery.',
+      items: [
+        ['One map for walking and drawing', 'The street plan is a single file of measurements with no 3D code in it. The buildings are drawn from it and walking reads it, so what you bump into is exactly what you see, and the walking rules are tested without a browser.'],
+        ['Thousands of pieces, a few dozen draws', 'Everything that shares a material along a stretch of street is merged into one mesh, and stretches behind you are skipped. Each of our car models is one mesh painted by one shader (glass, trim, grille and lights), so every sedan on the street is a single draw.'],
+        ['No loading screen', 'The street appears at once and fills in. A graphics card stops for about 50 ms the first time it draws each material, so new things arrive a few materials per frame, streets and facades first, at the pace the machine shows it can take.'],
+        ['Thirty lamps for the price of a few', 'Lighting the street with every lamp would cost each surface thirty lights. Instead each lamp paints a soft pool on the pavement in one shared draw, and a few real lights move with you, sitting at whichever lamps are nearest.'],
+        ['Quality that only steps down', 'A machine that can’t hold about 40 frames a second lowers its resolution, then drops the road’s reflection and ambient occlusion. It is judged on the median frame of each second and never steps back up, so it can’t flicker between settings. Phones get the colour grade alone and idle at 30 frames to save battery.'],
+        ['A look of our own', 'We replaced three.js’s stock tone curve, which crushed the brick and the shop interiors, with a filmic curve and a warm-and-cool split tone, plus haze that thins with height and glows toward the sun. Each shop is lit by light captured from its own interior.'],
+      ],
+    },
+    stack: ['three.js', 'WebGL 2', 'Custom GLSL shaders', 'glTF and WebP assets', 'Vite', 'Node test runner', 'Claude Haiku for Olivia'],
+    status: {
+      title: 'Open now',
+      items: [
+        'Anyone can walk in at geekingout.net/studio, on a desktop or a phone.',
+        'The city, Schoolz next door, and day or night by the clock arrived in December 2026.',
+        'The storefront photo on our home page walks you in through the doors.',
+        'Every page in the studio is also a regular page of this website.',
+        'The scanned surfaces, skies and street furniture are public domain, and the one licensed model, a concept car, is credited in the studio’s scene credits.',
+      ],
+    },
+    lessons: [
+      'Plan for the slowest machine first. Gradual arrivals and quality that steps down did more for how the studio feels than any effect we added.',
+      'Give people a way in that isn’t a game. The welcome card, the guided tour and the plain pages are what made a 3D site work for visitors who just wanted a website.',
+    ],
+    service: 'build', cta: 'Want a website people remember?', ctaText: 'We build interactive websites, 3D experiences and custom software, and we make sure they load fast and work for everyone who visits.',
+  },
 ];

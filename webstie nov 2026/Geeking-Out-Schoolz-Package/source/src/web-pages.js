@@ -43,11 +43,14 @@ function products() {
 // Our own agents (2026-12-21): at the top of the page (Victor: "lets put the agent on the
 // top of the page"), in a band of their own above the eight products, so the
 // page's "8 products of our own" still counts products. Same card as a product, with the
-// case study's motion art where a product has its screenshots.
+// case study's motion art where a product has its screenshots. The 3D studio joined them the
+// same day, with frames of the live street (Victor: "do a case study for .../studio/").
 function agentsBand() {
-  const cs = CASE_STUDIES.find(c => c.product);
-  const p = cs.product;
-  return `<section class="lp-section pg-agents" aria-labelledby="pg-agents-title"><div class="lp-wrap"><div class="lp-section-head"><div class="lp-heading"><span class="lp-label">Built in-house</span><h2 id="pg-agents-title">The AI agents we run ourselves</h2></div><p class="pg-head-note">The agents behind our own work and the sites we build: what each one does, where it stops, and how it’s built.</p></div><div class="pg-products"><article class="pg-product" id="agents" aria-labelledby="prd-agents"><div class="pg-product-art pg-product-art--motion" style="--tint:#F3DBC4">${serviceMotion('trio')}</div><div class="pg-product-copy"><div class="pg-product-top"><span class="lp-label">${e(p.category)}</span><span class="lp-num">Olivia · Sunny · Website assistant</span></div><h3 class="pg-product-name" id="prd-agents">${e(p.name)}</h3><p class="pg-product-outcome">${e(p.outcome)}</p><p>${e(p.desc)}</p><div class="pg-links">${productLinks(p)}</div></div></article></div></div></section>`;
+  const [agents, studio] = ['AGENTS', '3D STUDIO'].map(name => CASE_STUDIES.find(c => c.name === name));
+  const card = (cs, id, num, art) => { const p = cs.product; return `<article class="pg-product" id="${id}" aria-labelledby="prd-${id}">${art}<div class="pg-product-copy"><div class="pg-product-top"><span class="lp-label">${e(p.category)}</span><span class="lp-num">${e(num)}</span></div><h3 class="pg-product-name" id="prd-${id}">${e(p.name)}</h3><p class="pg-product-outcome">${e(p.outcome)}</p><p>${e(p.desc)}</p><div class="pg-links">${productLinks(p)}</div></div></article>`; };
+  const shot = studio.shot;
+  const studioArt = `<div class="pg-product-art" style="--tint:#E7DDC8"><div class="pg-shot"><div class="lp-browser-bar" aria-hidden="true"><i></i><i></i><i></i><b>${e(studio.product.domain)}</b></div><img src="${e(shot.desktop)}" width="${shot.desktopSize[0]}" height="${shot.desktopSize[1]}" alt="${e(shot.alt)}" loading="lazy" decoding="async"></div><div class="pg-shot-phone"><img src="${e(shot.mobile)}" width="${shot.mobileSize[0]}" height="${shot.mobileSize[1]}" alt="" loading="lazy" decoding="async"></div></div>`;
+  return `<section class="lp-section pg-agents" aria-labelledby="pg-agents-title"><div class="lp-wrap"><div class="lp-section-head"><div class="lp-heading"><span class="lp-label">Built in-house</span><h2 id="pg-agents-title">What we built for ourselves</h2></div><p class="pg-head-note">The AI agents behind our own work, and the 3D studio this website opens into: what each one does, and how it’s built.</p></div><div class="pg-products">${card(agents, 'agents', 'Olivia · Lucia · Sunny · Website assistant', `<div class="pg-product-art pg-product-art--motion" style="--tint:#F3DBC4">${serviceMotion('trio')}</div>`)}${card(studio, 'the-studio', 'three.js · WebGL 2', studioArt)}</div></div></section>`;
 }
 
 // ── About ──────────────────────────────────────────────────
