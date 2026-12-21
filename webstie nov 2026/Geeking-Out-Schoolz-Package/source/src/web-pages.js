@@ -40,7 +40,8 @@ function productLinks(p) {
 function products() {
   return `<section class="lp-section" aria-label="Our products"><div class="lp-wrap"><div class="pg-products">${PRODUCTS.map((p, i) => `<article class="pg-product" id="${slug(p.name)}" aria-labelledby="prd-${i}">${productArt(p, i)}<div class="pg-product-copy"><div class="pg-product-top"><span class="lp-label">${e(p.category)}</span><span class="lp-num">${pad(i + 1)} / ${pad(PRODUCTS.length)}</span></div><h2 id="prd-${i}">${e(p.name)}</h2><p class="pg-product-outcome">${e(p.outcome)}</p><p>${e(p.desc)}</p><div class="pg-links">${productLinks(p)}</div></div></article>`).join('')}</div></div></section>`;}
 
-// Our own agents (2026-12-21): after the eight products, in a band of their own, so the
+// Our own agents (2026-12-21): at the top of the page (Victor: "lets put the agent on the
+// top of the page"), in a band of their own above the eight products, so the
 // page's "8 products of our own" still counts products. Same card as a product, with the
 // case study's motion art where a product has its screenshots.
 function agentsBand() {
@@ -214,7 +215,7 @@ function notFound() {
  */
 const PAGES_WEB = {
   services: { label: 'Services', title: 'Your next big thing.<br>Our kind of thing.', lead: 'Your one-stop-shop for everything AI & software.', body: servicesHub, head: servicesHubHead },
-  products: { label: `${PRODUCTS.length} products of our own`, title: 'Ideas take shape.<br>Explore the work.', lead: 'Discover our own software, from products you can use today to new ideas in development.', body: () => products() + agentsBand() },
+  products: { label: `${PRODUCTS.length} products of our own`, title: 'Ideas take shape.<br>Explore the work.', lead: 'Discover our own software, from products you can use today to new ideas in development.', body: () => agentsBand() + products() },
   about: { label: `Our story · Since ${FOUNDED}`, title: 'Let’s build something<br>people love to use.', lead: 'Since 2007, Geeking Out has helped businesses turn ambitious ideas into reliable, scalable digital products.', body: about },
   philosophy: { label: 'Our philosophy', title: 'Good work starts<br>with good questions.', lead: 'Curiosity first. Clear communication throughout. Technology that earns its place.', body: philosophy },
   team: { label: 'The team', title: 'Friendly faces.<br>Expert minds.', lead: 'We’re easy to work with. Meet the in-house engineers, product, marketing and accounts team behind Geeking Out.', body: team },

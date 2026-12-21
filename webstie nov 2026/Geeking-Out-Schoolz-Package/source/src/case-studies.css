@@ -54,7 +54,7 @@
 /* Our own agents (2026-12-21): a profile per agent on /products/agents/, and their card in a
    band of its own on /products/. Tones are the agents' own colours in the hero art; text on
    them is cream on ink (14:1) and on teal #0B6F6F (5.9:1), ink on orange (5.6:1). */
-.pg-agents { padding-top: 0; }
+.pg-agents { padding-bottom: 0; }
 .pg-product-copy .pg-product-name { margin: 14px 0 16px; font: 400 clamp(42px, 4.6vw, 64px)/1 var(--lp-display); }
 .pg-product-art--motion { margin-bottom: 0; }
 .cs-agents { display: flex; flex-direction: column; gap: 24px; }
