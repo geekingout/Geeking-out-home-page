@@ -510,20 +510,20 @@ export const CASE_STUDIES = [
     service: 'agents', cta: 'Want an agent of your own?', ctaText: 'We build AI agents and automations that connect to the tools you already use, with a person approving anything that matters.',
   },
   // The 3D studio (2026-12-21, Victor: "do a case study for https://geekingout.net/studio/ we just
-  // made a ton of updates"). Facts from src/city/, src/schoolz.js, walk-scene.js, navigation.js and
+  // made a ton of updates"). Facts from src/city/, src/schoolz.js, src/staffy.js, walk-scene.js, navigation.js and
   // ASSETS.md; no visitor numbers, and nothing about how the business runs.
   {
     name: '3D STUDIO', title: 'The 3D studio', category: 'MultimediaApplication', os: 'Web: any current browser, desktop or phone',
     product: {
       name: '3D STUDIO', domain: 'geekingout.net/studio', category: 'Interactive 3D',
       outcome: 'Our website as a street you can walk, built in the browser',
-      desc: 'The 3D studio is our website as a place. Walk up a New York block and into our storefront, and every station opens a page of the site: services, products, the team, the arcade, and Olivia at the door. Next door is Schoolz, our platform for schools. It runs in the browser, on a desktop or a phone.',
+      desc: 'The 3D studio is our website as a place. Walk up a block of Gohattan, our corner of New York, and into our storefront, and every station opens a page of the site: services, products, the team, the arcade, and Olivia at the door. On either side are two of our own products: Schoolz, for schools, and Staffy, for musicians. It runs in the browser, on a desktop or a phone.',
       links: [{ label: 'Walk in', href: '/studio/', internal: true }, { label: 'Take the guided tour', href: '/studio/?tour=1', internal: true }],
     },
-    shot: { desktop: '/images/products/studio-desktop.webp', desktopSize: [1280, 800], mobile: '/images/products/studio-mobile.webp', mobileSize: [780, 1688], alt: 'The 3D studio by day: the Geeking Out storefront on a New York street, with Schoolz next door' },
+    shot: { desktop: '/images/products/studio-desktop.webp', desktopSize: [1280, 800], mobile: '/images/products/studio-mobile.webp', mobileSize: [780, 1688], alt: 'The 3D studio by day: the Geeking Out storefront in Gohattan, with Schoolz next door' },
     h1: 'Our website is a street you can walk down.',
-    lead: 'Most agency websites say they can build things. Ours lets you walk into one. The 3D studio is two blocks of New York in the browser: our storefront, Schoolz next door, traffic, passers-by and a sky that follows your clock. Every door and screen opens a real page of this site.',
-    glance: [['Our role', 'Design, 3D, engineering and copy'], ['Runs on', 'Any current browser, desktop or phone'], ['Built with', 'three.js, WebGL 2 and our own shaders'], ['Latest update', 'December 2026: the city, Schoolz and day or night']],
+    lead: 'Most agency websites say they can build things. Ours lets you walk into one. The 3D studio is two blocks of a New York we call Gohattan: our storefront, with Schoolz on one side and Staffy on the other, traffic, passers-by and a sky that follows your clock. Every door and screen opens a real page of this site.',
+    glance: [['Our role', 'Design, 3D, engineering and copy'], ['Runs on', 'Any current browser, desktop or phone'], ['Built with', 'three.js, WebGL 2 and our own shaders'], ['Latest update', 'December 2026: the city, Schoolz, Staffy and day or night']],
     challenge: {
       title: 'A website people remember, that still works as a website',
       text: [
@@ -534,8 +534,9 @@ export const CASE_STUDIES = [
     built: {
       title: 'Two blocks, built for the browser', intro: 'What a visitor finds, from the sidewalk in.',
       items: [
-        ['map', 'Two blocks of New York', 'Streets, sidewalks, avenues and a skyline around our storefront. The buildings, shopfronts, signals and cars are our own models, and every shop name except ours and Schoolz is invented.'],
-        ['school', 'Schoolz, next door', 'The shop beside ours is Schoolz, our platform for schools, built as its own logo: an orange schoolhouse with arched windows. Inside, its screens show the website, the app and Sunny drafting an alert a person applies.'],
+        ['map', 'Two blocks of Gohattan', 'Streets, sidewalks, avenues and a skyline around our storefront, with the name on the street signs, the banners and the subway. The buildings, shopfronts, signals and cars are our own models, and every shop name except ours, Schoolz and Staffy is invented.'],
+        ['school', 'Schoolz, next door', 'The shop to our right is Schoolz, our platform for schools, built as its own logo: an orange schoolhouse with arched windows. Inside, its screens show the website, the app and Sunny drafting an alert a person applies.'],
+        ['music', 'Staffy, on the other side', 'Staffy, our shared studio for musicians, is built as its own logo too: a cassette whose two reels are the shop’s round windows, slowly turning. Inside are the app, listening posts, a recording corner and a wall of tapes.'],
         ['users', 'A street that’s alive', 'Cars stop at red lights and for you. Passers-by walk their loops and wait rather than walk into you. At the door, Olivia turns to follow you and says hello.'],
         ['clock', 'Day or night, by your clock', 'The studio opens in daylight between New York’s sunrise and sunset for the month, and after dark otherwise, with lit windows, street lamps and a rain-wet road. One button switches it.'],
         ['game', 'Walking for everyone', 'Arrow keys or WASD, a click or tap to walk somewhere, a thumb joystick on phones, or a guided tour that walks you from stop to stop. A welcome card offers all three to first-time visitors.'],
@@ -558,7 +559,7 @@ export const CASE_STUDIES = [
       title: 'Open now',
       items: [
         'Anyone can walk in at geekingout.net/studio, on a desktop or a phone.',
-        'The city, Schoolz next door, and day or night by the clock arrived in December 2026.',
+        'The city, Schoolz and Staffy on either side, and day or night by the clock arrived in December 2026.',
         'The storefront photo on our home page walks you in through the doors.',
         'Every page in the studio is also a regular page of this website.',
         'The scanned surfaces, skies and street furniture are public domain, and the one licensed model, a concept car, is credited in the studio’s scene credits.',

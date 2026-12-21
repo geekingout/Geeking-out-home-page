@@ -13,9 +13,9 @@ export { WELCOME_KEY, shouldShowWelcome };
 const esc = value => String(value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 export const welcomeMarkup = `<section class="world-welcome" aria-labelledby="world-welcome-title">
-  <p class="world-welcome-kicker">Geeking Out · <span class="world-welcome-place">Upper East Side, </span>NYC · Est. ${esc(FOUNDED)}</p>
-  <h2 id="world-welcome-title" tabindex="-1">AI-powered.<br><em>Human-engineered.</em></h2>
-  <p class="world-welcome-line">AI agents, automation and custom software for businesses in New York and beyond. You’re outside our studio: take the one-minute tour, browse the site, or look around on your own.</p>
+  <p class="world-welcome-kicker">Welcome to Gohattan<span class="world-welcome-place"> · Upper East Side, NYC · Est. ${esc(FOUNDED)}</span></p>
+  <h2 id="world-welcome-title" tabindex="-1">AI-powered<em>.</em><br>Human-engineered<em>.</em></h2>
+  <p class="world-welcome-line">AI agents, automation and custom software for businesses in New York and beyond. This is Gohattan, our corner of the city, and you’re outside our studio: take the tour, browse the site, or look around on your own.</p>
   <div class="world-welcome-actions">
     <button type="button" class="world-welcome-tour"><span class="world-tour-play" aria-hidden="true"></span>Take the tour</button>
     <button type="button" class="world-welcome-browse" data-game-panel="menu">Browse the site</button>

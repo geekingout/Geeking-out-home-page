@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { INK, ORANGE, PAPER, PANEL, drawMark, markWidth } from './brand.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
 // A bright, compact hover companion. Its open-eye icon and smile are deliberately
@@ -22,22 +23,22 @@ export function createGuideBot() {
   body.add(assembly);
 
   const orange = new THREE.MeshPhysicalMaterial({
-    name: 'GuideBot_BrandOrangeShell', color: '#ff5a1f',
+    name: 'GuideBot_BrandOrangeShell', color: ORANGE,
     roughness: .40, metalness: 0, clearcoat: .28, clearcoatRoughness: .34,
   });
   const peach = new THREE.MeshPhysicalMaterial({
-    name: 'GuideBot_SoftPeachShell', color: '#edcdb9',
+    name: 'GuideBot_SoftPeachShell', color: PANEL,
     roughness: .56, metalness: 0, clearcoat: .10, clearcoatRoughness: .55,
   });
   const faceMaterial = new THREE.MeshStandardMaterial({
-    name: 'GuideBot_FriendlyFaceSurface', color: '#f6dccb', roughness: .64, metalness: 0,
+    name: 'GuideBot_FriendlyFaceSurface', color: PAPER, roughness: .64, metalness: 0,
   });
   const expression = new THREE.MeshStandardMaterial({
-    name: 'GuideBot_ExpressionGraphite', color: '#30343d', roughness: .62, metalness: 0,
+    name: 'GuideBot_ExpressionGraphite', color: INK, roughness: .62, metalness: 0,
   });
   const hoverAccent = new THREE.MeshStandardMaterial({
-    name: 'GuideBot_SoftHoverAccent', color: '#ff5a1f',
-    emissive: '#ff5a1f', emissiveIntensity: .13, roughness: .54, metalness: 0,
+    name: 'GuideBot_SoftHoverAccent', color: ORANGE,
+    emissive: ORANGE, emissiveIntensity: .13, roughness: .54, metalness: 0,
   });
 
   function rounded(name, size, position, material, radius, parent = assembly) {
@@ -110,20 +111,13 @@ export function createGuideBot() {
   leftLeg.visible = rightLeg.visible = false; assembly.add(leftLeg, rightLeg);
 
   // A small, real brand tile on the lower shell leaves the friendly face intact.
-  rounded('GuideBot_LowerBrandTile', [.10, .10, .012], [0, 1.229, .238], orange, .012);
+  rounded('GuideBot_LowerBrandTile', [.13, .10, .012], [0, 1.229, .238], faceMaterial, .012);
   if (typeof document !== 'undefined') {
-    const canvas = document.createElement('canvas'); canvas.width = canvas.height = 128;
-    const paint = () => {
-      const context = canvas.getContext('2d'); context.clearRect(0, 0, 128, 128);
-      context.textAlign = 'center'; context.textBaseline = 'middle';
-      context.fillStyle = '#25252b'; context.font = '500 54px "IBM Plex Mono", monospace';
-      context.fillText('g/', 64, 68);
-    };
-    paint();
+    const canvas = document.createElement('canvas'); canvas.width = 192; canvas.height = 128;
+    drawMark(canvas.getContext('2d'), (192 - markWidth(66)) / 2, 31, 66);
     const map = new THREE.CanvasTexture(canvas); map.colorSpace = THREE.SRGBColorSpace;
-    const brand = new THREE.Mesh(new THREE.PlaneGeometry(.09, .09), new THREE.MeshBasicMaterial({map, transparent:true, depthWrite:false, toneMapped:false}));
+    const brand = new THREE.Mesh(new THREE.PlaneGeometry(.132, .088), new THREE.MeshBasicMaterial({map, transparent:true, depthWrite:false, toneMapped:false}));
     brand.name = 'GuideBot_BrandGlyph'; brand.position.set(0, 1.229, .245); assembly.add(brand);
-    document.fonts?.load('500 54px "IBM Plex Mono"').then(() => {paint(); map.needsUpdate = true;}).catch(() => {});
   }
 
   const ready = Promise.resolve(body);

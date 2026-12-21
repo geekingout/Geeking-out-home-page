@@ -268,7 +268,7 @@ export const CASE_ROUTES: CaseRoute[] = [
     {
         name: '3D STUDIO', slug: 'studio',
         doc: '3D Studio Case Study: A Website You Walk Into | Geeking Out',
-        desc: 'How we built our 3D studio: two walkable blocks of New York in the browser, Schoolz next door, day or night by your clock, and fast on phones.',
+        desc: 'How we built our 3D studio: two walkable blocks in the browser, Schoolz and Staffy next door, day or night by your clock, and fast on phones.',
     },
 ];
 

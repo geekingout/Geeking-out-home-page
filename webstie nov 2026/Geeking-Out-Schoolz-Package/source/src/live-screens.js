@@ -12,8 +12,10 @@ import { productShot } from './product-shots.js';
  * every screen holds the finished first slide.
  */
 
-import { BG, INK, MUTED, LINE, ORANGE, DIM, CONDENSED, BODY, clamp01, ease, pad, round, serviceArt } from './service-art.js';
+import { BG, INK, MUTED, LINE, ORANGE, DIM, LABEL, CONDENSED, BODY, clamp01, ease, pad, round, serviceArt, drawMark } from './service-art.js';
 
+// Paper on a lit screen, not a lamp: full white would bloom and lose the cream.
+const SCREEN = '#dcd6cc';
 const images = new Map();
 function image(src, onLoad) {
   if (!src) return null;
@@ -47,8 +49,8 @@ function wrap(c, text, x, y, maxWidth, lineHeight, maxLines = 3) {
 function chrome(c, w, h, label, index, count, progress) {
   c.fillStyle = BG; c.fillRect(0, 0, w, h);
   c.textBaseline = 'top'; c.textAlign = 'left';
-  c.fillStyle = ORANGE; c.font = `700 30px ${CONDENSED}`; c.fillText('g/', 44, 34);
-  c.fillStyle = INK; c.font = `600 32px ${CONDENSED}`; c.fillText(label, 100, 33);
+  drawMark(c, 44, 36, 30);
+  c.fillStyle = INK; c.font = `400 24px ${CONDENSED}`; c.fillText(label, 124, 31);
   for (let i = 0; i < count; i++) {
     c.fillStyle = i === index ? ORANGE : LINE;
     round(c, w - 48 - (count - i) * 26, 46, i === index ? 18 : 10, 10, 5); c.fill();
@@ -69,7 +71,7 @@ export function createLiveScreens({ mobile = false } = {}) {
     const w = 1024, h = Math.round(1024 * geometry.height / geometry.width);
     const canvas = document.createElement('canvas'); canvas.width = w; canvas.height = h;
     const texture = new THREE.CanvasTexture(canvas); texture.colorSpace = THREE.SRGBColorSpace; texture.anisotropy = 8;
-    mesh.material.map?.dispose(); mesh.material.map = texture; mesh.material.toneMapped = false; mesh.material.needsUpdate = true;
+    mesh.material.map?.dispose(); mesh.material.map = texture; mesh.material.toneMapped = false; mesh.material.color.set(SCREEN); mesh.material.needsUpdate = true;
     const screen = { mesh, href, canvas, c: canvas.getContext('2d'), texture, w, h, ...show, slide: -1, lastPaint: -Infinity, dirty: true };
     screen.invalidate = () => { screen.dirty = true; };
     screens.push(screen);
@@ -93,8 +95,8 @@ export function createLiveScreens({ mobile = false } = {}) {
       const s = list[i]; chrome(c, w, h, 'SERVICES', i, list.length, t / seconds);
       const enter = ease(t / .6);
       c.globalAlpha = enter;
-      c.fillStyle = ORANGE; c.font = `500 22px ${BODY}`; c.fillText(pad(offset + i + 1), 46, 124);
-      c.fillStyle = INK; c.font = `600 58px ${CONDENSED}`; c.fillText(s.title, 96, 112 + (1 - enter) * 16, w - 140);
+      c.fillStyle = LABEL; c.font = `700 22px ${BODY}`; c.fillText(pad(offset + i + 1), 46, 124);
+      c.fillStyle = INK; c.font = `400 43px ${CONDENSED}`; c.fillText(s.title, 96, 112 + (1 - enter) * 16, w - 140);
       c.fillStyle = MUTED; c.font = `400 27px ${BODY}`; wrap(c, s.description, 98, 184, w - 150, 34, 2);
       c.globalAlpha = 1;
       const art = serviceArt[s.tag] || serviceArt.build;
@@ -110,7 +112,7 @@ export function createLiveScreens({ mobile = false } = {}) {
       const listW = 300;
       list.forEach((p, k) => {
         const y = 124 + k * Math.min(74, (h - 170) / list.length);
-        c.fillStyle = k === i ? ORANGE : MUTED; c.font = `${k === i ? 600 : 500} 30px ${CONDENSED}`; c.fillText(p.name.toUpperCase(), 50, y);
+        c.fillStyle = k === i ? LABEL : MUTED; c.font = `${k === i ? 600 : 500} 30px ${CONDENSED}`; c.fillText(p.name.toUpperCase(), 50, y);
         if (k === i) { c.fillRect(46 - 14, y + 4, 4, 26); }
       });
       const size = Math.min(h - 190, 330), px = listW + 70, py = 120, pop = ease(t / .5);
@@ -119,13 +121,13 @@ export function createLiveScreens({ mobile = false } = {}) {
       round(c, 0, 0, size, size, 26); c.fillStyle = person.color; c.fill();
       if (photo?.ready) { c.save(); round(c, 0, 0, size, size, 26); c.clip(); const im = photo.img, s = Math.max(size / im.width, size / im.height); c.drawImage(im, (size - im.width * s) / 2, (size - im.height * s) / 2, im.width * s, im.height * s); c.restore(); }
       else {
-        c.fillStyle = person.ink; c.globalAlpha = .9; c.font = `700 ${Math.round(size * .62)}px ${CONDENSED}`; c.textAlign = 'center'; c.textBaseline = 'middle';
+        c.fillStyle = person.ink; c.globalAlpha = .9; c.font = `400 ${Math.round(size * .62)}px ${CONDENSED}`; c.textAlign = 'center'; c.textBaseline = 'middle';
         c.fillText(person.name.slice(0, 1), size / 2, size / 2 + 6); c.textAlign = 'left'; c.textBaseline = 'top'; c.globalAlpha = 1;
       }
       c.restore();
       const tx = px + size + 44, tw = w - tx - 44;
       c.globalAlpha = pop;
-      c.fillStyle = INK; c.font = `600 60px ${CONDENSED}`; c.fillText(person.name, tx, 150 + (1 - pop) * 14, tw);
+      c.fillStyle = INK; c.font = `400 45px ${CONDENSED}`; c.fillText(person.name, tx, 150 + (1 - pop) * 14, tw);
       c.fillStyle = MUTED; c.font = `400 28px ${BODY}`; wrap(c, person.role, tx, 226, tw, 34, 3);
       c.fillStyle = person.color; c.fillRect(tx, 140, 46, 5);
       c.globalAlpha = 1;
@@ -144,15 +146,15 @@ export function createLiveScreens({ mobile = false } = {}) {
         const scroll = ease(clamp01((t - 1) / (seconds - 1.8))) * Math.min(room, vh * 1.4);
         c.drawImage(im, vx, vy - scroll, vw, imageH);
       } else {
-        const grad = c.createLinearGradient(vx, vy, vx + vw, vy + vh); grad.addColorStop(0, p.color); grad.addColorStop(1, '#17151a');
+        const grad = c.createLinearGradient(vx, vy, vx + vw, vy + vh); grad.addColorStop(0, p.color); grad.addColorStop(1, '#211812');
         c.fillStyle = grad; c.fillRect(vx, vy, vw, vh);
-        c.fillStyle = 'rgba(255,255,255,.92)'; c.font = `700 ${Math.round(vh * .32)}px ${CONDENSED}`; c.fillText(p.name, vx + 40, vy + vh * .3, vw - 80);
+        c.fillStyle = 'rgba(255,255,255,.92)'; c.font = `400 ${Math.round(vh * .32)}px ${CONDENSED}`; c.fillText(p.name, vx + 40, vy + vh * .3, vw - 80);
         c.font = `500 26px ${BODY}`; c.fillText(p.domain, vx + 44, vy + vh * .3 + vh * .34);
       }
       c.restore();
       c.fillStyle = p.color; c.fillRect(vx, h - band + 14, 8, band - 44);
-      c.fillStyle = INK; c.font = `600 50px ${CONDENSED}`; c.fillText(p.name, vx + 30, h - band + 14, vw * .6);
-      c.fillStyle = ORANGE; c.font = `600 18px ${BODY}`; c.textAlign = 'right'; c.fillText(p.category.toUpperCase(), vx + vw, h - band + 30); c.textAlign = 'left';
+      c.fillStyle = INK; c.font = `400 37px ${CONDENSED}`; c.fillText(p.name, vx + 30, h - band + 14, vw * .6);
+      c.fillStyle = LABEL; c.font = `700 18px ${BODY}`; c.textAlign = 'right'; c.fillText(p.category.toUpperCase(), vx + vw, h - band + 30); c.textAlign = 'left';
       c.fillStyle = MUTED; c.font = `400 25px ${BODY}`; wrap(c, p.outcome, vx + 32, h - band + 76, vw - 40, 30, 2);
     },
   });
@@ -164,7 +166,7 @@ export function createLiveScreens({ mobile = false } = {}) {
       const shot = productShot(name), entry = shot ? image(shot.desktop, screen.invalidate) : null;
       c.fillStyle = BG; c.fillRect(0, 0, w, h);
       if (entry?.ready) { const im = entry.img, s = w / im.width; c.drawImage(im, 0, 0, w, im.height * s); }
-      else { c.fillStyle = ORANGE; c.font = `700 70px ${CONDENSED}`; c.fillText('g/', 60, 60); c.fillStyle = INK; c.font = `600 64px ${CONDENSED}`; c.fillText(name, 60, h / 2 - 32); }
+      else { drawMark(c, 60, 60, 64); c.fillStyle = INK; c.font = `400 47px ${CONDENSED}`; c.fillText(name, 60, h / 2 - 32); }
     },
   });
 

@@ -1,7 +1,7 @@
 import './arcade.css';
 import { arcadeGameFromSearch } from './game-routes.js';
 
-const W=480,H=360,ORANGE='#ff6d35',CREAM='#d6c4a2',SLATE='#aca49a';
+const W=480,H=360,ORANGE='#f26a1b',CREAM='#f5eee2',SLATE='#aca49a';
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 const down=(keys,...codes)=>codes.some(code=>keys.has(code));
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
@@ -74,7 +74,7 @@ function step(s,dt,keys){
 }
 
 function draw(c,s){
-  c.fillStyle='#19191d';c.fillRect(0,0,W,H);
+  c.fillStyle='#211812';c.fillRect(0,0,W,H);
   c.strokeStyle='#b9b0a20b';c.lineWidth=1;for(let x=20;x<W;x+=20){c.beginPath();c.moveTo(x,0);c.lineTo(x,H);c.stroke()}for(let y=20;y<H;y+=20){c.beginPath();c.moveTo(0,y);c.lineTo(W,y);c.stroke()}
   if(s.id==='snake'){
     s.body.forEach((p,i)=>{c.fillStyle=i?SLATE:CREAM;c.fillRect(p.x*20+2,p.y*20+2,16,16)});c.fillStyle=ORANGE;c.beginPath();c.arc(s.food.x*20+10,s.food.y*20+10,6,0,Math.PI*2);c.fill();
@@ -123,7 +123,7 @@ export function mountArcade(container,{game:requestedGame=arcadeGameFromSearch(w
     if(root.style.getPropertyValue('--ar-fit-width')!==value)root.style.setProperty('--ar-fit-width',value);
   }
   function scale(){fitCanvas();const dpi=Math.min(window.devicePixelRatio||1,2);canvas.width=Math.round(W*dpi);canvas.height=Math.round(H*dpi);c.setTransform(dpi,0,0,dpi,0,0);paint()}
-  function paint(){draw(c,state);if(!running){c.fillStyle='#171719bb';c.fillRect(0,0,W,H);c.textAlign='center';c.fillStyle=CREAM;c.font='600 35px "Barlow Condensed",Arial';c.fillText(state.over?'GOOD RUN.':started?'TAKE YOUR TIME.':game.name.toUpperCase(),W/2,H/2-8);c.fillStyle='#bbb3a5';c.font='12px Barlow,Arial';const tap=coarse();c.fillText(state.over?(tap?'Tap the screen to try again.':'Press Play to try again.'):started?(tap?'Tap the screen to resume.':'Press Resume when you’re ready.'):(tap?'Tap the screen to begin.':'Press Play to begin.'),W/2,H/2+20)}
+  function paint(){draw(c,state);if(!running){c.fillStyle='#211812bb';c.fillRect(0,0,W,H);c.textAlign='center';c.fillStyle=CREAM;c.font='400 30px Anton, "Arial Narrow", Arial';c.fillText(state.over?'GOOD RUN.':started?'TAKE YOUR TIME.':game.name.toUpperCase(),W/2,H/2-8);c.fillStyle='#bbb3a5';c.font='500 12px Manrope,Arial';const tap=coarse();c.fillText(state.over?(tap?'Tap the screen to try again.':'Press Play to try again.'):started?(tap?'Tap the screen to resume.':'Press Resume when you’re ready.'):(tap?'Tap the screen to begin.':'Press Play to begin.'),W/2,H/2+20)}
     if(state.score!==lastScore){if(lastScore>=0&&state.score>lastScore)document.dispatchEvent(new CustomEvent('store-sfx',{detail:{name:'blip',pitch:Math.min(2,1+(state.score-lastScore)/100)}}));q('[data-ar-score]').textContent=String(state.score).padStart(4,'0');lastScore=state.score}const lives=game.id==='snake'?state.body.length:state.lives;if(lives!==lastLives){q('[data-ar-lives]').textContent=game.id==='snake'?`${lives} SEGMENTS`:`${lives} ${lives===1?'LIFE':'LIVES'}`;lastLives=lives}
   }
   function pause(message='Paused. Take your time.'){if(!running)return;running=false;cancelAnimationFrame(raf);keys.clear();drag=null;q('[data-ar-play]').textContent='Resume →';q('[data-ar-status]').textContent=message;paint()}

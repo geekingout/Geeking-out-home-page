@@ -2,11 +2,13 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { createLiveScreens } from './live-screens.js';
 import { brickTexture, woodTexture, plasterTexture, leafTexture, surfaceMaps, canvasTexture, labelTexture, screenTexture, shadowTexture, random } from './textures.js';
+import { INK, CREAM, PAPER, PANEL, ORANGE, LABEL, MUTED, DISPLAY, TEXT, MONO, drawMark, markWidth } from './brand.js';
 import { character } from './characters.js';
 import { createCounterBot } from './counter-bot.js';
 import { SERVICES, PRODUCTS, TEAM, QUOTES } from './content.ts';
 import { ARCADE_NOOK } from './navigation.js';
 import { createSchoolz } from './schoolz.js';
+import { createStaffy } from './staffy.js';
 import { createCity } from './city/index.js';
 import { mergeStatic } from './city/batch.js';
 
@@ -24,8 +26,8 @@ export function createWorld(scene) {
     floor:new THREE.MeshPhysicalMaterial({color:'#ffffff',...surfaceMaps(floorWood),bumpScale:.006,roughness:.72,clearcoat:.10,clearcoatRoughness:.6}),
     oak:material('#e0c29a',{...surfaceMaps(wood),bumpScale:.003,roughness:.59}),
     interiorBrick:material('#ffffff',{...brickMaps(20.4,4.6),bumpScale:.025,roughness:.98}),
-    metal:material('#303034',{roughness:.34,metalness:.78}),brass:material('#ba9b66',{roughness:.29,metalness:.8}),
-    black:material('#242427',{roughness:.45,metalness:.3}),orange:material('#ed713a',{roughness:.46}),paper:material('#ede5cf'),
+    metal:material('#312721',{roughness:.34,metalness:.78}),brass:material('#ba9b66',{roughness:.29,metalness:.8}),
+    black:material('#261d17',{roughness:.45,metalness:.3}),orange:material(ORANGE,{roughness:.46}),paper:material(CREAM),
     leaf:material('#ffffff',{map:leafTexture(),roughness:.57,side:THREE.DoubleSide}),
     leafLight:material('#7b8754',{roughness:.7}),leafDark:material('#405b3f',{roughness:.74}),bark:material('#66523b'),
     pot:material('#bca786',{roughness:.79}),soil:material('#3b3327',{roughness:1}),
@@ -100,9 +102,9 @@ export function createWorld(scene) {
   for(const z of [-1,-5.2,-9.4,-13.6,-18]){box(14.2,.17,.16,0,4.28,z,M.metal);for(const x of [-6.7,6.7])box(.14,4.4,.15,x,2.2,z,M.metal)}
   for(const x of [-3.1,0,3.1])box(.07,.08,20,x,4.34,-10,M.metal);
   for(const z of [-2,-6,-10,-14,-18]){pendant(-2.5,z);pendant(2.5,z)}
-  const strip=new THREE.MeshBasicMaterial({color:'#ff5a1f'});
-  box(.105,.008,11.4,0,.039,-5.7,strip,scene,false);
-  for(const z of [-1.1,-4,-8.8]){
+  const strip=new THREE.MeshBasicMaterial({color:ORANGE});
+  box(.105,.008,10,0,.039,-6.4,strip,scene,false);
+  for(const z of [-1.75,-4.6,-8.8]){
     const arrow=new THREE.Shape();arrow.moveTo(-.24,.0);arrow.lineTo(0,.24);arrow.lineTo(.24,0);arrow.lineTo(.24,-.1);arrow.lineTo(0,.14);arrow.lineTo(-.24,-.1);arrow.closePath();
     const m=new THREE.Mesh(new THREE.ShapeGeometry(arrow),strip);m.rotation.x=-Math.PI/2;m.position.set(0,.045,z);scene.add(m);
   }
@@ -114,9 +116,12 @@ export function createWorld(scene) {
   // Projecting cornice and layered cast-iron shopfront make the glass feel recessed.
   box(14.55,.06,.84,0,3.43,.23,M.black);
   for(const side of [-1,1]){roundedBox(.37,3.5,.37,side*7.02,1.75,.04,M.metal,scene,.022);box(.39,.13,.43,side*7.02,.13,.04,M.metal);box(.44,.15,.47,side*7.02,3.37,.04,M.metal)}
-  // Raised letters on the fascia, lit by the same sun as the metal behind them.
-  const signLetters=canvasTexture(2048,160,(c,w,h)=>{c.clearRect(0,0,w,h);c.fillStyle='#ff6a1f';c.font='700 128px "Barlow Condensed", Arial';c.textAlign='center';c.textBaseline='middle';c.fillText('g/  GEEKING OUT',w/2,h*.54)});
-  const signFace=new THREE.Mesh(new THREE.PlaneGeometry(11,.86),new THREE.MeshStandardMaterial({map:signLetters,transparent:true,depthWrite:false,roughness:.5,emissiveMap:signLetters,emissive:'#ffffff',emissiveIntensity:.5}));signFace.position.set(0,4.1,.292);signFace.renderOrder=1;scene.add(signFace);
+  // The GO mark and the name in raised letters: a painted face, and thin slices of the same
+  // shapes behind it, so the sign has sides when it is seen from along the street.
+  const signLetters=canvasTexture(2048,256,(c,w,h)=>{c.clearRect(0,0,w,h);const mark=186,gap=74;c.font=`400 196px ${DISPLAY}`;c.letterSpacing='5px';const name=c.measureText('GEEKING OUT').width,x=(w-markWidth(mark)-gap-name)/2;drawMark(c,x,(h-mark)/2,mark,{g:CREAM});c.fillStyle=CREAM;c.textBaseline='alphabetic';c.fillText('GEEKING OUT',x+markWidth(mark)+gap,(h+mark)/2-8)});
+  const signShape=new THREE.PlaneGeometry(8.6,1.075),signSides=new THREE.InstancedMesh(signShape,new THREE.MeshStandardMaterial({map:signLetters,color:'#8d8073',alphaTest:.5,roughness:.6}),7),slice=new THREE.Matrix4();
+  for(let i=0;i<7;i++)signSides.setMatrixAt(i,slice.makeTranslation(0,4.1,.29+i*.011));signSides.castShadow=true;scene.add(signSides);
+  const signFace=new THREE.Mesh(signShape,new THREE.MeshStandardMaterial({map:signLetters,transparent:true,depthWrite:false,roughness:.5,emissiveMap:signLetters,emissive:'#ffffff',emissiveIntensity:.42}));signFace.position.set(0,4.1,.29+7*.011);signFace.renderOrder=1;scene.add(signFace);
   box(.32,3.55,.3,-7.05,1.775,0,M.metal);box(.32,3.55,.3,7.05,1.775,0,M.metal);
   for(const side of [-1,1]){
     const center=side*4.35;
@@ -132,9 +137,11 @@ export function createWorld(scene) {
   rod([0,4.30,.02],[0,4.30,1.9],.035,M.metal,hangingSign);rod([0,4.30,.12],[0,4.72,.12],.04,M.metal,hangingSign);
   rod([0,4.67,.13],[0,4.31,1.2],.018,M.metal,hangingSign);
   for(const z of [.75,1.55])rod([0,4.30,z],[0,3.93,z],.013,M.brass,hangingSign);
-  roundedBox(.10,1.17,1.50,0,3.36,1.15,M.metal,hangingSign,.04);
-  label('g/',1.25,.93,-.056,3.36,1.15,{background:'#303034',color:'#f1773e'},-Math.PI/2,hangingSign);
-  label('g/',1.25,.93,.056,3.36,1.15,{background:'#303034',color:'#f1773e'},Math.PI/2,hangingSign);
+  // It carries the seal from the home page: the mark, ringed by the name, the place and the year.
+  const seal=canvasTexture(1024,1024,(c,w)=>{const r=w/2;c.fillStyle=PAPER;c.fillRect(0,0,w,w);c.strokeStyle='#D8CBB6';c.lineWidth=5;c.setLineDash([5,17]);c.beginPath();c.arc(r,r,286,0,7);c.stroke();c.setLineDash([]);drawMark(c,r-markWidth(208)/2,r-104,208);c.fillStyle=INK;c.font=`700 66px ${MONO}`;c.textAlign='center';c.textBaseline='middle';const line='GEEKING OUT · NYC · EST. 2007 · ';for(let i=0;i<line.length;i++){c.save();c.translate(r,r);c.rotate(i/line.length*Math.PI*2-1.02);c.fillText(line[i],0,-392);c.restore()}});
+  const sealRim=new THREE.Mesh(new THREE.CylinderGeometry(.66,.66,.1,64),M.metal);sealRim.rotation.z=Math.PI/2;sealRim.position.set(0,3.28,1.15);sealRim.castShadow=true;hangingSign.add(sealRim);
+  const sealFace=new THREE.MeshStandardMaterial({map:seal,roughness:.5,emissiveMap:seal,emissive:'#ffffff',emissiveIntensity:.14}),sealDisc=new THREE.CircleGeometry(.6,64);
+  for(const side of [-1,1]){const face=new THREE.Mesh(sealDisc,sealFace);face.position.set(side*.056,3.28,1.15);face.rotation.y=side*Math.PI/2;hangingSign.add(face)}
   // Gooseneck fixtures catch the real environment light, with warm visible bulbs.
   for(const x of [-5.1,0,5.1]){
     const arm=new THREE.CatmullRomCurve3([new THREE.Vector3(x,4.92,.12),new THREE.Vector3(x,5.16,.33),new THREE.Vector3(x,5.20,.73),new THREE.Vector3(x,5.02,.88)]);
@@ -152,7 +159,8 @@ export function createWorld(scene) {
 
   // The help counter is visible all the way from the sidewalk.
   roundedBox(5.2,1.03,1.25,0,.515,-13.2,M.wood,scene,.035);roundedBox(5.4,.12,1.4,0,1.09,-13.2,M.oak,scene,.025);box(5.15,.1,.02,0,.06,-12.566,M.metal);
-  label('g/  GEEKING OUT',3.5,.48,0,.59,-12.563,{background:'#c39b68',color:'#c9582b',size:95});
+  const deskSign=canvasTexture(1536,256,(c,w,h)=>{c.fillStyle=CREAM;c.fillRect(0,0,w,h);const mark=128,gap=52;c.font=`400 138px ${DISPLAY}`;c.letterSpacing='4px';const name=c.measureText('GEEKING OUT').width,x=(w-markWidth(mark)-gap-name)/2;drawMark(c,x,(h-mark)/2,mark);c.fillStyle=INK;c.fillText('GEEKING OUT',x+markWidth(mark)+gap,(h+mark)/2-5)});
+  const deskPlate=new THREE.Mesh(new THREE.PlaneGeometry(3.3,.55),new THREE.MeshStandardMaterial({map:deskSign,roughness:.7}));deskPlate.position.set(0,.59,-12.563);scene.add(deskPlate);
 
   monitor(.9,1.3,-13.35,'code',Math.PI,.65,.42);plant(-1.8,-13.1,.55,1.16);
   const counterGuide=createCounterBot({name:'Olivia'});
@@ -163,30 +171,30 @@ export function createWorld(scene) {
   // Three physical destinations, with actual website content and no interaction layer.
   function stationTexture(section,entries,{paper=false}={}){
     return canvasTexture(1200,900,(c,w,h)=>{
-      const bg=paper?'#e6deca':'#242429',ink=paper?'#292a2e':'#ede2c8',muted=paper?'#726e67':'#bcb5aa',accent='#d88a4e';
+      const bg=paper?PAPER:CREAM,ink=INK,muted=MUTED,accent=LABEL;
       c.fillStyle=bg;c.fillRect(0,0,w,h);c.textBaseline='top';c.textAlign='left';
-      c.fillStyle=accent;c.font='700 32px "Barlow Condensed", Arial';c.fillText('g/',54,42);
-      c.fillStyle=ink;c.font='600 38px "Barlow Condensed", Arial';c.fillText(section.toUpperCase(),126,40);
-      c.fillStyle=paper?'#b6b0a5':'#545259';c.fillRect(54,107,w-108,2);
+      drawMark(c,54,44,32);
+      c.fillStyle=ink;c.font=`400 34px ${DISPLAY}`;c.fillText(section.toUpperCase(),138,38);
+      c.fillStyle='#D8CBB6';c.fillRect(54,107,w-108,2);
       const rowHeight=Math.min(228,(h-180)/entries.length);
       entries.forEach((item,i)=>{
         const top=143+i*rowHeight;
-        c.fillStyle=accent;c.font='500 22px Barlow, Arial';c.fillText(String(i+1).padStart(2,'0'),56,top+9);
-        c.fillStyle=ink;c.font=`600 ${entries.length>4?42:51}px "Barlow Condensed", Arial`;
+        c.fillStyle=accent;c.font=`700 22px ${TEXT}`;c.fillText(String(i+1).padStart(2,'0'),56,top+9);
+        c.fillStyle=ink;c.font=`400 ${entries.length>4?36:44}px ${DISPLAY}`;
         c.fillText(item.title,121,top,w-175);
-        c.fillStyle=muted;c.font=`400 ${entries.length>4?26:29}px Barlow, Arial`;
+        c.fillStyle=muted;c.font=`400 ${entries.length>4?26:29}px ${TEXT}`;
         const words=item.detail.split(' ');let line='',yy=top+(entries.length>4?49:63),lines=0;
         for(const word of words){const trial=line?line+' '+word:word;if(c.measureText(trial).width>w-182&&line){c.fillText(line,121,yy);yy+=36;line=word;lines++;if(lines>=2)break}else line=trial}
         if(lines<2)c.fillText(line,121,yy,w-182);
-        if(i<entries.length-1){c.fillStyle=paper?'#c7bfb2':'#47454a';c.fillRect(121,top+rowHeight-20,w-180,1)}
+        if(i<entries.length-1){c.fillStyle='#D8CBB6';c.fillRect(121,top+rowHeight-20,w-180,1)}
       });
-      c.fillStyle=muted;c.font='400 18px Barlow, Arial';c.fillText('GEEKING OUT  /  EST. 2007  /  NEW YORK CITY',54,h-42);
+      c.fillStyle=muted;c.font=`500 17px ${MONO}`;c.fillText('GEEKING OUT  /  EST. 2007  /  NEW YORK CITY',54,h-42);
     });
   }
   function contentScreen(screen,section,entries,options){screen.material.map.dispose();screen.material.map=stationTexture(section,entries,options);screen.material.toneMapped=false;}
   // Painted lettering is integrated into the room, without separate black placards.
-  function wallLetters(text,width,height,x,y,z,rotation=0,color='#c68c5d'){
-    const map=canvasTexture(1400,Math.round(1400*height/width),(c,w,h)=>{c.clearRect(0,0,w,h);c.textAlign='center';c.textBaseline='middle';c.font=`600 ${Math.round(h*.80)}px "Barlow Condensed", Arial`;c.fillStyle=color;c.fillText(text,w/2,h/2,w-22)});
+  function wallLetters(text,width,height,x,y,z,rotation=0,color=CREAM){
+    const map=canvasTexture(1400,Math.round(1400*height/width),(c,w,h)=>{c.clearRect(0,0,w,h);c.textAlign='center';c.textBaseline='middle';c.font=`400 ${Math.round(h*.74)}px ${DISPLAY}`;c.fillStyle=color;c.fillText(text,w/2,h/2,w-22)});
     const mesh=new THREE.Mesh(new THREE.PlaneGeometry(width,height),new THREE.MeshBasicMaterial({map,transparent:true,depthWrite:false,toneMapped:false,side:THREE.DoubleSide}));mesh.position.set(x,y,z);mesh.rotation.y=rotation;scene.add(mesh);return mesh;
   }
   // Coordinates are world-space: anchor is the sign face to project into the DOM;
@@ -219,24 +227,20 @@ export function createWorld(scene) {
   roundedBox(1.42,.90,.065,0,0,0,aluminum,feedback,.022);
   roundedBox(1.37,.85,.025,0,0,.040,M.black,feedback,.015);
   const feedbackMap=canvasTexture(1400,850,(c,w,h)=>{
-    c.fillStyle='#252a33';c.fillRect(0,0,w,h);
-    c.strokeStyle='#414956';c.lineWidth=1;
-    for(let x=32;x<w;x+=64){c.beginPath();c.moveTo(x,0);c.lineTo(x,h);c.stroke()}
-    for(let y=24;y<h;y+=64){c.beginPath();c.moveTo(0,y);c.lineTo(w,y);c.stroke()}
-    c.fillStyle='#2c323d';c.fillRect(56,62,w-112,h-124);
-    c.textBaseline='top';c.fillStyle='#ef8174';c.font='500 34px Barlow, Arial';c.fillText('CLIENT FEEDBACK',97,102);
-    c.fillStyle='#505b6b';c.fillRect(97,168,w-194,2);
+    c.fillStyle=CREAM;c.fillRect(0,0,w,h);
+    c.textBaseline='top';c.fillStyle=LABEL;c.font=`700 32px ${MONO}`;c.fillText('CLIENT FEEDBACK',97,102);
+    c.fillStyle='#D8CBB6';c.fillRect(97,168,w-194,2);
     const quote=QUOTES.find(item=>item.name==='John Vogel');
     const excerpt=quote.text.split('. ').find(sentence=>sentence.startsWith('He respects'))+'.';
-    c.fillStyle='#ccd3de';c.font='400 54px "Barlow Condensed", Arial';
+    c.fillStyle=INK;c.font=`400 50px ${DISPLAY}`;
     const words=excerpt.split(' ');let line='',y=238;
     for(const word of words){const trial=line?line+' '+word:word;if(c.measureText(trial).width>w-214&&line){c.fillText(line,97,y);y+=74;line=word}else line=trial}
     c.fillText(line,97,y,w-214);
-    c.fillStyle='#abb6c6';c.font='500 28px Barlow, Arial';c.fillText(quote.name.toUpperCase(),97,638);
-    c.fillStyle='#8492a6';c.font='400 23px Barlow, Arial';c.fillText('IT & PRODUCTION SUPPORT',97,685);
+    c.fillStyle=INK;c.font=`700 27px ${TEXT}`;c.fillText(quote.name.toUpperCase(),97,638);
+    c.fillStyle=MUTED;c.font=`500 22px ${TEXT}`;c.fillText('IT & PRODUCTION SUPPORT',97,685);
   });
   const feedbackFace=new THREE.Mesh(new THREE.PlaneGeometry(1.30,.79),new THREE.MeshBasicMaterial({map:feedbackMap,toneMapped:false}));feedbackFace.position.z=.055;feedback.add(feedbackFace);
-  const indicator=new THREE.MeshBasicMaterial({color:'#ff5a1f',toneMapped:false});
+  const indicator=new THREE.MeshBasicMaterial({color:ORANGE,toneMapped:false});
   roundedBox(.095,.012,.006,.54,-.421,.058,indicator,feedback,.003);
   // A compact, copper-framed signal column represents the wider community.
   const signal=new THREE.Group();signal.position.set(6.95,0,-2.1);signal.rotation.y=-Math.PI/2;scene.add(signal);
@@ -259,11 +263,11 @@ export function createWorld(scene) {
 
   // A pair of original cabinets occupies the empty nook before the studio glass,
   // leaving the main counter aisle and the glass doorway completely clear.
-  const arcadeOrange=material('#ff5a1f',{roughness:.38,metalness:.24});
-  const arcadePeach=material('#edcdb9',{roughness:.44,metalness:.18});
-  const arcadeMarquee=material('#f6dccb',{roughness:.44,metalness:.12});
+  const arcadeOrange=material(ORANGE,{roughness:.38,metalness:.24});
+  const arcadePeach=material(PANEL,{roughness:.44,metalness:.18});
+  const arcadeMarquee=material(PAPER,{roughness:.44,metalness:.12});
   const arcadeEdge=material('#414550',{roughness:.32,metalness:.7});
-  const arcadeIndicator=new THREE.MeshStandardMaterial({color:'#ff5a1f',emissive:'#ff5a1f',emissiveIntensity:.38,roughness:.45});
+  const arcadeIndicator=new THREE.MeshStandardMaterial({color:ORANGE,emissive:ORANGE,emissiveIntensity:.38,roughness:.45});
   function arcadeScreen(game){
     return canvasTexture(640,480,(c,w,h)=>{
       c.fillStyle='#17202b';c.fillRect(0,0,w,h);
@@ -314,13 +318,13 @@ export function createWorld(scene) {
     roundedBox(.16,.22,.012,0,.49,.386,arcadeEdge,cabinet,.012);
     roundedBox(.07,.012,.009,0,.53,.396,arcadeIndicator,cabinet,.003);
     roundedBox(.74,.18,.09,0,1.86,.225,paint,cabinet,.015);
-    label(game,.62,.10,0,1.87,.273,{background:index===0?'#ff5a1f':'#edcdb9',color:'#303843'},0,cabinet);
+    label(game,.62,.10,0,1.87,.273,{background:index===0?ORANGE:PANEL,color:INK},0,cabinet);
     shadow(x,ARCADE_NOOK.z,.95,1.15);
   }
   ARCADE_NOOK.cabinetXs.forEach(arcadeCabinet);
   const arcadeCenter=(ARCADE_NOOK.cabinetXs[0]+ARCADE_NOOK.cabinetXs[1])/2;
   roundedBox(1.89,.29,.065,arcadeCenter,2.145,ARCADE_NOOK.z-.19,arcadeMarquee,scene,.025);
-  wallLetters('ARCADE',1.42,.205,arcadeCenter,2.145,ARCADE_NOOK.z-.151,0,'#38404c');
+  wallLetters('ARCADE',1.42,.205,arcadeCenter,2.145,ARCADE_NOOK.z-.151,0,INK);
   arcadeTargets.forEach(target=>stationLinks.push({id:`arcade-${target.game}`,label:`Play ${target.game==='breakout'?'Breakout':'Invaders'}`,href:target.href,arcadeGame:target.game,anchor:new THREE.Vector3(target.group.position.x,1.38,ARCADE_NOOK.z+.24),position:new THREE.Vector3(target.group.position.x,0,ARCADE_NOOK.standingZ),radius:3.5}));
 
   let automationScreen;
@@ -341,7 +345,7 @@ export function createWorld(scene) {
     const entries=PRODUCTS.slice(side<0?0:4,side<0?4:PRODUCTS.length).map(product=>({title:product.name,detail:product.category}));
     const productBoard=new THREE.Mesh(new THREE.PlaneGeometry(1.65,1.18),new THREE.MeshBasicMaterial({map:stationTexture('OUR PRODUCTS',entries),toneMapped:false}));productBoard.position.set(x,1.72,z-.49);scene.add(productBoard);live.add(productBoard,live.products(PRODUCTS.slice(side<0?0:4,side<0?4:PRODUCTS.length)),'/products/');
     roundedBox(1.72,1.25,.065,x,1.72,z-.53,M.metal,scene,.018);
-    if(side<0)label('OUR PRODUCTS',1.65,.19,x,.75,z+.607,{width:1024,height:100,size:49,background:'#bf995e',color:'#303034'});
+    if(side<0)label('OUR PRODUCTS',1.65,.19,x,.75,z+.607,{width:1024,height:100,size:49,background:CREAM,color:INK});
     for(let i=0;i<3;i++)box(.28,.26,.26,x-.65+i*.5,.42,z,M.orange);
   }
 
@@ -355,9 +359,9 @@ export function createWorld(scene) {
 
   for(const x of [-5,2]){table(x,-18.2,2.5,1.15,.9);live.add(monitor(x,.99,-18.35,'code',0,1.1,.65).screen,live.code());laptop(x+.8,.98,-18.3,'loomino',-.3);plant(x-.9,-18.3,.35,.98);stool(x,-17.2);const c=addCharacter(x,-17.25,{skin:x<0?'#c99c76':'#835737',hair:'#312b24',role:'typing'},Math.PI);c.group.position.y=-.28}
   box(3.5,1.75,.08,3.8,2.1,-19.75,M.paper);
-  const board=labelTexture('PLAN    BUILD    REVIEW    SHIP',{width:1024,height:512,size:47,background:'#26262b',color:'#cbb28c'});
+  const board=labelTexture('PLAN    BUILD    REVIEW    SHIP',{width:1024,height:512,size:47,background:CREAM,color:INK});
   const c=board.image.getContext('2d');
-  c.fillStyle='#26262b';c.fillRect(0,130,1024,382);c.fillStyle='#cbb28c';c.font='bold 42px Arial';c.textAlign='center';['PLAN','BUILD','REVIEW','SHIP'].forEach((t,i)=>{c.fillText(t,128+i*256,75);c.fillStyle='#565258';c.fillRect(254+i*256,100,2,350);for(let j=0;j<(i%2?2:3);j++){c.fillStyle=['#c48d40','#ac9566','#b47743'][j%3];c.fillRect(42+i*256,130+j*96,166,73);c.fillStyle='#51442e';c.fillRect(62+i*256,151+j*96,112,4);c.fillRect(62+i*256,165+j*96,80,4)}c.fillStyle='#cbb28c'});board.needsUpdate=true;
+  c.fillStyle=CREAM;c.fillRect(0,0,1024,512);c.fillStyle=INK;c.font=`400 40px ${DISPLAY}`;c.textAlign='center';['PLAN','BUILD','REVIEW','SHIP'].forEach((t,i)=>{c.fillText(t,128+i*256,75);c.fillStyle='#D8CBB6';c.fillRect(254+i*256,100,2,350);for(let j=0;j<(i%2?2:3);j++){c.fillStyle=[ORANGE,'#F7C59E',PANEL][j%3];c.fillRect(42+i*256,130+j*96,166,73);c.fillStyle=INK;c.fillRect(62+i*256,151+j*96,112,4);c.fillRect(62+i*256,165+j*96,80,4)}c.fillStyle=INK});board.needsUpdate=true;
   const boardMesh=new THREE.Mesh(new THREE.PlaneGeometry(3.45,1.72),new THREE.MeshBasicMaterial({map:board}));boardMesh.position.set(3.8,2.1,-19.70);scene.add(boardMesh);
   addCharacter(4.3,-18.85,{skin:'#c49b78',hair:'#55402a',female:true,role:'board'},Math.PI);
   const walker=addCharacter(4.8,-14.2,{skin:'#a97351',hair:'#352c24',female:true,role:'staff'},Math.PI/2);
@@ -374,19 +378,21 @@ export function createWorld(scene) {
       for(let i=0;i<7;i++){const h=.20+random()*.19;box(.20,h,.07,side*6.5,y+.04+h/2,z-1+i*.25,[M.orange,M.paper,M.metal][i%3])}
     }
   }
-  const rugMat=material('#353439');box(2.6,.008,1.05,0,.038,-.6,rugMat,scene,false);
+  box(2.6,.008,1.05,0,.038,-.6,material(INK),scene,false);
+  const matMark=new THREE.Mesh(new THREE.PlaneGeometry(1.24,.6),new THREE.MeshStandardMaterial({map:canvasTexture(496,240,(c,w,h)=>drawMark(c,0,0,h,{g:CREAM})),transparent:true,depthWrite:false,roughness:.95}));matMark.rotation.x=-Math.PI/2;matMark.position.set(0,.0435,-.6);matMark.renderOrder=1;scene.add(matMark);
 
   // The shop was built mesh by mesh; what never moves is drawn as one piece per material.
   const moving=new Set([...characters.map(c=>c.group),...arcadeTargets.map(t=>t.group),...live.targets.map(t=>t.group)]);
   mergeStatic(scene,object=>moving.has(object)||object===floor,new Set([shadowMat]));
-  const schoolz=createSchoolz(scene,{live,low:mobile});characters.push(...schoolz.characters);stationLinks.push(...schoolz.stations);
+  const schoolz=createSchoolz(scene,{live,low:mobile}),staffy=createStaffy(scene,{live,low:mobile}),neighbors=[schoolz,staffy];
+  for(const shop of neighbors){characters.push(...shop.characters);stationLinks.push(...shop.stations)}
   const city=createCity(scene,{low:mobile,shadowMaterial:shadowMat});
 
   let previousWorldTime=null;
   return {
     // Light is captured once inside each shop and shared by everything that stands in it.
-    rooms:[{name:'store',gain:1.2,position:new THREE.Vector3(0,2.2,-7.5),collect(add){for(const [key,mat] of Object.entries(M))if(!['glass','light'].includes(key))add(mat);const visit=object=>{if(object.userData.street||object.userData.room)return;const mat=object.material;if(object.isMesh&&mat&&!Array.isArray(mat)&&mat.isMeshStandardMaterial&&!mat.name.startsWith('City_')&&!mat.transparent)add(mat);object.children.forEach(visit)};visit(scene)}},schoolz.room],
-    loads:[...city.loads,schoolz.ready],setNight(value){city.setNight(value);schoolz.setNight(value)},
+    rooms:[{name:'store',gain:1.2,position:new THREE.Vector3(0,2.2,-7.5),collect(add){for(const [key,mat] of Object.entries(M))if(!['glass','light'].includes(key))add(mat);const visit=object=>{if(object.userData.street||object.userData.room)return;const mat=object.material;if(object.isMesh&&mat&&!Array.isArray(mat)&&mat.isMeshStandardMaterial&&!mat.name.startsWith('City_')&&!mat.transparent)add(mat);object.children.forEach(visit)};visit(scene)}},...neighbors.map(shop=>shop.room)],
+    loads:[...city.loads,...neighbors.map(shop=>shop.ready)],setNight(value){city.setNight(value);for(const shop of neighbors)shop.setNight(value)},
     city, floor, greeter, counterGuide, stationLinks, arcadeTargets,
     get screenTargets(){return live.targets},
     update(time,paused,visitor,camera){
@@ -406,7 +412,7 @@ export function createWorld(scene) {
       }
       characters.forEach(person=>person.update(time,paused,paused?0:(person.walkSpeed||0)));
       live.update(time,paused,visitor);
-      schoolz.update(time,paused);city.update(time,paused,camera);
+      for(const shop of neighbors)shop.update(time,paused);city.update(time,paused,camera);
     },
     setDemoPhase(phase){
       const old=automationScreen.material.map;automationScreen.material.map=screenTexture('automation',phase);old.dispose();

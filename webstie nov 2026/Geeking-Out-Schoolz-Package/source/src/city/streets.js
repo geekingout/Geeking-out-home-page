@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { STREET, AVENUES, OPEN, FAR, LAMPS, BIKES, SUBWAY, FOOD_CART, SHELTER } from './plan.js';
 import { box, fromGeometry } from './batch.js';
 import { canvasTexture, random } from '../textures.js';
+import { INK, CREAM, ORANGE, DISPLAY, drawMark, markWidth } from '../brand.js';
 
 const at = new THREE.Matrix4(), q = new THREE.Quaternion(), one = new THREE.Vector3(1, 1, 1), euler = new THREE.Euler();
 const place = (x, y, z, ry = 0, rx = 0, rz = 0) => at.compose(new THREE.Vector3(x, y, z), q.setFromEuler(euler.set(rx, ry, rz, 'YXZ')), one);
@@ -21,7 +22,7 @@ export function createStreets(scene, batch, M, { low = false } = {}) {
     // The two shops have their own floors, so their block's slab stops at the building line.
     const corner = 2.6, outer = roundedRect(x0, x1, -z1, -z0, corner), inner = roundedRect(x0 + .17, x1 - .17, -z1 + .17, -z0 - .17, corner - .17);
     const top = inner.clone();
-    if (x0 === -34 && z1 === STREET.northCurb) { const hole = new THREE.Path(); hole.moveTo(-7, .1); hole.lineTo(-7, 60); hole.lineTo(17, 60); hole.lineTo(17, .1); hole.closePath(); top.holes.push(hole); }
+    if (x0 === -34 && z1 === STREET.northCurb) { const hole = new THREE.Path(); hole.moveTo(-17.2, .1); hole.lineTo(-17.2, 60); hole.lineTo(17, 60); hole.lineTo(17, .1); hole.closePath(); top.holes.push(hole); }
     const walk = new THREE.ShapeGeometry(top, 10).rotateX(-Math.PI / 2); batch.add(fromGeometry(walk), M.sidewalk, { matrix: place(0, 0, 0), cast: false });
     const ring = outer.clone(); ring.holes.push(new THREE.Path(inner.getPoints(10).reverse()));
     const curb = new THREE.ExtrudeGeometry(ring, { depth: .2, bevelEnabled: true, bevelSize: .015, bevelThickness: .015, bevelSegments: 1, curveSegments: 10 }).rotateX(-Math.PI / 2);
@@ -67,7 +68,7 @@ export function createStreets(scene, batch, M, { low = false } = {}) {
     heads[way].push([x, z]);
   }
   function walkHead(x, y, z, ry, way) { const c = Math.sin(ry), s = Math.cos(ry); piece(.42, .42, .2, x, y, z, M.paint, dark, { ry, bevel: .03 }); for (const name of ['walk', 'stop']) { const face = new THREE.Mesh(new THREE.PlaneGeometry(.34, .34), lamps[way][name]); face.position.set(x + c * (name === 'walk' ? .106 : .108), y, z + s * (name === 'walk' ? .106 : .108)); face.rotation.y = ry; face.name = name; scene.add(face); lamps[way][name].userData.faces = [...(lamps[way][name].userData.faces || []), face]; } }
-  const blade = (text, brown) => { const map = canvasTexture(512, 112, (c, w, h) => { c.fillStyle = brown ? '#5b3a22' : '#0c5b3a'; c.beginPath(); c.roundRect(0, 0, w, h, 12); c.fill(); c.strokeStyle = '#f3f5f0'; c.lineWidth = 5; c.beginPath(); c.roundRect(6, 6, w - 12, h - 12, 9); c.stroke(); c.fillStyle = '#f7f9f4'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '600 74px "Barlow Condensed", Arial'; c.fillText(text, w / 2, h / 2 + 5, w - 50); }); return new THREE.MeshStandardMaterial({ map, roughness: .4 }); };
+  const blade = (text, brown) => { const map = canvasTexture(512, 112, (c, w, h) => { c.fillStyle = brown ? '#5b3a22' : '#0c5b3a'; c.beginPath(); c.roundRect(0, 0, w, h, 12); c.fill(); c.strokeStyle = '#f3f5f0'; c.lineWidth = 5; c.beginPath(); c.roundRect(6, 6, w - 12, h - 12, 9); c.stroke(); c.fillStyle = '#f7f9f4'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '600 21px "Barlow Condensed", Arial'; c.letterSpacing = '7px'; c.fillText('GOHATTAN', w / 2 + 3, 25); c.letterSpacing = '0px'; c.font = '600 66px "Barlow Condensed", Arial'; c.fillText(text, w / 2, h / 2 + 15, w - 50); }); return new THREE.MeshStandardMaterial({ map, roughness: .4 }); };
   const signFaces = { street: blade('E 86 ST'), west: blade('LEXINGTON AV'), mid: blade('3 AV'), east: blade('2 AV'), way: blade('GEEKING OUT WAY', true) };
   const pole = new THREE.CylinderGeometry(.075, .11, 6.2, 12), foot = new THREE.CylinderGeometry(.2, .26, .35, 12);
   for (const avenue of AVENUES) {
@@ -92,6 +93,11 @@ export function createStreets(scene, batch, M, { low = false } = {}) {
   const lampHeads = []; const shaft = new THREE.CylinderGeometry(.06, .1, 7.4, 14), arm = new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(0, 7.2, 0), new THREE.Vector3(0, 7.9, .25), new THREE.Vector3(0, 8.15, .9), new THREE.Vector3(0, 8.1, 1.7)]), 14, .045, 8), head = new THREE.SphereGeometry(.3, 18, 10).scale(.62, .34, 1.15), lampBase = new THREE.CylinderGeometry(.17, .24, .85, 12);
   for (const [x, z] of LAMPS) { const horizontal = z > 2 && z < 25 && x > -34 && x < 104, ry = horizontal ? (z < 12 ? 0 : Math.PI) : Math.abs(x + 44) < 2 || Math.abs(x - 44) < 2 ? -Math.PI / 2 : x > 110 ? -Math.PI / 2 : Math.PI / 2; shape(shaft, x, 3.7, z, M.iron); shape(lampBase, x, .42, z, M.iron); shape(arm, x, 0, z, M.iron, '#ffffff', { ry }); const hx = x + Math.sin(ry) * 1.95, hz = z + Math.cos(ry) * 1.95; shape(head, hx, 8.08, hz, M.iron, '#ffffff', { ry }); piece(.3, .03, .52, hx, 7.98, hz, M.lampGlow, '#ffffff', { ry, cast: false }); lampHeads.push(new THREE.Vector3(hx, 7.9, hz)); }
 
+  // The neighborhood's own banners, on the lamp posts along the street.
+  const bannerArt = canvasTexture(384, 1024, (c, w, h) => { const top = 300; c.fillStyle = CREAM; c.fillRect(0, 0, w, top); c.fillStyle = ORANGE; c.fillRect(0, top, w, h - top); drawMark(c, (w - markWidth(128)) / 2, 92, 128); c.save(); c.translate(w / 2, top + (h - top) / 2); c.rotate(Math.PI / 2); c.fillStyle = INK; c.font = `400 206px ${DISPLAY}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('GOHATTAN', 0, 8, h - top - 60); c.restore(); });
+  const bannerCloth = new THREE.MeshStandardMaterial({ map: bannerArt, roughness: .82 }), bannerFace = new THREE.PlaneGeometry(.66, 1.76); bannerCloth.name = 'City_banner';
+  for (const [x, z] of LAMPS) if (z > 2 && z < 25 && x > -34 && x < 104) { const hung = z + (z < 12 ? -.47 : .47); for (const y of [2.98, 4.8]) piece(.03, .03, .86, x, y, z + (z < 12 ? -.4 : .4), M.iron); for (const side of [-1, 1]) shape(bannerFace, x + side * .006, 3.89, hung, bannerCloth, '#ffffff', { ry: side * Math.PI / 2, cast: side > 0 }); }
+
   // ── Bicycles ───────────────────────────────────────────────────────────────
   const tire = new THREE.TorusGeometry(.34, .022, 8, 40), rim = new THREE.TorusGeometry(.315, .009, 5, 40);
   const rod = (a, b, r, material, tint, matrix) => { const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), d = B.clone().sub(A), g = new THREE.CylinderGeometry(r, r, d.length(), 8); const m = new THREE.Matrix4().compose(A.add(B).multiplyScalar(.5), new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()), one).premultiply(matrix); batch.add(fromGeometry(g), material, { matrix: m, tint, worldUv: false }); };
@@ -112,7 +118,7 @@ export function createStreets(scene, batch, M, { low = false } = {}) {
     for (const z of [z0, z1]) { piece(w, .1, .14, cx, .05, z, M.granite); for (const y of [.42, 1.05]) piece(w, .045, .045, cx, y, z, M.paint, green); for (let x = x0 + .1; x < x1; x += .16) piece(.022, .95, .022, x, .57, z, M.paint, green, { bevel: 0 }); }
     for (const y of [.42, 1.05]) piece(.045, .045, d, x0, y, cz, M.paint, green); for (let z = z0 + .1; z < z1; z += .16) piece(.022, .95, .022, x0, .57, z, M.paint, green, { bevel: 0 });
     const globe = new THREE.SphereGeometry(.17, 20, 14); for (const z of [z0, z1]) { piece(.14, 2.5, .14, x1, 1.25, z, M.paint, green); shape(globe, x1, 2.72, z, M.subwayGlobe); }
-    const sign = canvasTexture(1024, 170, (c, W, H) => { c.fillStyle = '#121212'; c.fillRect(0, 0, W, H); c.fillStyle = '#f7f7f5'; c.fillRect(0, 12, W, 4); c.font = '600 78px "Barlow Condensed", Arial'; c.textBaseline = 'middle'; c.fillText('86 St Station', 36, H * .56); for (const [i, n] of ['4', '5', '6'].entries()) { c.fillStyle = '#0a8a4a'; c.beginPath(); c.arc(560 + i * 106, H * .54, 43, 0, 7); c.fill(); c.fillStyle = '#fff'; c.textAlign = 'center'; c.font = '700 60px "Barlow Condensed", Arial'; c.fillText(n, 560 + i * 106, H * .57); c.textAlign = 'left'; } });
+    const sign = canvasTexture(1024, 170, (c, W, H) => { c.fillStyle = '#121212'; c.fillRect(0, 0, W, H); c.fillStyle = '#f7f7f5'; c.fillRect(0, 12, W, 4); c.font = '600 82px "Barlow Condensed", Arial'; c.textBaseline = 'middle'; c.fillText('Gohattan–86 St', 92, H * .56); const from = 92 + c.measureText('Gohattan–86 St').width + 82; for (const [i, n] of ['4', '5', '6'].entries()) { c.fillStyle = '#0a8a4a'; c.beginPath(); c.arc(from + i * 106, H * .54, 43, 0, 7); c.fill(); c.fillStyle = '#fff'; c.textAlign = 'center'; c.font = '700 60px "Barlow Condensed", Arial'; c.fillText(n, from + i * 106, H * .57); c.textAlign = 'left'; } });
     const face = new THREE.MeshStandardMaterial({ map: sign, emissiveMap: sign, emissive: '#ffffff', emissiveIntensity: .12, side: THREE.DoubleSide }); const m = new THREE.Mesh(new THREE.PlaneGeometry(d, .27), face); m.position.set(x1 + .02, 2.2, cz); m.rotation.y = Math.PI / 2; scene.add(m); piece(.04, .3, d, x1 - .01, 2.2, cz, M.iron); }
 
   // ── Food cart ──────────────────────────────────────────────────────────────

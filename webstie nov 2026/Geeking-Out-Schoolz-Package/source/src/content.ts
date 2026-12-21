@@ -260,7 +260,7 @@ Your continued use of our website will be regarded as acceptance of our practice
  * walk-scene.js. Edit freely — the tour reads nothing else.
  */
 export const TOUR = [
-    { id: 'welcome', title: 'Welcome to Geeking Out', line: 'Since 2007, Geeking Out has helped businesses turn ambitious ideas into reliable, scalable digital products. Let me show you around.', cta: '', href: '' },
+    { id: 'welcome', title: 'Welcome to Geeking Out', line: 'Since 2007, Geeking Out has helped businesses turn ambitious ideas into reliable, scalable digital products. This block is Gohattan. Let me show you around.', cta: '', href: '' },
     { id: 'products', title: 'Our products', line: `Made here. Out in the world. ${PRODUCTS.length} products we build and run ourselves, from Schoolz for schools to Loomino.ai.`, cta: 'See our products', href: '/products/' },
     { id: 'services', title: 'Services', line: 'Your one-stop-shop for everything AI & software: automation and agents, strategy sprints, RAG systems, custom software, video and AI products.', cta: 'View services', href: '/services/' },
     { id: 'team', title: 'The team', line: 'We’re easy to work with. Meet the in-house engineers, product, marketing and accounts team behind Geeking Out.', cta: 'Meet the team', href: '/team/' },
@@ -268,4 +268,5 @@ export const TOUR = [
     { id: 'arcade', title: 'The arcade', line: 'A little off the clock. A few quick games, and they work on a phone too.', cta: 'Play a game', href: '/arcade/' },
     { id: 'studio', title: 'The studio', line: 'Where projects get planned, built, reviewed and shipped. From the first idea to launch, and every improvement that follows.', cta: 'Start a project', href: '/contact/' },
     { id: 'schoolz', title: 'Next door: Schoolz', line: 'Our platform for schools: a website, a branded mobile app, and a CMS your office staff can actually run. One platform, fully managed for you.', cta: 'Visit schoolz.me', href: 'https://schoolz.me/' },
+    { id: 'staffy', title: 'On the other side: Staffy', line: 'Our shared studio for musicians. Share your recording, invite musicians, and build the song together. Need a spark? AI can help.', cta: 'Visit staffy.io', href: 'https://staffy.io/' },
 ];

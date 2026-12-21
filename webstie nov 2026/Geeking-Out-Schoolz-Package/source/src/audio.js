@@ -33,6 +33,7 @@ const AREAS={
   store:{amb:.1,music:1,wall:16000},
   studio:{amb:.05,music:.85,wall:11000},
   schoolz:{amb:.1,music:.9,wall:13000},
+  staffy:{amb:.1,music:1,wall:15000},
 };
 
 // ── Harmony (D major, extended voicings) ─────────────────────────────────
