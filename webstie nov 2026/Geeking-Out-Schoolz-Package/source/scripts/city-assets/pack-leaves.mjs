@@ -1,6 +1,6 @@
 // Leaf clusters for the street trees, composed from Poly Haven's scanned leaves (CC0).
 import { createRequire } from 'node:module'; import { readFileSync, writeFileSync } from 'node:fs'; import path from 'node:path';
-const here=path.dirname(new URL(import.meta.url).pathname), req=createRequire('/Users/mumu/Documents/schoolzcms website and app/school-app/package.json'), sharp=createRequire(here+'/package.json')('sharp');
+const here=path.dirname(new URL(import.meta.url).pathname), req=createRequire(process.env.PUPPETEER_FROM||import.meta.url), sharp=createRequire(here+'/package.json')('sharp');
 const puppeteer=(await import(req.resolve('puppeteer'))).default, T=here+'/../ph/src/island_tree_02/textures/island_tree_02_', OUT=process.argv[2];
 const b=await puppeteer.launch({headless:true}), page=await b.newPage();
 const png=await page.evaluate(async src=>{

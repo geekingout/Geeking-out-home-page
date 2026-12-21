@@ -1,6 +1,6 @@
 {
   "name": "Geeking Out — Schoolz hosting package",
-  "generatedAt": "2026-12-21T21:12:04.954Z",
+  "generatedAt": "2026-12-21T21:13:47.623Z",
   "sourceRevision": "ff194291f0f0340d5e79bbec631f2acff0cb6f32",
   "origin": "https://geekingout.net",
   "searchIndexingEnabled": true,
@@ -925,8 +925,8 @@
     },
     {
       "path": "source/scripts/city-assets/pack-leaves.mjs",
-      "bytes": 3799,
-      "sha256": "a416ef27c6ae12c239f72d3ef33be3f462393eb5bad558bd46e6387b873acbe1"
+      "bytes": 3768,
+      "sha256": "ca571a738df17afdbb4f39da88f19ca5671b71f5ffa9634d12dd029dd1b5bc1f"
     },
     {
       "path": "source/scripts/city-assets/pack-props.mjs",
