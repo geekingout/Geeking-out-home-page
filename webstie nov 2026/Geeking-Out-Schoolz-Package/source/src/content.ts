@@ -267,4 +267,5 @@ export const TOUR = [
     { id: 'desk', title: 'The front desk', line: 'Our desk assistant answers questions about services, pricing and timelines, any time of day.', cta: 'Ask a question', href: '/concierge/' },
     { id: 'arcade', title: 'The arcade', line: 'A little off the clock. A few quick games, and they work on a phone too.', cta: 'Play a game', href: '/arcade/' },
     { id: 'studio', title: 'The studio', line: 'Where projects get planned, built, reviewed and shipped. From the first idea to launch, and every improvement that follows.', cta: 'Start a project', href: '/contact/' },
+    { id: 'schoolz', title: 'Next door: Schoolz', line: 'Our platform for schools: a website, a branded mobile app, and a CMS your office staff can actually run. One platform, fully managed for you.', cta: 'Visit schoolz.me', href: 'https://schoolz.me/' },
 ];

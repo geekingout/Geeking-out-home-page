@@ -75,13 +75,17 @@ export function zoneAt(x, z) {
   return 'sidewalk';
 }
 
-export function slideMove(position, dx, dz) {
+/** `traffic`: rectangles that move. A step can't enter one, but can always leave one that rolled up. */
+export function slideMove(position, dx, dz, traffic = NONE) {
+  const inside = (o, x, z) => x > o.minX - PLAYER_RADIUS && x < o.maxX + PLAYER_RADIUS && z > o.minZ - PLAYER_RADIUS && z < o.maxZ + PLAYER_RADIUS;
+  const cars = traffic.filter(o => Math.abs((o.minX + o.maxX) / 2 - position.x) < 8 && Math.abs((o.minZ + o.maxZ) / 2 - position.z) < 8 && !inside(o, position.x, position.z));
+  const open = (x, z) => canStand(x, z) && !cars.some(o => inside(o, x, z));
   const distance = Math.hypot(dx, dz);
   const subdivisions = Math.max(1, Math.ceil(distance / .12));
   let { x, z } = position;
   for (let i = 0; i < subdivisions; i++) {
-    if (canStand(x + dx / subdivisions, z)) x += dx / subdivisions;
-    if (canStand(x, z + dz / subdivisions)) z += dz / subdivisions;
+    if (open(x + dx / subdivisions, z)) x += dx / subdivisions;
+    if (open(x, z + dz / subdivisions)) z += dz / subdivisions;
   }
   return { x, z };
 }

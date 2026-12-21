@@ -16,9 +16,9 @@ const NOISE = /* glsl */`
     return mix( mix( cityHash( i ), cityHash( i + vec2( 1., 0. ) ), f.x ), mix( cityHash( i + vec2( 0., 1. ) ), cityHash( i + vec2( 1., 1. ) ), f.x ), f.y ); }
   float cityFbm( vec2 p ){ return cityNoise( p ) * .55 + cityNoise( p * 2.13 + 7. ) * .3 + cityNoise( p * 4.7 + 3. ) * .15; }`;
 
-export function weather(material, { macro = .22, grime = 0, ground = false, road = false, joints = false } = {}) {
+export function weather(material, { macro = .22, grime = 0, ground = false, road = false } = {}) {
   material.onBeforeCompile = shader => {
-    Object.assign(shader.uniforms, { cityWet: shared.wet, cityMirror: shared.mirror, cityMirrorOn: shared.mirrorOn, cityScreen: shared.screen });
+    Object.assign(shader.uniforms, { cityWet: shared.wet, cityMirror: shared.mirror, cityMirrorOn: shared.mirrorOn, cityScreen: shared.screen, cityMacroBy: { value: macro * 2 }, cityGrimeBy: { value: grime }, cityRoad: { value: road ? 1 : 0 } });
     shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vCityPosition; varying vec3 vCityNormal;')
       .replace('#include <project_vertex>', `#include <project_vertex>
         { vec4 cityPosition = vec4( transformed, 1. ); vec3 cityNormal = objectNormal;
@@ -27,29 +27,28 @@ export function weather(material, { macro = .22, grime = 0, ground = false, road
         #endif
         vCityPosition = ( modelMatrix * cityPosition ).xyz; vCityNormal = mat3( modelMatrix ) * cityNormal; }`);
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', `#include <common>\nvarying vec3 vCityPosition; varying vec3 vCityNormal; uniform float cityWet, cityMirrorOn; uniform sampler2D cityMirror; uniform vec2 cityScreen; float cityPuddle = 0.;${NOISE}`)
+      .replace('#include <common>', `#include <common>\nvarying vec3 vCityPosition; varying vec3 vCityNormal; uniform float cityWet, cityMirrorOn; uniform sampler2D cityMirror; uniform vec2 cityScreen; uniform float cityMacroBy, cityGrimeBy, cityRoad; float cityPuddle = 0.;${NOISE}`)
       .replace('#include <map_fragment>', `#include <map_fragment>
         vec3 cityN = abs( normalize( vCityNormal ) );
         vec2 cityUv = cityN.y > .6 ? vCityPosition.xz : cityN.x > .6 ? vCityPosition.zy : vCityPosition.xy;
         float cityMacro = cityFbm( cityUv * .21 );
-        diffuseColor.rgb *= 1. + ( cityMacro - .5 ) * ${(macro * 2).toFixed(3)};
-        ${grime ? `float cityGrime = ( 1. - smoothstep( 0., 1.5 + cityMacro * 1.6, vCityPosition.y ) ) * ${grime.toFixed(2)};
+        diffuseColor.rgb *= 1. + ( cityMacro - .5 ) * cityMacroBy;
+        ${ground ? '' : `if( cityGrimeBy > 0. ){ float cityGrime = ( 1. - smoothstep( 0., 1.5 + cityMacro * 1.6, vCityPosition.y ) ) * cityGrimeBy;
         float cityStreak = smoothstep( .55, .95, cityNoise( vec2( cityUv.x * 3.1, cityUv.y * .16 ) ) ) * .16;
-        diffuseColor.rgb *= 1. - cityGrime * .55 - cityStreak;` : ''}
-        ${joints ? `// Five-foot flags, each cast a slightly different gray, with tooled joints.
+        diffuseColor.rgb *= 1. - cityGrime * .55 - cityStreak; }`}
+        ${ground ? `if( cityRoad < .5 ){ // Five-foot flags, each cast a slightly different gray, with tooled joints.
         vec2 flag = vCityPosition.xz / 1.52; vec2 flagId = floor( flag ); vec2 flagEdge = abs( fract( flag ) - .5 );
         float joint = 1. - smoothstep( .0, .008, .5 - max( flagEdge.x, flagEdge.y ) );
         diffuseColor.rgb *= ( .9 + cityHash( flagId ) * .2 ) * ( 1. - joint * .55 );
-        float gum = smoothstep( .975, .985, cityNoise( vCityPosition.xz * 5.3 ) ); diffuseColor.rgb *= 1. - gum * .4;` : ''}
-        ${road ? `// Tire-polished lanes, tar patches and oil down the middle of each lane.
+        float gum = smoothstep( .975, .985, cityNoise( vCityPosition.xz * 5.3 ) ); diffuseColor.rgb *= 1. - gum * .4; } else { // Tire-polished lanes, tar patches and oil down the middle of each lane.
         float patchwork = smoothstep( .60, .63, cityNoise( floor( vCityPosition.xz * vec2( .19, .43 ) ) * 1.7 ) );
-        diffuseColor.rgb *= 1. - patchwork * .20; diffuseColor.rgb *= 1. + ( cityNoise( vCityPosition.xz * vec2( .05, 1.3 ) ) - .5 ) * .22;` : ''}`)
+        diffuseColor.rgb *= 1. - patchwork * .20; diffuseColor.rgb *= 1. + ( cityNoise( vCityPosition.xz * vec2( .05, 1.3 ) ) - .5 ) * .22; }` : ''}`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
         roughnessFactor = clamp( roughnessFactor * ( 1. + ( cityMacro - .5 ) * .35 ), .04, 1. );
-        ${ground ? `cityPuddle = smoothstep( ${road ? '.50, .66' : '.60, .72'}, cityFbm( vCityPosition.xz * .33 + 11. ) ) * cityWet * step( .6, cityN.y );
-        float cityDamp = cityWet * ${road ? '.62' : '.42'} * step( .6, cityN.y );
+        ${ground ? `cityPuddle = smoothstep( mix( .60, .50, cityRoad ), mix( .72, .66, cityRoad ), cityFbm( vCityPosition.xz * .33 + 11. ) ) * cityWet * step( .6, cityN.y );
+        float cityDamp = cityWet * mix( .42, .62, cityRoad ) * step( .6, cityN.y );
         diffuseColor.rgb *= 1. - max( cityDamp * .55, cityPuddle * .6 );
-        roughnessFactor = mix( mix( roughnessFactor, ${road ? '.34' : '.46'}, cityDamp ), .11, cityPuddle );` : ''}`)
+        roughnessFactor = mix( mix( roughnessFactor, mix( .46, .34, cityRoad ), cityDamp ), .11, cityPuddle );` : ''}`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
         ${ground ? 'normal = normalize( mix( normal, nonPerturbedNormal, cityPuddle * .94 ) );' : ''}`)
       .replace('#include <opaque_fragment>', `${ground ? /* glsl */`
@@ -58,19 +57,19 @@ export function weather(material, { macro = .22, grime = 0, ground = false, road
           vec2 citySpot = gl_FragCoord.xy / cityScreen; vec3 cityTilt = normalize( normal ) - normalize( nonPerturbedNormal );
           citySpot += vec2( cityTilt.x * .10, cityTilt.y * .22 );
           vec3 cityGleam = textureLod( cityMirror, vec2( 1. - citySpot.x, citySpot.y ), mix( 4.4, .3, cityPuddle ) ).rgb;
-          float cityHold = mix( ${road ? '.62' : '.34'}, 1., cityPuddle ) * cityWet;
+          float cityHold = mix( mix( .34, .62, cityRoad ), 1., cityPuddle ) * cityWet;
           outgoingLight = mix( outgoingLight, outgoingLight * ( 1. - cityFresnel ) + cityGleam * cityFresnel, cityHold );
         }` : ''}
         #include <opaque_fragment>`);
     if (ground) shader.fragmentShader = shader.fragmentShader.replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nvec3 nonPerturbedNormalCity = normal;').replaceAll(/nonPerturbedNormal(?!City)/g, 'nonPerturbedNormalCity');
   };
-  material.customProgramCacheKey = () => `city-${macro}-${grime}-${ground}-${road}-${joints}`;
+  material.customProgramCacheKey = () => `city-${ground}`;
   return material;
 }
 
 const SURFACES = {
   asphalt: { scan: 'asphalt_02', tile: 3.4, color: '#a9a8a6', fallback: '#4b4b4c', normal: 1.1, weather: { ground: true, road: true, macro: .2 } },
-  sidewalk: { scan: 'asphalt_04', tile: 2.6, color: '#c9c4ba', fallback: '#9c988f', normal: .7, weather: { ground: true, joints: true, macro: .16 } },
+  sidewalk: { scan: 'asphalt_04', tile: 2.6, color: '#c9c4ba', fallback: '#9c988f', normal: .7, weather: { ground: true, macro: .16 } },
   curb: { scan: 'asphalt_04', tile: 1.7, color: '#a9a7a2', fallback: '#8b8984', normal: .8, weather: { macro: .3 } },
   brickRed: { scan: 'red_brick', tile: 1.75, fallback: '#8d4a35', normal: 1, weather: { grime: .8, macro: .24 } },
   brickDark: { scan: 'red_brick_03', tile: 1.5, fallback: '#5f3c35', normal: 1, weather: { grime: .8, macro: .24 } },
@@ -81,6 +80,9 @@ const SURFACES = {
   granite: { scan: 'granite_tile', tile: 1.6, fallback: '#55565a', normal: .6, weather: { macro: .14 } },
 };
 export const WALLS = { limestone: 'stone', brownstone: 'stone' };
+
+/** A one-pixel texture: keeps a material's slot filled until its real picture arrives. */
+export function standIn(r, g, b, a = 255) { const t = new THREE.DataTexture(new Uint8Array([r, g, b, a]), 1, 1); t.needsUpdate = true; return t; }
 
 export function createMaterials({ low = false } = {}) {
   const list = {};
@@ -103,14 +105,16 @@ export function createMaterials({ low = false } = {}) {
   list.lampGlow.name = 'City_lampGlow'; list.shopGlass.name = 'City_shopGlass';
 
   const loader = new THREE.TextureLoader(), size = low ? '-512' : '';
-  // Scans arrive after the first picture; until then each surface shows its average color.
+  // Scans arrive after the first picture; until then each surface shows its average color. One-pixel
+  // stand-ins hold every texture slot from the start, so the scans swap in without a new shader.
+  for (const [name, spec] of Object.entries(SURFACES)) { const material = list[name]; if (!material || !spec) continue; material.map = standIn(255, 255, 255); material.normalMap = standIn(128, 128, 255); material.roughnessMap = material.aoMap = standIn(255, 230, 0); material.roughness = 1; material.aoMapIntensity = .8; }
   const ready = Promise.all(Object.keys(SURFACES).map(async name => {
     const material = list[name], spec = SURFACES[name];
     const [map, normalMap, arm] = await Promise.all(['color', 'normal', 'arm'].map(channel => loader.loadAsync(`/city/surfaces/${spec.scan}-${channel}${size}.webp`)));
     map.colorSpace = THREE.SRGBColorSpace;
     for (const texture of [map, normalMap, arm]) { texture.wrapS = texture.wrapT = THREE.RepeatWrapping; texture.anisotropy = low ? 4 : 12; }
     material.color.set(spec.color || '#ffffff'); material.map = map; material.normalMap = normalMap; material.normalScale.setScalar(spec.normal);
-    material.roughnessMap = arm; material.roughness = 1; material.aoMap = arm; material.aoMapIntensity = .8; material.needsUpdate = true;
+    material.roughnessMap = arm; material.roughness = 1; material.aoMap = arm;
   }));
   return { M: list, ready };
 }

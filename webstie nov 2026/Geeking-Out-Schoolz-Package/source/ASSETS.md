@@ -55,3 +55,13 @@ The corner logo reproduces the live https://geekingout.net/ header’s actual HT
 ## In-store arcade cabinets
 
 The two physical cabinets, button controls, marquee and Breakout/Invaders screen illustrations are original project-created geometry and canvas textures in `src/world.js`. They link to the existing four-game arcade panel. No external arcade artwork, game ROMs, downloads, or new libraries are used. Their shared footprint dimensions and walkable destination are maintained in `src/navigation.js`.
+
+## The city (2026-12-21)
+
+Two walkable blocks around the store, in `src/city/`: `plan.js` is the map (streets, lots, trees, parked cars, and the obstacles `src/navigation.js` walks around), `buildings.js`, `streets.js`, `trees.js`, `props.js`, `vehicles.js` and `people.js` draw it, and `look.js` + `picture.js` hold the light, sky, haze, colour grade and post-processing. Buildings, shopfronts, signals, sedans, SUVs and taxis are project-created geometry; the shop names are invented.
+
+Third-party pieces and their licences are listed in `public/city/CITY-ASSET-LICENSE.txt`: Poly Haven surfaces, skies and street furniture (CC0) and one concept car (CC BY 4.0, Eric Chadwick, Darmstadt Graphics Group; logos removed). The car is also credited under Scene credits in every panel footer; keep that line while the car is in the scene. The scripts that packed the originals are in `scripts/city-assets/`.
+
+## The Schoolz shop next door (2026-12-21)
+
+`src/schoolz.js`. The front is the Schoolz logo built as a building; the mark, colours and Fredoka wordmark follow the Schoolz brand files. Fredoka is served locally with its SIL Open Font License (`public/fonts/Fredoka-OFL.txt`). All copy is schoolz.me's own published copy. No school or client is named, on purpose.

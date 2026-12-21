@@ -23,7 +23,7 @@ const corners = [], faces = [];
   }
   for (let axis = 0; axis < 3; axis++) for (const i of sign) for (const j of sign) { // edges run along `axis`
     const u = (axis + 1) % 3, w = (axis + 2) % 3, p = (s, side) => { const q = [0, 0, 0]; q[axis] = s; q[u] = i; q[w] = j; return id(q, side); };
-    i * j > 0 ? quad(p(-1, u), p(1, u), p(1, w), p(-1, w)) : quad(p(-1, w), p(1, w), p(1, u), p(-1, u));
+    i * j > 0 ? quad(p(-1, w), p(1, w), p(1, u), p(-1, u)) : quad(p(-1, u), p(1, u), p(1, w), p(-1, w));
   }
 }
 function boxGeometry(w, h, d, bevel) {

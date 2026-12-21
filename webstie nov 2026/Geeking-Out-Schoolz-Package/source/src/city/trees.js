@@ -1,13 +1,13 @@
 import * as THREE from 'three';
 import { TREES } from './plan.js';
-import { shared } from './materials.js';
+import { shared, standIn } from './materials.js';
 import { random } from '../textures.js';
 
 /** Street trees: a branching trunk and a canopy of leaf-cluster cards, lit as one soft volume. */
 export function createTrees(scene, batch, M, { low = false } = {}) {
   const loader = new THREE.TextureLoader(), up = new THREE.Vector3(0, 1, 0), one = new THREE.Vector3(1, 1, 1);
   const bark = new THREE.MeshStandardMaterial({ color: '#6b5a48', roughness: .95 }); bark.name = 'City_bark';
-  const leaves = new THREE.MeshStandardMaterial({ color: '#5d7a3c', roughness: .62, side: THREE.DoubleSide, alphaTest: .42, alphaToCoverage: !low, envMapIntensity: .9 }); leaves.name = 'City_leaves';
+  const leaves = new THREE.MeshStandardMaterial({ color: '#5d7a3c', roughness: .62, side: THREE.DoubleSide, alphaTest: .42, alphaToCoverage: !low, envMapIntensity: .9 }); leaves.name = 'City_leaves'; leaves.map = standIn(255, 255, 255); bark.map = standIn(255, 255, 255); bark.normalMap = standIn(128, 128, 255);
   leaves.onBeforeCompile = shader => {
     shader.uniforms.cityTime = shared.time;
     shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nuniform float cityTime; attribute float sway; varying float vShade; attribute float shade;')
@@ -15,7 +15,7 @@ export function createTrees(scene, batch, M, { low = false } = {}) {
         vShade = shade; { vec3 root = ( instanceMatrix * vec4( position, 1. ) ).xyz; float gust = sin( cityTime * .7 + root.x * .13 ) * .5 + .5;
         transformed += vec3( sin( cityTime * 1.7 + root.x * 1.1 + root.y * 2. ), .5 * sin( cityTime * 2.3 + root.z * 1.7 ), cos( cityTime * 1.4 + root.z * 1.3 ) ) * sway * ( .018 + gust * .045 ); }`);
     shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vShade;')
-      .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb *= vShade;')
+      .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb = mix( diffuseColor.rgb, vec3( dot( diffuseColor.rgb, vec3( .3, .6, .1 ) ) ), .24 ) * vShade;')
       // Cards keep the canopy's own rounded normals whichever side faces the camera.
       .replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal = normalize( vNormal );')
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
@@ -27,7 +27,7 @@ export function createTrees(scene, batch, M, { low = false } = {}) {
   };
   const ready = Promise.all([loader.loadAsync('/city/surfaces/leaves.webp'), loader.loadAsync('/city/surfaces/bark-color.webp'), loader.loadAsync('/city/surfaces/bark-normal.webp')]).then(([leaf, color, normal]) => {
     leaf.colorSpace = color.colorSpace = THREE.SRGBColorSpace; leaf.anisotropy = 4; for (const t of [color, normal]) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1, 1); t.anisotropy = 4; }
-    leaves.map = leaf; leaves.color.set('#ffffff'); leaves.needsUpdate = true; bark.map = color; bark.normalMap = normal; bark.color.set('#b7ab9c'); bark.needsUpdate = true;
+    leaves.map = leaf; leaves.color.set('#ffffff'); bark.map = color; bark.normalMap = normal; bark.color.set('#b7ab9c');
   });
 
   function limb(out, points, r0, r1, sides = 8) { // a tapered tube through `points`
@@ -46,11 +46,11 @@ export function createTrees(scene, batch, M, { low = false } = {}) {
       limb(wood, [start, mid, end], .075, .022, 6);
       for (let j = 0; j < 4; j++) { const from = start.clone().lerp(end, .4 + j * .18), b = a + (random() - .5) * 2.6, to = from.clone().add(new THREE.Vector3(Math.cos(b) * (.7 + random() * .6), .35 + random() * .7, Math.sin(b) * (.7 + random() * .6))); limb(wood, [from, from.clone().lerp(to, .5).add(new THREE.Vector3(0, .07, 0)), to], .028, .008, 4); tips.push(to, from.clone().lerp(to, .6)); } tips.push(end);
     }
-    const cards = low ? 70 : 150, right = new THREE.Vector3(), above = new THREE.Vector3(), facing = new THREE.Vector3(), n = new THREE.Vector3(), p = new THREE.Vector3();
+    const cards = low ? 75 : 190, right = new THREE.Vector3(), above = new THREE.Vector3(), facing = new THREE.Vector3(), n = new THREE.Vector3(), p = new THREE.Vector3();
     for (let i = 0; i < cards; i++) {
       if (i < tips.length) p.copy(tips[i]); else { const t = random() * 6.283, y = random() * 1.7 - .7, r = Math.pow(random(), .4), ring = Math.sqrt(Math.max(0, 1 - y * y * .85)); p.set(crown.x + Math.cos(t) * ring * r * 2.35, crown.y + y * r * 1.75, crown.z + Math.sin(t) * ring * r * 2.2); }
       facing.copy(p).sub(crown); const away = facing.length(); facing.normalize().add(new THREE.Vector3(random() - .5, random() - .3, random() - .5).multiplyScalar(1.5)).normalize(); right.crossVectors(Math.abs(facing.y) > .9 ? new THREE.Vector3(1, 0, 0) : up, facing).normalize(); above.crossVectors(facing, right); const spin = random() * 6.283, rr = right.clone().multiplyScalar(Math.cos(spin)).addScaledVector(above, Math.sin(spin)), aa = above.clone().multiplyScalar(Math.cos(spin)).addScaledVector(right, -Math.sin(spin));
-      const s = (low ? 1.0 : .72) + random() * .42, cell = Math.floor(random() * 4), u0 = (cell % 2) * .5, v0 = Math.floor(cell / 2) * .5, base = leaf.position.length / 3, inner = THREE.MathUtils.clamp(.45 + away * .28 + (p.y - crown.y) * .1, .42, 1.12);
+      const s = (low ? .95 : .60) + random() * .36, cell = Math.floor(random() * 4), u0 = (cell % 2) * .5, v0 = Math.floor(cell / 2) * .5, base = leaf.position.length / 3, inner = THREE.MathUtils.clamp(.45 + away * .28 + (p.y - crown.y) * .1, .42, 1.12);
       for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1], [0, 0]]) { const bend = a || b ? -.16 * s : .06 * s, q = p.clone().addScaledVector(rr, a * s).addScaledVector(aa, b * s).addScaledVector(facing, bend); leaf.position.push(q.x, q.y, q.z); n.copy(q).sub(crown).setY((q.y - crown.y) * 1.25 + .5).normalize(); leaf.normal.push(n.x, n.y, n.z); leaf.uv.push(u0 + (a + 1) * .25, v0 + (b + 1) * .25); sway.push(.5 + away * .3); shade.push(inner * (.86 + random() * .22)); }
       for (let k = 0; k < 4; k++) leaf.index.push(base + k, base + (k + 1) % 4, base + 4);
     }

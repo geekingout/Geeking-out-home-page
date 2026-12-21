@@ -25,7 +25,7 @@ export function loadProps(scene, { low = false } = {}) {
     stand('tarpcar', PARKED.filter(p => p[2] === 'tarp').map(([x]) => [x, STREET.parkSouth, 0, STREET.roadY]));
     // Sandwich boards outside the places that would have one.
     stand('board', BOARDS);
-    if (!low) stand('houseplant', [[-29.2, .7, 0], [17.6, .8, 1.4]]);
+    if (!low) stand('houseplant', [[-29.2, .7, 0], [17.6, .8, 1.4], [-6.3, .62, .6], [6.3, .62, 2.3]]);
     return gltf;
   });
 }

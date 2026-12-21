@@ -148,7 +148,7 @@ export function createWorld(scene) {
     for(const y of [.06,3.39])box(1.44,.075,.09,dx,y,0,M.metal,door);
     box(.035,.55,.045,side*-1.23,1.45,.12,M.oak,door);
   }
-  plant(-6.25,.26,1.0);plant(6.25,.26,1.0);
+  if(mobile){plant(-6.25,.26,1.0);plant(6.25,.26,1.0)}
 
   // The help counter is visible all the way from the sidewalk.
   roundedBox(5.2,1.03,1.25,0,.515,-13.2,M.wood,scene,.035);roundedBox(5.4,.12,1.4,0,1.09,-13.2,M.oak,scene,.025);box(5.15,.1,.02,0,.06,-12.566,M.metal);
@@ -385,7 +385,7 @@ export function createWorld(scene) {
   let previousWorldTime=null;
   return {
     // Light is captured once inside each shop and shared by everything that stands in it.
-    rooms:[{name:'store',position:new THREE.Vector3(0,2.2,-7.5),collect(add){for(const [key,mat] of Object.entries(M))if(!['glass','light'].includes(key))add(mat);const visit=object=>{if(object.userData.street||object.userData.room)return;const mat=object.material;if(object.isMesh&&mat&&!Array.isArray(mat)&&mat.isMeshStandardMaterial&&!mat.name.startsWith('City_')&&!mat.transparent)add(mat);object.children.forEach(visit)};visit(scene)}},schoolz.room],
+    rooms:[{name:'store',gain:1.2,position:new THREE.Vector3(0,2.2,-7.5),collect(add){for(const [key,mat] of Object.entries(M))if(!['glass','light'].includes(key))add(mat);const visit=object=>{if(object.userData.street||object.userData.room)return;const mat=object.material;if(object.isMesh&&mat&&!Array.isArray(mat)&&mat.isMeshStandardMaterial&&!mat.name.startsWith('City_')&&!mat.transparent)add(mat);object.children.forEach(visit)};visit(scene)}},schoolz.room],
     loads:[...city.loads,schoolz.ready],setNight(value){city.setNight(value);schoolz.setNight(value)},
     city, floor, greeter, counterGuide, stationLinks, arcadeTargets,
     get screenTargets(){return live.targets},

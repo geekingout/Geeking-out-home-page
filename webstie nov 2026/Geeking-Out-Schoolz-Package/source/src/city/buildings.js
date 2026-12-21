@@ -10,21 +10,24 @@ const CORNICES = ['#3c4a43', '#4d3b33', '#2f3237', '#8b8272', '#5b4a3c'];
 
 // Neighborhood shops: made-up, generic names only — nothing here is a real business.
 export const SHOPS = {
-  coffee: { name: 'CORNER COFFEE', paint: '#26382f', ink: '#f2e3c4', awning: ['#26382f', '#ece4d2'], hue: .08, lit: 1 },
-  books: { name: 'BOOKS & THINGS', paint: '#5a2320', ink: '#f0d9ae', awning: ['#5a2320'], hue: .02 },
-  market: { name: 'FRESH MARKET', paint: '#1f4d33', ink: '#fbf3dc', awning: ['#2f7a4b', '#f3efe2'], hue: .3, crates: true },
-  pharmacy: { name: 'PHARMACY', paint: '#e8e4da', ink: '#b3262b', hue: .55, neon: ['+', '#4cff9d'] },
-  barber: { name: 'BARBER SHOP', paint: '#1d2a44', ink: '#f4ead2', hue: .6, pole: true },
-  ramen: { name: 'NOODLE HOUSE', paint: '#201b1a', ink: '#ff6b4a', hue: .02, neon: ['NOODLES', '#ff5a3c'], lanterns: true },
-  laundry: { name: 'LAUNDROMAT', paint: '#2b6b8e', ink: '#ffffff', hue: .55, neon: ['OPEN', '#ff4f6d'] },
-  wine: { name: 'WINE & CHEESE', paint: '#3c1a28', ink: '#ecd2a0', awning: ['#3c1a28'], hue: .95 },
-  bank: { name: 'SAVINGS BANK', paint: '#8d8574', ink: '#2b2a26', hue: .12, stone: true },
-  pizza: { name: 'SLICE SHOP', paint: '#a3231d', ink: '#fff4d8', awning: ['#a3231d', '#f6f1e4'], hue: .06, neon: ['PIZZA', '#ff6a3d'] },
-  flowers: { name: 'FLOWERS', paint: '#4e6b52', ink: '#fff3e0', awning: ['#d9b7b1', '#f7efe6'], hue: .9, flowers: true },
-  bagels: { name: 'BAGELS', paint: '#d8a53c', ink: '#2a211a', awning: ['#2a2622'], hue: .1, neon: ['HOT', '#ffb13d'] },
-  hardware: { name: 'HARDWARE', paint: '#b5551f', ink: '#fdf2da', awning: ['#33322f'], hue: .07 },
-  cinema: { name: 'CINEMA', paint: '#7f1f2a', ink: '#ffe6b0', hue: .0, marquee: true },
+  coffee: { name: 'CORNER COFFEE', paint: '#26382f', ink: '#f2e3c4', awning: ['#26382f', '#ece4d2'], hue: .08, stock: 3, lit: 1 },
+  books: { name: 'BOOKS & THINGS', paint: '#5a2320', ink: '#f0d9ae', awning: ['#5a2320'], hue: .02, stock: 0 },
+  market: { name: 'FRESH MARKET', paint: '#1f4d33', ink: '#fbf3dc', awning: ['#2f7a4b', '#f3efe2'], hue: .3, stock: 1, crates: true },
+  pharmacy: { name: 'PHARMACY', paint: '#e8e4da', ink: '#b3262b', hue: .55, stock: 1, neon: ['+', '#4cff9d'] },
+  barber: { name: 'BARBER SHOP', paint: '#1d2a44', ink: '#f4ead2', hue: .6, stock: 2, pole: true },
+  ramen: { name: 'NOODLE HOUSE', paint: '#201b1a', ink: '#ff6b4a', hue: .02, stock: 3, neon: ['NOODLES', '#ff5a3c'], lanterns: true },
+  laundry: { name: 'LAUNDROMAT', paint: '#2b6b8e', ink: '#ffffff', hue: .55, stock: 2, neon: ['OPEN', '#ff4f6d'] },
+  wine: { name: 'WINE & CHEESE', paint: '#3c1a28', ink: '#ecd2a0', awning: ['#3c1a28'], hue: .95, stock: 1 },
+  bank: { name: 'SAVINGS BANK', paint: '#8d8574', ink: '#2b2a26', hue: .12, stock: 2, stone: true },
+  pizza: { name: 'SLICE SHOP', paint: '#a3231d', ink: '#fff4d8', awning: ['#a3231d', '#f6f1e4'], hue: .06, stock: 3, neon: ['PIZZA', '#ff6a3d'] },
+  flowers: { name: 'FLOWERS', paint: '#4e6b52', ink: '#fff3e0', awning: ['#d9b7b1', '#f7efe6'], hue: .9, stock: 2, flowers: true },
+  bagels: { name: 'BAGELS', paint: '#d8a53c', ink: '#2a211a', awning: ['#2a2622'], hue: .1, stock: 3, neon: ['HOT', '#ffb13d'] },
+  hardware: { name: 'HARDWARE', paint: '#b5551f', ink: '#fdf2da', awning: ['#33322f'], hue: .07, stock: 1 },
+  cinema: { name: 'CINEMA', paint: '#7f1f2a', ink: '#ffe6b0', hue: .0, stock: 2, marquee: true },
 };
+
+/** The room shader reads what a shop sells off its color seed: 0 books, 1 boxes, 2 pictures over boxes, 3 a menu board. This is the seed nearest the shop's own hue that says so. */
+const roomHueFor = ({ hue = .1, stock = 1 } = {}) => [0, 1, 2, 3, 4, 5, 6].map(k => (k + (stock + .5) / 4 - .13) / 5.7).reduce((a, b) => Math.abs(b - hue) < Math.abs(a - hue) ? b : a);
 
 export function createBuildings(scene, batch, M, { low = false } = {}) {
   const panes = new Map(), signs = [], glow = [], spill = [];
@@ -95,7 +98,7 @@ export function createBuildings(scene, batch, M, { low = false } = {}) {
     f.piece(width, .95, .5, width / 2, 3.86, -.1, material, tint, .03); f.piece(width + .06, .12, .66, width / 2, 4.36, -.02, material, tint, .03); f.piece(width, .08, .58, width / 2, 3.36, -.06, material, tint, .02);
     for (const x of [pier / 2, width - pier / 2]) { f.piece(pier, 3.4, .44, x, 1.7, -.08, material, tint, .025); f.piece(pier + .08, .32, .52, x, .16, -.06, material, tint, .02); f.piece(pier + .06, .14, .5, x, 3.25, -.05, material, tint, .02); f.piece(pier - .16, 2.4, .02, x, 1.72, .15, material, tint, .008); }
     f.piece(width, .1, 1.4, width / 2, -.03, -.5, M.granite);
-    const roomSeed = [shop.hue, random(), random(), random()];
+    const roomSeed = [roomHueFor(shop), random(), random(), random()];
     for (let i = 0; i < bays; i++) {
       const x = pier + bay * (i + .5), door = i === doorBay, back = door ? -1.0 : -inset;
       if (door) {
@@ -108,7 +111,7 @@ export function createBuildings(scene, batch, M, { low = false } = {}) {
         f.pane('shop', bay - .06, 3.0, x, 1.68, back, [bay * 1.7, 3.3, 5], roomSeed);
       } else {
         f.piece(bay, .55, .2, x, .3, -inset + .06, material, tint, .015); f.piece(bay - .4, .3, .02, x, .31, -inset + .17, material, tint, .012); f.piece(bay, .06, .28, x, .6, -inset + .08, material, tint, .01);
-        f.pane('shop', bay, glassTop - .6, x, .6 + (glassTop - .6) / 2, -inset, [bay * 1.5, 3.3, 5.5], [shop.hue, random() * .4 + .3, random(), random()]);
+        f.pane('shop', bay, glassTop - .6, x, .6 + (glassTop - .6) / 2, -inset, [bay * 1.5, 3.3, 5.5], [roomHueFor(shop), random() * .4 + .3, random(), random()]);
       }
       if (i) f.piece(.075, glassTop, .13, pier + bay * i, glassTop / 2, -inset + .05, material, tint, .01);
       f.piece(bay, .06, .1, x, 2.62, (door ? back : -inset) + .03, material, tint, .01);
@@ -243,7 +246,7 @@ export function createBuildings(scene, batch, M, { low = false } = {}) {
       const near = side === '+x' ? face === '+z' : face === '-z', material = M[WALLS[lot.brick] || lot.brick], glassX = near ? 2.6 : sideWidth - 2.6;
       s.piece(sideWidth, .55, .36, sideWidth / 2, .27, -.17, M.granite); s.piece(sideWidth, 1.2, .34, sideWidth / 2, base - .6, -.17, material, tint, 0);
       const a = near ? glassX + 1.8 : 0, b = near ? sideWidth : glassX - 1.8; s.piece(b - a, base, .34, (a + b) / 2, base / 2, -.17, material, tint, 0); const c = near ? 0 : glassX + 1.8, e = near ? glassX - 1.8 : sideWidth; s.piece(e - c, base, .34, (c + e) / 2, base / 2, -.17, material, tint, 0);
-      s.pane('shop', 3.6, 2.7, glassX, 1.88, -.2, [5, 3.3, 5], [SHOPS[lot.shop]?.hue || .1, .5, random(), random()]); for (const dx of [-1.8, 0, 1.8]) s.piece(.09, 2.75, .12, glassX + dx, 1.88, -.14, M.paint, SHOPS[lot.shop]?.paint || '#333333', .01); for (const y of [.55, 3.24]) s.piece(3.7, .1, .16, glassX, y, -.12, M.paint, SHOPS[lot.shop]?.paint || '#333333', .01);
+      s.pane('shop', 3.6, 2.7, glassX, 1.88, -.2, [5, 3.3, 5], [roomHueFor(SHOPS[lot.shop]), .5, random(), random()]); for (const dx of [-1.8, 0, 1.8]) s.piece(.09, 2.75, .12, glassX + dx, 1.88, -.14, M.paint, SHOPS[lot.shop]?.paint || '#333333', .01); for (const y of [.55, 3.24]) s.piece(3.7, .1, .16, glassX, y, -.12, M.paint, SHOPS[lot.shop]?.paint || '#333333', .01);
     }
     if (solid) roof(lot.x0 + .3, lot.x1 - .3, z0 + .3, z1 - .3, top, detail);
     return top;
