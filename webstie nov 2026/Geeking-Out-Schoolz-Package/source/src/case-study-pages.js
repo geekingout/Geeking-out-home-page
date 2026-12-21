@@ -21,7 +21,7 @@ import { CASE_STUDIES } from './case-study-content.js';
 
 const ROUTE = Object.fromEntries(CASE_ROUTES.map(r => [r.name, r]));
 // A case study is a product card's, or carries its own `product` (the agents, 2026-12-21:
-// not one of the eight products, so not in PRODUCTS or the studio's product wall).
+// not one of the eight products, so not in PRODUCTS or the studio's product wall; the 3D studio, the same day).
 const product = cs => { const p = cs.product || PRODUCTS.find(item => item.name === cs.name); if (!p) throw new Error(`Product not found: ${cs.name}`); return p; };
 /** The case study's URL for a PRODUCTS[].name, or null when it has none. */
 export const casePath = name => (ROUTE[name] ? `/products/${ROUTE[name].slug}/` : null);
@@ -31,10 +31,11 @@ const TINTS = ['#F3DBC4', '#E7DDC8', '#ECE2D0', '#F6C9A7'];
 function art(p, tint, cs) {
   // No screenshot to show (the agents): the case study's own motion art, described by cs.art.
   if (cs.art) return `<div class="sv-hero-art cs-art" style="--tint:${tint}">${serviceMotion('trio', e(cs.art))}</div>`;
-  const shot = productShot(p.name);
+  // A case study may bring its own screenshots (the 3D studio: frames of the live street, not a website's top).
+  const shot = cs.shot || productShot(p.name);
   if (!shot) return '';
   const phone = shot.mobile ? `<div class="pg-shot-phone"><img src="${e(shot.mobile)}" width="${shot.mobileSize[0]}" height="${shot.mobileSize[1]}" alt="" decoding="async"></div>` : '';
-  return `<div class="pg-product-art cs-art" style="--tint:${tint}"><div class="pg-shot"><div class="lp-browser-bar" aria-hidden="true"><i></i><i></i><i></i><b>${e(p.domain)}</b></div><img src="${e(shot.desktop)}" width="${shot.desktopSize[0]}" height="${shot.desktopSize[1]}" alt="The ${e(p.name)} website" fetchpriority="high" decoding="async"></div>${phone}</div>`;
+  return `<div class="pg-product-art cs-art" style="--tint:${tint}"><div class="pg-shot"><div class="lp-browser-bar" aria-hidden="true"><i></i><i></i><i></i><b>${e(p.domain)}</b></div><img src="${e(shot.desktop)}" width="${shot.desktopSize[0]}" height="${shot.desktopSize[1]}" alt="${e(shot.alt || `The ${p.name} website`)}" fetchpriority="high" decoding="async"></div>${phone}</div>`;
 }
 
 const external = (href, label, cls) => `<a class="${cls}" href="${e(href)}" target="_blank" rel="noopener noreferrer">${label}${newTab}${icon.out(16)}</a>`;

@@ -90,9 +90,9 @@ const pages={services:clean(read('services/index.html')),products:clean(read('pr
   const hub=read('products/index.html');
   // Plus one that is no product card: our own agents (2026-12-21), after the eight.
   const extra=CASE_ROUTES.filter(r=>!content.PRODUCTS.some(p=>p.name===r.name));
-  assert.deepEqual(extra.map(r=>r.name),['AGENTS'],'A case study for every product, plus the agents');
-  const agentsCard={name:'AGENTS',links:[{href:'/concierge/'},{href:'/sunny/'}]};
-  for(const product of [...content.PRODUCTS,agentsCard]){
+  assert.deepEqual(extra.map(r=>r.name),['AGENTS','3D STUDIO'],'A case study for every product, plus the agents and the 3D studio');
+  const agentsCard={name:'AGENTS',links:[{href:'/concierge/'},{href:'/sunny/'}]},studioCard={name:'3D STUDIO',links:[{href:'/studio/'},{href:'/studio/?tour=1'}]};
+  for(const product of [...content.PRODUCTS,agentsCard,studioCard]){
     const route=CASE_ROUTES.find(r=>r.name===product.name);
     assert.ok(route,`${product.name}: a case study route`);
     const href=`/products/${route.slug}/`,file=`products/${route.slug}/index.html`,html=read(file);
@@ -112,6 +112,11 @@ const pages={services:clean(read('services/index.html')),products:clean(read('pr
   assert.ok(!/in development|being built|What it will do/i.test(agentsText),'agents: all four read as live');
   assert.ok(agents.includes('class="sm"')&&agents.includes('role="img"'),'agents: the hero art, described');
   assert.ok(hub.includes('aria-labelledby="pg-agents-title"'),'Products page: the agents in a band of their own');
+  // The 3D studio (2026-12-21): its own frames of the street, and the same rule about the business.
+  const studio=read('products/studio/index.html'),studioText=studio.replace(/<[^>]+>/g,' ');
+  assert.ok(studio.includes('src="/images/products/studio-desktop.webp"')&&fs.existsSync(path.join(dist,'images/products/studio-desktop.webp'))&&fs.existsSync(path.join(dist,'images/products/studio-mobile.webp')),'studio: its screenshots ship');
+  assert.ok(hub.includes('id="prd-the-studio"'),'Products page: the studio beside the agents');
+  for(const bad of [/olivia@/i,/\$\d/,/api key/i,/portal/i,/visitors? a (?:day|month)/i])assert.ok(!bad.test(studioText),`studio: says nothing matching ${bad}`);
   // It describes the engineering, never the business (Victor, 2026-12-21): no mailbox,
   // internal tool, price or account detail.
   for(const bad of [/olivia@/i,/olivia\+/i,/schoolz-hq/i,/web\.app/i,/\$\d/,/invoice #/i,/firestore/i,/api key/i,/portal/i])assert.ok(!bad.test(agentsText),`agents: says nothing matching ${bad}`);
