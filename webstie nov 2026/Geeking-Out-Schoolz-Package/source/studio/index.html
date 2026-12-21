@@ -4,7 +4,21 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#19161c" />
-  <script>(()=>{const requested=new URLSearchParams(location.search).get('theme');let theme='dark';try{if(localStorage.getItem('geeking-out-theme')==='day')theme='day'}catch{}if(requested==='dark'||requested==='day'){theme=requested;try{localStorage.setItem('geeking-out-theme',theme)}catch{}}document.documentElement.dataset.siteTheme=theme})()</script>
+  <script>
+    // Day or dark follows the visitor's clock: daylight between New York's sunrise and sunset, month by month
+    // (local time, daylight saving included). A theme picked with the button is kept; ?theme=auto forgets it.
+    (()=>{
+      const rise=[7.3,6.8,7.1,6.3,5.6,5.4,5.6,6.1,6.6,7.1,6.7,7.2],set=[16.9,17.5,19.1,19.6,20.1,20.5,20.4,19.9,19.1,18.3,16.6,16.5];
+      window.studioThemeNow=(now=new Date())=>{const month=now.getMonth(),hour=now.getHours()+now.getMinutes()/60;return hour>=rise[month]&&hour<set[month]?'day':'dark'};
+      const requested=new URLSearchParams(location.search).get('theme'),named=requested==='dark'||requested==='day';let theme=window.studioThemeNow();
+      try{
+        if(requested==='auto')localStorage.removeItem('geeking-out-theme');
+        if(named)localStorage.setItem('geeking-out-theme',requested);
+        const kept=localStorage.getItem('geeking-out-theme');if(kept==='dark'||kept==='day')theme=kept;
+      }catch{}
+      document.documentElement.dataset.siteTheme=named?requested:theme;
+    })()
+  </script>
   <title>Geeking Out | AI-Powered. Human-Engineered.</title>
   <meta name="description" content="We build automations, AI agents, and custom software for businesses in New York and beyond — connected to the tools your team already uses." />
   <meta name="robots" content="noindex, follow" />
