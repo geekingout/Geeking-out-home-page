@@ -66,6 +66,8 @@ const pages={services:clean(read('services/index.html')),products:clean(read('pr
 {
   const file='sunny/index.html',html=read(file),text=clean(html);
   assert.ok(read('index.html').includes('href="/sunny/"'),'Homepage: Meet Sunny opens /sunny/');
+  assert.ok(read('index.html').includes('<a href="/products/agents/">Agents</a>'),'Main menu: Agents');
+  assert.ok(read('products/agents/index.html').includes('<a href="/products/agents/" aria-current="page">Agents</a>'),'Main menu: Agents is current on its page');
   { const home=read('index.html'); assert.ok(home.includes('aria-labelledby="lp-agents-title"')&&home.includes('href="/products/agents/"')&&home.includes('href="/concierge/"'),'Homepage: the agents band names all three and opens their case study'); }
   assert.ok(read('services/ai-agents-automation/index.html').includes('href="/sunny/"'),'Agents page: Meet Sunny opens /sunny/');
   for(const page of PAGES){const f=page.path==='/'?'index.html':`${page.path.slice(1)}/index.html`;assert.ok(!read(f).includes('schoolz.me/sunny'),`${f}: Sunny links stay on this site`)}
@@ -104,10 +106,10 @@ const pages={services:clean(read('services/index.html')),products:clean(read('pr
     assert.ok(['WebPage','SoftwareApplication','BreadcrumbList'].every(t=>graph.some(n=>n['@type']===t)),`${file}: WebPage, SoftwareApplication and BreadcrumbList data`);
     assert.ok(route.doc.length<=66&&route.desc.length<=175,`${route.slug}: title ${route.doc.length} and description ${route.desc.length} fit search results`);
   }
-  // The agents page: a profile per agent, and the one still being built says so.
+  // The agents page: a profile per agent, all four live (2026-12-21).
   const agents=read('products/agents/index.html'),agentsText=agents.replace(/<[^>]+>/g,' ');
-  for(const name of ['Olivia','Sunny','Website assistant'])assert.ok(agents.includes(`>${name}</h3>`),`agents: a profile for ${name}`);
-  assert.ok(agentsText.includes('In development')&&agentsText.includes('What it will do'),'agents: the website assistant reads as in development, not live');
+  for(const name of ['Olivia','Lucia','Sunny','Website assistant'])assert.ok(agents.includes(`>${name}</h3>`),`agents: a profile for ${name}`);
+  assert.ok(!/in development|being built|What it will do/i.test(agentsText),'agents: all four read as live');
   assert.ok(agents.includes('class="sm"')&&agents.includes('role="img"'),'agents: the hero art, described');
   assert.ok(hub.includes('aria-labelledby="pg-agents-title"'),'Products page: the agents in a band of their own');
   // It describes the engineering, never the business (Victor, 2026-12-21): no mailbox,

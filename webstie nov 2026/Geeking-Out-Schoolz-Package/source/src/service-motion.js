@@ -190,9 +190,9 @@ ${row(194, 'CALENDAR', 86, 'Closed · Dec 25', 5)}
 }
 
 // ── Our own agents (the agents case study, 2026-12-21) ─────
-// Olivia, Sunny and the website assistant, one card each. Each does its job, then a
+// Olivia, Sunny, the website assistant and Lucia, one card each. Each does its job, then a
 // person's step closes it: a task filed, a change applied, an answer that cites its pages.
-// The third card says "In development", as the page does. No real account or client.
+// All three cards say what they did, as the page does (all Live since 2026-12-21). No real account or client.
 function trio(label) {
   const rays = [0, 45, 90, 135, 180, 225, 270, 315].map(a => `<path d="M70 63v-5" stroke="${WHITE}" stroke-width="2.4" stroke-linecap="round" transform="rotate(${a} 70 76)"/>`).join('');
   const row = (y, name, chipW, chip, chipFill, chipInk, line, n) => `${card(28, y, 424, 96, 20, y === 128 ? WHITE : PAPER)}${text(112, y + 32, name, 'sm-mono')}<g${s(n, 'fade')}>${text(112, y + 63, line)}</g><g${s(n + 1)}><rect x="${438 - chipW}" y="${y + 16}" width="${chipW}" height="24" rx="12" fill="${chipFill}"${chipFill === WHITE ? ` stroke="${INK}" stroke-width="1.5"` : ''}/>${text(438 - chipW / 2, y + 32, chip, 'sm-chip', ` text-anchor="middle" fill="${chipInk}"`)}</g>`;
@@ -202,9 +202,11 @@ ${row(16, 'OLIVIA · ACCOUNTS', 74, 'FILED', INK, CREAM, 'Email filed on the rig
 <g${s(1)}><circle cx="90" cy="46" r="9" fill="${OR}"/>${text(90, 50.5, '1', 'sm-badge', ' text-anchor="middle"')}</g>
 ${row(128, 'SUNNY · WEBSITE CMS', 92, 'APPLIED', GREEN, INK, 'Alert and event, drafted as cards', 3)}
 <g transform="translate(0 100)"><circle cx="70" cy="76" r="26" fill="${OR}"/><g class="sm-spin">${rays}</g><circle cx="70" cy="76" r="8" fill="${WHITE}"/></g>
-${row(240, 'WEBSITE ASSISTANT', 132, 'IN DEVELOPMENT', WHITE, INK, 'Answers from the site’s own pages', 5)}
+${row(240, 'WEBSITE ASSISTANT', 100, 'ANSWERED', '#0B6F6F', WHITE, 'Answers from the site’s own pages', 5)}
 <circle cx="70" cy="288" r="26" fill="${TEAL}"/><path d="M57 278h26a3 3 0 0 1 3 3v13a3 3 0 0 1-3 3H68l-7 6v-6h-4a3 3 0 0 1-3-3v-13a3 3 0 0 1 3-3z" fill="${WHITE}"/><g class="sm-wave">${bar(61, 285, 18, 4, TEAL)}${bar(61, 291, 11, 4, TEAL)}</g>
-<g${s(7, 'grow')}><rect x="112" y="318" width="74" height="10" rx="5" fill="${TEAL}" fill-opacity=".25"/><rect x="194" y="318" width="58" height="10" rx="5" fill="${TEAL}" fill-opacity=".25"/></g>`, label, { tick: 700, hold: 6 });
+<g${s(7, 'grow')}><rect x="112" y="318" width="74" height="10" rx="5" fill="${TEAL}" fill-opacity=".25"/><rect x="194" y="318" width="58" height="10" rx="5" fill="${TEAL}" fill-opacity=".25"/></g>
+${row(352, 'LUCIA · PROJECTS', 92, 'BRIEFED', '#1F4FB8', WHITE, 'Overdue work, first in the briefing', 8)}
+<circle cx="70" cy="400" r="26" fill="#1F4FB8"/><rect x="58" y="386" width="24" height="28" rx="3" fill="none" stroke="${WHITE}" stroke-width="2"/><path d="M63 396l3 3 5-5M63 406h14" fill="none" stroke="${WHITE}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`, label, { box: '0 0 480 464', tick: 700, hold: 6 });
 }
 
 export const SERVICE_ART = { agents, strategy, rag, build, video, launch, sunny, trio };

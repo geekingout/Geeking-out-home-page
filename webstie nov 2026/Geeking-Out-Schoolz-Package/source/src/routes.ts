@@ -262,7 +262,7 @@ export const CASE_ROUTES: CaseRoute[] = [
     {
         name: 'AGENTS', slug: 'agents',
         doc: 'AI Agents Case Study: Olivia, Sunny and More | Geeking Out',
-        desc: 'How we built our own AI agents: Olivia for client email and this site’s chat, Sunny for editing websites in plain English, and a website assistant in development.',
+        desc: 'How we built our own AI agents: Olivia for client email and chat, Lucia for project management, Sunny for editing websites, and a website assistant.',
     },
 ];
 

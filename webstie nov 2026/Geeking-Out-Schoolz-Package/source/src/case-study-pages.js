@@ -56,8 +56,8 @@ ${art(p, TINTS[i % TINTS.length], cs)}</div>${glance}
 // ── The agents, one profile each (the agents case study) ───
 // Where a product case study shows what we built, this one introduces each agent: its job,
 // what it does day to day, where it stops, and what it runs on. An agent still being built
-// says so in its badge and in the future tense of its headings.
-const TONES = { ink: 'ink', orange: 'orange', teal: 'teal' };
+// would say so in its badge and in the future tense of its headings (none is, since 2026-12-21).
+const TONES = { ink: 'ink', orange: 'orange', teal: 'teal', blue: 'blue' };
 function agentProfiles(agents) {
   const card = (a, n) => {
     const live = a.status === 'Live';

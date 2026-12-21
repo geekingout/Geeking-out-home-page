@@ -22,7 +22,7 @@ export function linksFor(text) {
   if(school)add('Visit schoolz.me','https://schoolz.me/');
   // Questions about Olivia herself, Sunny or our own agents get their case study first
   // (2026-12-21), and Sunny's own page when Sunny is named.
-  if(/olivia|sunny|(?:your|own) (?:ai )?agents|agents[^?.]*(?:yourselves|you (?:run|use|have|built?))|who are you|are you (?:an? )?(?:ai|bot|robot|human|real|person)|website assistant/i.test(text))add('Meet our AI agents','/products/agents/');
+  if(/olivia|lucia|sunny|(?:your|own) (?:ai )?agents|agents[^?.]*(?:yourselves|you (?:run|use|have|built?))|who are you|are you (?:an? )?(?:ai|bot|robot|human|real|person)|website assistant/i.test(text))add('Meet our AI agents','/products/agents/');
   if(/sunny/i.test(text))add('Meet Sunny','/sunny/');
   // A school's website or app is Schoolz, so it never gets the custom-software page.
   const named=Object.entries(SERVICE_LINKS).filter(([tag,[,pattern]])=>pattern.test(text)&&!(school&&tag==='build')).slice(0,2);

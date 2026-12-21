@@ -10,6 +10,8 @@
 .lp-nav a[aria-current="page"]:not(.lp-pill) { color: var(--lp-label); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 8px; }
 .lp-nav .lp-pill[aria-current="page"] { background: var(--lp-ink); color: var(--lp-cream); }
 @media (max-width: 1080px) { .lp-nav { gap: 8px 26px; } }
+/* Eight items since Agents joined the menu (2026-12-21): tighter just above the Menu button. */
+@media (min-width: 900px) and (max-width: 1000px) { .lp-nav { gap: 8px 19px; } }
 @media (max-width: 899px) {
   .js .lp-menu-btn { display: inline-flex; }
   .js .lp-nav { display: none; flex-basis: 100%; flex-direction: column; align-items: stretch; gap: 0; padding: 0 0 20px; }

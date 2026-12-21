@@ -62,6 +62,8 @@
 .cs-agent--ink { --tone: var(--lp-ink); --tone-ink: var(--lp-cream); }
 .cs-agent--orange { --tone: var(--lp-orange); --tone-ink: var(--lp-ink); }
 .cs-agent--teal { --tone: #0B6F6F; --tone-ink: var(--lp-cream); }
+/* Lucia (2026-12-21): cream on #1F4FB8 is 6.6:1. */
+.cs-agent--blue { --tone: #1F4FB8; --tone-ink: var(--lp-cream); }
 .cs-agent-intro, .cs-agent-detail { display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
 .cs-agent-top { display: flex; align-items: center; gap: 14px; margin-bottom: 6px; }
 .cs-agent-icon { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: var(--tone); color: var(--tone-ink); }
