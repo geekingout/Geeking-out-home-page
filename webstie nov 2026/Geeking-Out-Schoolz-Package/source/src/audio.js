@@ -32,6 +32,7 @@ const AREAS={
   sidewalk:{amb:.75,music:.85,wall:2600},
   store:{amb:.1,music:1,wall:16000},
   studio:{amb:.05,music:.85,wall:11000},
+  schoolz:{amb:.1,music:.9,wall:13000},
 };
 
 // ── Harmony (D major, extended voicings) ─────────────────────────────────

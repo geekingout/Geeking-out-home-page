@@ -5,7 +5,7 @@ export const heroMarkup = `<div class="world-stage" aria-label="Walk through our
   <div class="world-canvas" aria-label="3D store view"></div>
   <span class="world-loading" role="status">Opening the 3D store…</span>
   <p class="world-unavailable">The 3D store couldn’t open on this device. Open the menu to explore our services, products, and team.</p>
-  <div class="world-instructions"><span class="world-instructions-desktop"><kbd>↑ ↓</kbd> move<span>·</span><kbd>← →</kbd> turn<span>·</span><kbd>W A S D</kbd> also works<span>·</span><kbd>Esc</kbd> opens menu</span><span class="world-instructions-mobile">Push the joystick up to walk, sideways to turn</span></div>
+  <div class="world-instructions"><span class="world-instructions-desktop"><kbd>↑ ↓</kbd> move<span>·</span><kbd>← →</kbd> turn<span>·</span><kbd>W A S D</kbd> also works<span>·</span><kbd>Shift</kbd> run<span>·</span><kbd>Esc</kbd> opens menu</span><span class="world-instructions-mobile">Push the joystick up to walk, sideways to turn</span></div>
   <button type="button" class="world-reset" aria-label="Return to the store entrance. Home key also resets the view."><span class="world-reset-label">Back to entrance</span><span aria-hidden="true">↺</span></button>
   <nav class="world-station-links" aria-label="Explore the store stations"></nav>
   <a class="world-station-cue" hidden><kbd>Enter</kbd><span></span><b aria-hidden="true">↗︎</b></a>

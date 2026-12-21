@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { canStand, slideMove, findPath, destinations } from '../src/navigation.js';
+import { canStand, slideMove, findPath, destinations, zoneAt } from '../src/navigation.js';
 
 test('all named destinations have walkable standing positions',()=>{
   for(const [name,p] of Object.entries(destinations))assert.ok(canStand(p.x,p.z,.34),name);
@@ -37,4 +37,15 @@ test('routes are string-pulled: a few straight legs, not a 45° grid zigzag',()=
 
 test('unreachable destinations outside the map return no route',()=>{
   assert.deepEqual(findPath(destinations.outside,{x:500,z:500}),[]);assert.deepEqual(findPath(destinations.entrance,{x:0,z:-13}),[]);
+});
+
+test('a moving car stops the visitor, but never traps them',()=>{
+  const car={minX:10,maxX:15,minZ:10,maxZ:12};
+  const stopped=slideMove({x:12,z:8.4},0,3,[car]);assert.ok(stopped.z<=10,`walked to ${stopped.z}`);
+  const freed=slideMove({x:12,z:11},0,-3,[car]);assert.ok(freed.z<9,`still at ${freed.z}`);
+});
+
+test('the shop next door is its own area, with an open door',()=>{
+  assert.equal(zoneAt(12.3,-5),'schoolz');assert.equal(zoneAt(0,-5),'store');assert.equal(zoneAt(12.3,3),'sidewalk');
+  assert.equal(canStand(12.3,0),true);assert.equal(canStand(9,0),false);
 });

@@ -1,6 +1,6 @@
 {
   "name": "Geeking Out — Schoolz hosting package",
-  "generatedAt": "2026-12-21T21:02:20.810Z",
+  "generatedAt": "2026-12-21T21:13:47.623Z",
   "sourceRevision": "ff194291f0f0340d5e79bbec631f2acff0cb6f32",
   "origin": "https://geekingout.net",
   "searchIndexingEnabled": true,
@@ -81,12 +81,12 @@
     {
       "path": "site-lastmod.json",
       "bytes": 2675,
-      "sha256": "b731b1ba9e41ed0b7611aacf5c97813b87a7f1870223fc84451f9e82bda6177e"
+      "sha256": "e26075ef9578259dc9cbc9090fdeff573d102a77bedf97a0cb60a10b7771eec9"
     },
     {
       "path": "source/ASSETS.md",
-      "bytes": 8218,
-      "sha256": "e4cf12cdfab63eb5808b1146a2bc073e1c292ac79c25701bf6926dbfd02c9472"
+      "bytes": 9486,
+      "sha256": "3df176d0d0bf6fc7af0e044f60953253165cffa70f3228de05d21ceff03008e4"
     },
     {
       "path": "source/README.md",
@@ -139,6 +139,326 @@
       "sha256": "ec7290cc1c23a6a1eab954768ed6619a94829a7270044be700d032360492fe31"
     },
     {
+      "path": "source/public/city/CITY-ASSET-LICENSE.txt",
+      "bytes": 1382,
+      "sha256": "45c645bb068f95834094a37509e8d8d3ae57738d79c6308771b98bf392994e4e"
+    },
+    {
+      "path": "source/public/city/coupe.glb",
+      "bytes": 668772,
+      "sha256": "948791c6934dd288573c6cf7defdc19422d61674a803c6473831f165bb3b53b5"
+    },
+    {
+      "path": "source/public/city/props.glb",
+      "bytes": 1880288,
+      "sha256": "bbd267b1db4c83d58e2089029455970b8bb775a5ff9d3174e536a9aba588270f"
+    },
+    {
+      "path": "source/public/city/surfaces/asphalt_02-arm-512.webp",
+      "bytes": 4694,
+      "sha256": "d8b0935bc8a1269c53460cac52da59bdf6af3b2e185d68bd8bbf75016030ff29"
+    },
+    {
+      "path": "source/public/city/surfaces/asphalt_02-arm.webp",
+      "bytes": 37230,
+      "sha256": "97d2355c7de6b8c27c5474ab68483ee47947c6d3ad436716045eaefd00773ac2"
+    },
+    {
+      "path": "source/public/city/surfaces/asphalt_02-color-512.webp",
+      "bytes": 74920,
+      "sha256": "7722773736c1a972239ea37bfbcd41fbcf7f73173d2853219a6f2f5d70357cff"
+    },
+    {
+      "path": "source/public/city/surfaces/asphalt_02-color.webp",
+      "bytes": 345496,
+      "sha256": "8ee78badb420c630d80f255f52a2335f0728caff1b9e3bf5cf8f52ce556f4a51"
+    },
+    {
+      "path": "source/public/city/surfaces/asphalt_02-normal-512.webp",
+      "bytes": 68506,
+      "sha256": "8c4ae593b154040b229a7d8ba5ede6a45dd4344bcf6e9803ed7e570a29fc7fa3"
+    },
+    {
+      "path": "source/public/city/surfaces/asphalt_02-normal.webp",
+      "bytes": 398222,
+      "sha256": "615080ca7240fae087424ded9ee362b0ab1a86180fb04ac812944f9e4a938e6e"
+    },
+    {
+      "path": "source/public/city/surfaces/asphalt_04-arm-512.webp",
+      "bytes": 406,
+      "sha256": "1b629217deea6353fcdf7d404d1ccf3e5ca75b4c837b46296305b5158bc58289"
+    },
+    {
+      "path": "source/public/city/surfaces/asphalt_04-arm.webp",
+      "bytes": 1480,
+      "sha256": "57a2dcb0debd9987dd3a8aed0808d5b81a6e4471866785678bb9b6efde6d4529"
+    },
+    {
+      "path": "source/public/city/surfaces/asphalt_04-color-512.webp",
+      "bytes": 39874,
+      "sha256": "a81882c6211f174240783098986c386cdbfed17f2b2ea14c5274c14ea50de22f"
+    },
+    {
+      "path": "source/public/city/surfaces/asphalt_04-color.webp",
+      "bytes": 247000,
+      "sha256": "b5f2a1d0825912118fd5798aec974674dd541e819b7d2ed9659f8698a31546d9"
+    },
+    {
+      "path": "source/public/city/surfaces/asphalt_04-normal-512.webp",
+      "bytes": 25346,
+      "sha256": "cb77e7c7902cccea7e22151d2cf6a1b4b41105f8582f5acbb2a69573d258db5d"
+    },
+    {
+      "path": "source/public/city/surfaces/asphalt_04-normal.webp",
+      "bytes": 232532,
+      "sha256": "9e77cab7bbbc76843b5cf57facb50fbe0d042ae4bfda0452153df3277716b005"
+    },
+    {
+      "path": "source/public/city/surfaces/bark-color.webp",
+      "bytes": 42100,
+      "sha256": "a4a142ce463745d7b4c41ac585a7ea4e42b9415183979a517f3ef8d1cd384cfb"
+    },
+    {
+      "path": "source/public/city/surfaces/bark-normal.webp",
+      "bytes": 70646,
+      "sha256": "54e70f45adfecbe2dfab879fa4b51966a9a72cd77d66d0ab811e2d5fcb87c1c4"
+    },
+    {
+      "path": "source/public/city/surfaces/brick_wall_003-arm-512.webp",
+      "bytes": 8888,
+      "sha256": "3038bf74479ed774e52228f5fc34b04b1f5d1de10d796375ff68694ee417aaeb"
+    },
+    {
+      "path": "source/public/city/surfaces/brick_wall_003-arm.webp",
+      "bytes": 29496,
+      "sha256": "5dd64cbeff697c9d3aa1c7d5d907f5636bc9444fd664cada0ea1541f4b702fc5"
+    },
+    {
+      "path": "source/public/city/surfaces/brick_wall_003-color-512.webp",
+      "bytes": 51884,
+      "sha256": "be97ab2c5ced452c0a41c2e9d122dfa38fb882200b3f8f7d9a2089b943f78332"
+    },
+    {
+      "path": "source/public/city/surfaces/brick_wall_003-color.webp",
+      "bytes": 200690,
+      "sha256": "d7ef5d6165285d2b019df40c3b8c2708864fbbf94f12fc2f0d6cbc492c7171b9"
+    },
+    {
+      "path": "source/public/city/surfaces/brick_wall_003-normal-512.webp",
+      "bytes": 105242,
+      "sha256": "fa02360e25133988008a69f44068de124bd9faf669cc8c0a154357a40f3ec3ba"
+    },
+    {
+      "path": "source/public/city/surfaces/brick_wall_003-normal.webp",
+      "bytes": 408186,
+      "sha256": "3a57361d6dce85b4cbb7d5e6a6e1724db71deccd1a242a6ac78a6563786ca1a4"
+    },
+    {
+      "path": "source/public/city/surfaces/factory_brick-arm-512.webp",
+      "bytes": 11216,
+      "sha256": "1dda824bf85523a27c2c995f9bbba2e9765bf6f707d6882ac2f85737ed314c5a"
+    },
+    {
+      "path": "source/public/city/surfaces/factory_brick-arm.webp",
+      "bytes": 42620,
+      "sha256": "5d96c202449d743ad69c18abad6c06dfd188e6348534d13f7984a1a8658e00f9"
+    },
+    {
+      "path": "source/public/city/surfaces/factory_brick-color-512.webp",
+      "bytes": 51714,
+      "sha256": "a6569c0009c4800350f8135c0ce833662965b1499bb55eca83a08b5db4f6ee6e"
+    },
+    {
+      "path": "source/public/city/surfaces/factory_brick-color.webp",
+      "bytes": 240360,
+      "sha256": "fc833f1e4bac90ec843856f8fcc79549431a29e15b63a825729016e20f57e712"
+    },
+    {
+      "path": "source/public/city/surfaces/factory_brick-normal-512.webp",
+      "bytes": 49690,
+      "sha256": "7749df98328f74018866901a12ef47d785d19684e8984bcadcdcfdcb7e98f4a0"
+    },
+    {
+      "path": "source/public/city/surfaces/factory_brick-normal.webp",
+      "bytes": 279192,
+      "sha256": "fede2a49822feb94ba0b991fa5cbf1a2ffa0033d146bd90a3d2ffbf6bcf1195b"
+    },
+    {
+      "path": "source/public/city/surfaces/granite_tile-arm-512.webp",
+      "bytes": 1262,
+      "sha256": "d7314c4e8a8d39ba03ee5ae51041ffb94ba87139f70f1cf039222f667b5481df"
+    },
+    {
+      "path": "source/public/city/surfaces/granite_tile-arm.webp",
+      "bytes": 3878,
+      "sha256": "a845870dcb77b00df685d960a9e475bad31bdf934a3ff1f92cb33b65f28ece2d"
+    },
+    {
+      "path": "source/public/city/surfaces/granite_tile-color-512.webp",
+      "bytes": 13936,
+      "sha256": "d015103bbdd19b2a0b045784978ff7a339533a524f5f8364e8f4374fc1093914"
+    },
+    {
+      "path": "source/public/city/surfaces/granite_tile-color.webp",
+      "bytes": 78920,
+      "sha256": "14157e9c21439360c85d2198a7c95d9ab59b682861412274b586b5dc177f000f"
+    },
+    {
+      "path": "source/public/city/surfaces/granite_tile-normal-512.webp",
+      "bytes": 3232,
+      "sha256": "e737a944b81aef43143a4d6cdf66aede7f27a6250338b75fce3d23cf23a1c411"
+    },
+    {
+      "path": "source/public/city/surfaces/granite_tile-normal.webp",
+      "bytes": 19112,
+      "sha256": "ed0a37544ae5c62872e0b0740a4513deaf4a1108bca80223800e76ca523b3187"
+    },
+    {
+      "path": "source/public/city/surfaces/leaves.webp",
+      "bytes": 105618,
+      "sha256": "b03c8ca4593ce1c24109baa4680837324774bf60e5d334ce5122b9224e8a4e29"
+    },
+    {
+      "path": "source/public/city/surfaces/painted_plaster_wall-arm-512.webp",
+      "bytes": 480,
+      "sha256": "a1ea1b1f585c418e5ebd5a55ba49fb3b283dc1c3ada1d64e4e1f9ece5e402290"
+    },
+    {
+      "path": "source/public/city/surfaces/painted_plaster_wall-arm.webp",
+      "bytes": 1534,
+      "sha256": "b83c58fd6fb16017f6aa2aff7da5ea769eb76c696280bdbd99db9a47dd6cf1a9"
+    },
+    {
+      "path": "source/public/city/surfaces/painted_plaster_wall-color-512.webp",
+      "bytes": 7604,
+      "sha256": "cceca72d397992c773bff5c5c431301f7dfd8cf18547e625e949c6d043219a2c"
+    },
+    {
+      "path": "source/public/city/surfaces/painted_plaster_wall-color.webp",
+      "bytes": 102902,
+      "sha256": "cc8fc38ffd8c9dca8d777e85ae595b5aecac170b39e52daa44797c8e080a9d73"
+    },
+    {
+      "path": "source/public/city/surfaces/painted_plaster_wall-normal-512.webp",
+      "bytes": 12184,
+      "sha256": "a00d322007b58b5b1454efa872e046e90aeabc6f78eef787e7c10a484f53cdeb"
+    },
+    {
+      "path": "source/public/city/surfaces/painted_plaster_wall-normal.webp",
+      "bytes": 175588,
+      "sha256": "f546cef302bcbb28c6a7abde2e9203295e83b6e9531f42684cfc0dc959e152d2"
+    },
+    {
+      "path": "source/public/city/surfaces/red_brick-arm-512.webp",
+      "bytes": 3354,
+      "sha256": "9c9c83fdaf2d134cb8ef763cf90ad644f126efdb084e9c3e47b86eb1c7934b6c"
+    },
+    {
+      "path": "source/public/city/surfaces/red_brick-arm.webp",
+      "bytes": 12976,
+      "sha256": "ffe65dea8b33a2a4cb2b13a31d87b919389dbebc2b05a36eb6063fb5e2d6d480"
+    },
+    {
+      "path": "source/public/city/surfaces/red_brick-color-512.webp",
+      "bytes": 24624,
+      "sha256": "15ece0e446c2835a255556dd2fc8956319671da9a522bba3cc49fe06777eba53"
+    },
+    {
+      "path": "source/public/city/surfaces/red_brick-color.webp",
+      "bytes": 82838,
+      "sha256": "0c66cc42e75a2e13e139a823fe79da870669116f8fd7caaf60eac9a090d4f2b2"
+    },
+    {
+      "path": "source/public/city/surfaces/red_brick-normal-512.webp",
+      "bytes": 59168,
+      "sha256": "b1529023154a19e694918b233bb799c43ef7070f3726ab81f395ff6c536488fb"
+    },
+    {
+      "path": "source/public/city/surfaces/red_brick-normal.webp",
+      "bytes": 270080,
+      "sha256": "5a402a835211026bb2ee2c71b4ac86dbf3fcdb35a94228380d8ac22ce7a49a10"
+    },
+    {
+      "path": "source/public/city/surfaces/red_brick_03-arm-512.webp",
+      "bytes": 6590,
+      "sha256": "ff0510c67651a059f34fc371963df02ed6846c0ca619c040d5f5fd45dfb1e3d8"
+    },
+    {
+      "path": "source/public/city/surfaces/red_brick_03-arm.webp",
+      "bytes": 17582,
+      "sha256": "932d2483924b673e7d9ecb95c2b4d5c66a023eae8a159df409a423814f0062d0"
+    },
+    {
+      "path": "source/public/city/surfaces/red_brick_03-color-512.webp",
+      "bytes": 47902,
+      "sha256": "40e67a7e32301a8e59d18b123b3a7895378aaa960b1a1a53c48f6f2224e9e50e"
+    },
+    {
+      "path": "source/public/city/surfaces/red_brick_03-color.webp",
+      "bytes": 251876,
+      "sha256": "179faa588dbbfea652076eb99c71f9f4d4384d9000d5e627866e368ee35bcf8b"
+    },
+    {
+      "path": "source/public/city/surfaces/red_brick_03-normal-512.webp",
+      "bytes": 50462,
+      "sha256": "7b3004141b9f4df3f8f2edd3a3c08eb637a9be4ca10a5f3de5b902ada3508d55"
+    },
+    {
+      "path": "source/public/city/surfaces/red_brick_03-normal.webp",
+      "bytes": 263470,
+      "sha256": "07f82127ce922ef524b0a0c99b42f2616d6802180d455dd3cfc33c19f403ee8e"
+    },
+    {
+      "path": "source/public/city/surfaces/sky-day-2k.webp",
+      "bytes": 58816,
+      "sha256": "2b96379ed9e6cea02ae4b0fdf143053e548d0e768bea6a7b9669a945df738873"
+    },
+    {
+      "path": "source/public/city/surfaces/sky-day.webp",
+      "bytes": 194160,
+      "sha256": "370441bb5af4fc4c4de00ae2900f3620d925ba9a073c273eaeb67a9fddee0bc7"
+    },
+    {
+      "path": "source/public/city/surfaces/sky-dusk-2k.webp",
+      "bytes": 14664,
+      "sha256": "050b04058d953d5cd5ead991b057547435c5a054d68f5d0d43b0106dfc016f4b"
+    },
+    {
+      "path": "source/public/city/surfaces/sky-dusk.webp",
+      "bytes": 65248,
+      "sha256": "9402457f7c27b72b5ba459ee0c12a8dd4d7426dfab264bf0b5773d8df81ffeab"
+    },
+    {
+      "path": "source/public/city/surfaces/white_sandstone_blocks_02-arm-512.webp",
+      "bytes": 4810,
+      "sha256": "b84115496346c488704f5a3ac66db31d119ddf73f05dfa9f4de7e2b524397790"
+    },
+    {
+      "path": "source/public/city/surfaces/white_sandstone_blocks_02-arm.webp",
+      "bytes": 12526,
+      "sha256": "d9a0d2525348107255c65b5802b7ef3bc61a8865549a02a7687f6556144229bf"
+    },
+    {
+      "path": "source/public/city/surfaces/white_sandstone_blocks_02-color-512.webp",
+      "bytes": 51250,
+      "sha256": "641f9b37ce8efbb939cee1ddf592c549f9737260b0cc41ae33987fa323c321da"
+    },
+    {
+      "path": "source/public/city/surfaces/white_sandstone_blocks_02-color.webp",
+      "bytes": 215296,
+      "sha256": "495edf5b6bc4cce395c96b23e4815fbfe6b7268929c494afe583b00f61dc18d2"
+    },
+    {
+      "path": "source/public/city/surfaces/white_sandstone_blocks_02-normal-512.webp",
+      "bytes": 41734,
+      "sha256": "7a5367cda36c60d0e4f5c0dc0cc0c2f6d623a326da3d71dddeeadd7813b99ed4"
+    },
+    {
+      "path": "source/public/city/surfaces/white_sandstone_blocks_02-normal.webp",
+      "bytes": 129126,
+      "sha256": "6de60077cb9ece0b4d3bf7fb0830f7213efc45a09afbecae3663e0e25a80e729"
+    },
+    {
       "path": "source/public/fonts/7cHpv4kjgoGqM7EPCw.woff2",
       "bytes": 25576,
       "sha256": "a437da0de44144ad0933abaaf820e7234f0b7b02d16eaf3e52808f6221e6070f"
@@ -169,6 +489,11 @@
       "sha256": "186d750eb496a4c17a76385f82be6aea2ac1cf2de074a811d63786cf374ea73f"
     },
     {
+      "path": "source/public/fonts/Fredoka-OFL.txt",
+      "bytes": 4388,
+      "sha256": "5c9e7eee5c6b25f4b05b8d53b2e470ea4962f9ced742d044a98f7d95d1375bab"
+    },
+    {
       "path": "source/public/fonts/HTxwL3I-JCGChYJ8VI-L6OO_au7B4-Lw_3E.woff2",
       "bytes": 24924,
       "sha256": "84fd010b12ec69d6c7cc39fbb7d2ac64da5de55ae4c08dc86c7965afd76dfa16"
@@ -192,6 +517,11 @@
       "path": "source/public/fonts/IBMPlexMono-OFL.txt",
       "bytes": 4456,
       "sha256": "7e6b2818edbd8f6a01ae80641cc8f16a51080d08fb4e532be3a0b6f74adb07da"
+    },
+    {
+      "path": "source/public/fonts/fredoka-latin.woff2",
+      "bytes": 29704,
+      "sha256": "27d49d7c8362279bf81267c615481f4be9548d7568d58889aeb1a6395dd6c070"
     },
     {
       "path": "source/public/fonts/ibm-plex-mono-400.woff2",
@@ -589,6 +919,26 @@
       "sha256": "7cc205be0d4e1a0af3c99f9d3e4b3d038b4510bc5e5e319b706935c56e26d0aa"
     },
     {
+      "path": "source/scripts/city-assets/pack-car.mjs",
+      "bytes": 2272,
+      "sha256": "8313a3ea8e063e5c5cb7f29dc7a8cfde51a242f07c09a26e7eb3b9473c5acf7d"
+    },
+    {
+      "path": "source/scripts/city-assets/pack-leaves.mjs",
+      "bytes": 3768,
+      "sha256": "ca571a738df17afdbb4f39da88f19ca5671b71f5ffa9634d12dd029dd1b5bc1f"
+    },
+    {
+      "path": "source/scripts/city-assets/pack-props.mjs",
+      "bytes": 3138,
+      "sha256": "cffdcc7852904a3e506f1495a7330e2e227374e46ed062702165e15f7957ce71"
+    },
+    {
+      "path": "source/scripts/city-assets/pack-surfaces.mjs",
+      "bytes": 2733,
+      "sha256": "2d27ac50204691ef16cd8f9966e93cf247ba007af7be63a0732e3bfa2a231b74"
+    },
+    {
       "path": "source/scripts/prerender.mjs",
       "bytes": 5709,
       "sha256": "08817c8c5bf4495cb8d2692f19e052db51aefcaf7015ce534dfd331f4151e8bb"
@@ -625,8 +975,8 @@
     },
     {
       "path": "source/src/audio.js",
-      "bytes": 29802,
-      "sha256": "2c765a4d23b5f917c26d85f4adb6b5f725893785f8ca0539e5fe9c5b42271fef"
+      "bytes": 29842,
+      "sha256": "b2f16c3a2f909dca93596688aea38ecc522209819c25111c5bb42db4d2908928"
     },
     {
       "path": "source/src/beacon.js",
@@ -654,6 +1004,71 @@
       "sha256": "070b9f05d7ee98d283bc58074e7e7d4b9ed41dd068db971a0aa7f3f73c6a9851"
     },
     {
+      "path": "source/src/city/batch.js",
+      "bytes": 7997,
+      "sha256": "b58755308a6de39f9caf1d36054ea8ebbb2bac36aaafd8db5ad457f5c9a90438"
+    },
+    {
+      "path": "source/src/city/buildings.js",
+      "bytes": 33525,
+      "sha256": "fd4848f31ba7db8ea6499b34be0f89a05c59c283af92c64ad98dd60e9246cb5e"
+    },
+    {
+      "path": "source/src/city/ground-light.js",
+      "bytes": 3823,
+      "sha256": "c14c30f202d1b4ca6cd15b1e6ada0177fde3feb136ac24921cf040c8d295f305"
+    },
+    {
+      "path": "source/src/city/index.js",
+      "bytes": 2139,
+      "sha256": "36bf36768410912fdfbd47b34b029836c13a476ba679b521a0aafbef814bd329"
+    },
+    {
+      "path": "source/src/city/look.js",
+      "bytes": 6785,
+      "sha256": "f488362d0482a23164153d32b94239ed87705900a67e042cf869fc524651ee5e"
+    },
+    {
+      "path": "source/src/city/materials.js",
+      "bytes": 19539,
+      "sha256": "826556193da8624ced93b07fa1d875bc61665df649af90fb9655244f1f77bb9f"
+    },
+    {
+      "path": "source/src/city/people.js",
+      "bytes": 2955,
+      "sha256": "8a0d422da633bf517ebb4f3724cb940bece7deeb993901548c1b353eec8a0128"
+    },
+    {
+      "path": "source/src/city/picture.js",
+      "bytes": 19289,
+      "sha256": "dcc770a40d86ab8b31c0c340636eda94239c982730b216660e483de1e1b56e39"
+    },
+    {
+      "path": "source/src/city/plan.js",
+      "bytes": 8317,
+      "sha256": "2d5e402dc5f9315be0a5cf3b854e17b8c394797411712a12b912b1b05ed33d8d"
+    },
+    {
+      "path": "source/src/city/props.js",
+      "bytes": 2974,
+      "sha256": "3f99af27f995a5e1eff3ec91954f73befd88139a7b12576c37515b88e4466ed6"
+    },
+    {
+      "path": "source/src/city/streets.js",
+      "bytes": 23864,
+      "sha256": "93531c9ad74766d98ed9e0ad386213ed7b1da2c16def484ff838f12358415fd6"
+    },
+    {
+      "path": "source/src/city/trees.js",
+      "bytes": 10029,
+      "sha256": "508b0c8160e23d3a5aa965dbd323c140f436ecc299e5bd61663466aa887ee7f9"
+    },
+    {
+      "path": "source/src/city/vehicles.js",
+      "bytes": 30541,
+      "sha256": "07a68260d1c584e9d33b49be17147e26199d500791a3563337304b267b1ed4a7"
+    },
+    {
       "path": "source/src/concierge-backup.js",
       "bytes": 8951,
       "sha256": "cb3bbc9d6df5c209112d1e151ca7b1d2b9c931dbd621b7033c4188f2f1203593"
@@ -675,8 +1090,8 @@
     },
     {
       "path": "source/src/content.ts",
-      "bytes": 25824,
-      "sha256": "670b2adf70946de2c61f2c16e0187e44f1e46820b9c4d11f27a67ce407b3d061"
+      "bytes": 26081,
+      "sha256": "7eb5adb8e6d9dacb4b6ca8c366f066b10cef20120128dff3695112b509779105"
     },
     {
       "path": "source/src/counter-bot.js",
@@ -720,8 +1135,8 @@
     },
     {
       "path": "source/src/game-shell.js",
-      "bytes": 13872,
-      "sha256": "a7a9b9c011322812e94e929d742cde11cd988d08dc58879adb8e0a0d8af2def7"
+      "bytes": 14423,
+      "sha256": "f748842e719fa8bc4d983d8b2d791417cb1d4fb3c8846b5fa91af6d3c87e1a83"
     },
     {
       "path": "source/src/guide-bot.js",
@@ -735,8 +1150,8 @@
     },
     {
       "path": "source/src/hero.js",
-      "bytes": 2402,
-      "sha256": "013797976b052b56487e64ad50066502dbcfa8bb98a959776369155a6bd45e30"
+      "bytes": 2437,
+      "sha256": "b50a38bba4d2c6f565f5039a8646de3644cfac46cb467d19caf0c9d43a4ca3ae"
     },
     {
       "path": "source/src/landing.css",
@@ -775,8 +1190,8 @@
     },
     {
       "path": "source/src/navigation.js",
-      "bytes": 6084,
-      "sha256": "d8bfaa7958bff0bf71c56a23143198b6716f8dca107b4396b0b5fda4263ec8aa"
+      "bytes": 9409,
+      "sha256": "537a943b46e0d36ffbed878ce20b09f715278d1c503d134aadcaf131a3ad8dbc"
     },
     {
       "path": "source/src/panels-extra.css",
@@ -802,6 +1217,11 @@
       "path": "source/src/routes.ts",
       "bytes": 14224,
       "sha256": "b81aa505a7bfc90129151d14417b3201e05600933a090d87ecbce97b6e0f0353"
+    },
+    {
+      "path": "source/src/schoolz.js",
+      "bytes": 43259,
+      "sha256": "45bd713e42a3bf8ccf9c7aef2019a4c3ff0ab9b0519cfaccab36becdbccdedfd"
     },
     {
       "path": "source/src/service-art.js",
@@ -900,13 +1320,13 @@
     },
     {
       "path": "source/src/walk-controls.js",
-      "bytes": 2501,
-      "sha256": "d565bf06d9ab04ddd798e1bbae4c49b49958ecc8a5b1a79617ab34a5beb2dab7"
+      "bytes": 2589,
+      "sha256": "281b6a821294ef50cdc108488f0890632a90614ba7c0a84c57497c656dcdb36f"
     },
     {
       "path": "source/src/walk-scene.js",
-      "bytes": 41159,
-      "sha256": "6fc39e3f32a01deb7ebbc956dfb4882214f94b526f6132544ae03a20e9e653e5"
+      "bytes": 39822,
+      "sha256": "6fec0c0b987705d89eb4b5737330ded3ccdf904cb7457148ae945c6198fcc854"
     },
     {
       "path": "source/src/web-chrome.js",
@@ -950,8 +1370,8 @@
     },
     {
       "path": "source/src/world.js",
-      "bytes": 52493,
-      "sha256": "2aab05f90977f10ec943aed9a131a6217ab91e01d483248f1dab648fdd0a9bac"
+      "bytes": 36081,
+      "sha256": "3f2494d88a1ab59f9cb500b5534afe578bddd3fd7f4e92c443eaa7d4acdbb9fb"
     },
     {
       "path": "source/store/index.html",
@@ -985,8 +1405,8 @@
     },
     {
       "path": "source/tests/navigation.test.mjs",
-      "bytes": 1993,
-      "sha256": "15110fe40dc852b6eb155909e22f58871d99603039899c2c45f99d8f672bd6fa"
+      "bytes": 2575,
+      "sha256": "6c84a8bf6f980bb6b4618b32ce3ee6f41609ab2b088a28de54c41e20b1bc3f8c"
     },
     {
       "path": "source/tests/walk-controls.test.mjs",
@@ -1066,12 +1486,12 @@
     {
       "path": "website/404.html",
       "bytes": 11033,
-      "sha256": "2faf14db76c6edefe98fdd39fb48c65fb5a4917d390e262ae076b82f2cee3354"
+      "sha256": "f8b604d3a67145b24b4bfb0af1595a6e208dd404185dbf65cfde23472ba60742"
     },
     {
       "path": "website/about/index.html",
       "bytes": 25505,
-      "sha256": "a5c1df4dd67aa8db9cfd5f56413dfa0aec5ea690606220f8f22cc9a4b74b82ef"
+      "sha256": "90b59003fe5505f9c2b09df70e353346209cfdbc2a48ca0473689af6466404af"
     },
     {
       "path": "website/accessible/index.html",
@@ -1081,7 +1501,7 @@
     {
       "path": "website/arcade/index.html",
       "bytes": 9871,
-      "sha256": "8bd94d0c30057c076dfb429027d2496429e905c2745c82e842e7105b18a2ee92"
+      "sha256": "3d532c870fb4175785967a3a3e045c98bb9798bba2f3fbc92d0ef2e7b0cf4768"
     },
     {
       "path": "website/assets/arcade-CoCYreTy.js",
@@ -1094,9 +1514,9 @@
       "sha256": "e1158225f7fac1c1fa6d7b7f1d6a6dcaf2dc2c4fe448e7ef9f0bc0161ef4480b"
     },
     {
-      "path": "website/assets/concierge-CiI_4M_s.js",
+      "path": "website/assets/concierge-C0dSjGX2.js",
       "bytes": 26317,
-      "sha256": "2ed546770063bd20323029e14bf4dcf1b12bfb610cd59e3447128dc61c030d53"
+      "sha256": "ab25a809bfbadec03e09a5cfe9519449290d8228438e61a5b849f8ca7c7a1f8e"
     },
     {
       "path": "website/assets/concierge-D0e91AI-.css",
@@ -1109,24 +1529,24 @@
       "sha256": "822627f7b5d2167e2193cf56b753edb12519a54eef0ab37d76f146f2d1176a8c"
     },
     {
+      "path": "website/assets/main-BSZhgA6n.js",
+      "bytes": 43884,
+      "sha256": "882b6fa188771e18deb428724822a233d22f5a6aad386c67881138f42b0115b7"
+    },
+    {
       "path": "website/assets/main-CNxSElsc.css",
       "bytes": 65464,
       "sha256": "4c81ff786586b406f9c1c90fe43d01a474b1d97f7b8aa2fab1dc612e6c2e9bdc"
     },
     {
-      "path": "website/assets/main-DTDhpn--.js",
-      "bytes": 43884,
-      "sha256": "e04f1a518229b865ff3997895e2f3906d13a68915f982c10eac11e921b22f47c"
+      "path": "website/assets/preload-helper-VlvlVpaB.js",
+      "bytes": 36733,
+      "sha256": "16430daca2889e1f2e4ae4349d89714911830204c1568bd7e3edcbd465626275"
     },
     {
-      "path": "website/assets/preload-helper-Bpk38pj7.js",
-      "bytes": 36492,
-      "sha256": "3efaf29f842c20de7bef65f2521bfc4bb70d04246cc10fadf3d810b04fdb7b8e"
-    },
-    {
-      "path": "website/assets/studio-DrLzINYN.js",
-      "bytes": 80645,
-      "sha256": "3a81dd328b3160e3b8077807e64e03f02624daacd8529cb952f31dc10e5bb8ca"
+      "path": "website/assets/studio-2wyknxg3.js",
+      "bytes": 81267,
+      "sha256": "d2f2445f20ec242287bf0e8df8288179282858248982af852e099567cf028e94"
     },
     {
       "path": "website/assets/studio-DxoxVY3p.css",
@@ -1134,14 +1554,14 @@
       "sha256": "f91ed698c3f7a5c9c9ef0d422b94ea43c90a7a42eb7aa5b5f08b46bc1d475d62"
     },
     {
-      "path": "website/assets/three-bkdW9dx2.js",
-      "bytes": 769653,
-      "sha256": "316c8fa078b281bd406ac08b3dc8174295abf20e9453ed5c4204417fc724fa42"
+      "path": "website/assets/three-Bs-yKvBL.js",
+      "bytes": 709471,
+      "sha256": "6f41b2163c951b2c1eebce51c8177bae282590225ddc9ba6dc38d6fb9e151e4d"
     },
     {
-      "path": "website/assets/walk-scene-CSY2mz65.js",
-      "bytes": 86986,
-      "sha256": "17bd1530f28b29c6c986431d29d2a1616422a4b83be9cd51a265275d7f484a7e"
+      "path": "website/assets/walk-scene-BioefAkL.js",
+      "bytes": 208751,
+      "sha256": "fce302bde387875a82d2f1b82e540a2970af0786bdfef6e53d3db8d9975b312e"
     },
     {
       "path": "website/brand/apple-touch-icon.png",
@@ -1169,29 +1589,349 @@
       "sha256": "ec7290cc1c23a6a1eab954768ed6619a94829a7270044be700d032360492fe31"
     },
     {
+      "path": "website/city/CITY-ASSET-LICENSE.txt",
+      "bytes": 1382,
+      "sha256": "45c645bb068f95834094a37509e8d8d3ae57738d79c6308771b98bf392994e4e"
+    },
+    {
+      "path": "website/city/coupe.glb",
+      "bytes": 668772,
+      "sha256": "948791c6934dd288573c6cf7defdc19422d61674a803c6473831f165bb3b53b5"
+    },
+    {
+      "path": "website/city/props.glb",
+      "bytes": 1880288,
+      "sha256": "bbd267b1db4c83d58e2089029455970b8bb775a5ff9d3174e536a9aba588270f"
+    },
+    {
+      "path": "website/city/surfaces/asphalt_02-arm-512.webp",
+      "bytes": 4694,
+      "sha256": "d8b0935bc8a1269c53460cac52da59bdf6af3b2e185d68bd8bbf75016030ff29"
+    },
+    {
+      "path": "website/city/surfaces/asphalt_02-arm.webp",
+      "bytes": 37230,
+      "sha256": "97d2355c7de6b8c27c5474ab68483ee47947c6d3ad436716045eaefd00773ac2"
+    },
+    {
+      "path": "website/city/surfaces/asphalt_02-color-512.webp",
+      "bytes": 74920,
+      "sha256": "7722773736c1a972239ea37bfbcd41fbcf7f73173d2853219a6f2f5d70357cff"
+    },
+    {
+      "path": "website/city/surfaces/asphalt_02-color.webp",
+      "bytes": 345496,
+      "sha256": "8ee78badb420c630d80f255f52a2335f0728caff1b9e3bf5cf8f52ce556f4a51"
+    },
+    {
+      "path": "website/city/surfaces/asphalt_02-normal-512.webp",
+      "bytes": 68506,
+      "sha256": "8c4ae593b154040b229a7d8ba5ede6a45dd4344bcf6e9803ed7e570a29fc7fa3"
+    },
+    {
+      "path": "website/city/surfaces/asphalt_02-normal.webp",
+      "bytes": 398222,
+      "sha256": "615080ca7240fae087424ded9ee362b0ab1a86180fb04ac812944f9e4a938e6e"
+    },
+    {
+      "path": "website/city/surfaces/asphalt_04-arm-512.webp",
+      "bytes": 406,
+      "sha256": "1b629217deea6353fcdf7d404d1ccf3e5ca75b4c837b46296305b5158bc58289"
+    },
+    {
+      "path": "website/city/surfaces/asphalt_04-arm.webp",
+      "bytes": 1480,
+      "sha256": "57a2dcb0debd9987dd3a8aed0808d5b81a6e4471866785678bb9b6efde6d4529"
+    },
+    {
+      "path": "website/city/surfaces/asphalt_04-color-512.webp",
+      "bytes": 39874,
+      "sha256": "a81882c6211f174240783098986c386cdbfed17f2b2ea14c5274c14ea50de22f"
+    },
+    {
+      "path": "website/city/surfaces/asphalt_04-color.webp",
+      "bytes": 247000,
+      "sha256": "b5f2a1d0825912118fd5798aec974674dd541e819b7d2ed9659f8698a31546d9"
+    },
+    {
+      "path": "website/city/surfaces/asphalt_04-normal-512.webp",
+      "bytes": 25346,
+      "sha256": "cb77e7c7902cccea7e22151d2cf6a1b4b41105f8582f5acbb2a69573d258db5d"
+    },
+    {
+      "path": "website/city/surfaces/asphalt_04-normal.webp",
+      "bytes": 232532,
+      "sha256": "9e77cab7bbbc76843b5cf57facb50fbe0d042ae4bfda0452153df3277716b005"
+    },
+    {
+      "path": "website/city/surfaces/bark-color.webp",
+      "bytes": 42100,
+      "sha256": "a4a142ce463745d7b4c41ac585a7ea4e42b9415183979a517f3ef8d1cd384cfb"
+    },
+    {
+      "path": "website/city/surfaces/bark-normal.webp",
+      "bytes": 70646,
+      "sha256": "54e70f45adfecbe2dfab879fa4b51966a9a72cd77d66d0ab811e2d5fcb87c1c4"
+    },
+    {
+      "path": "website/city/surfaces/brick_wall_003-arm-512.webp",
+      "bytes": 8888,
+      "sha256": "3038bf74479ed774e52228f5fc34b04b1f5d1de10d796375ff68694ee417aaeb"
+    },
+    {
+      "path": "website/city/surfaces/brick_wall_003-arm.webp",
+      "bytes": 29496,
+      "sha256": "5dd64cbeff697c9d3aa1c7d5d907f5636bc9444fd664cada0ea1541f4b702fc5"
+    },
+    {
+      "path": "website/city/surfaces/brick_wall_003-color-512.webp",
+      "bytes": 51884,
+      "sha256": "be97ab2c5ced452c0a41c2e9d122dfa38fb882200b3f8f7d9a2089b943f78332"
+    },
+    {
+      "path": "website/city/surfaces/brick_wall_003-color.webp",
+      "bytes": 200690,
+      "sha256": "d7ef5d6165285d2b019df40c3b8c2708864fbbf94f12fc2f0d6cbc492c7171b9"
+    },
+    {
+      "path": "website/city/surfaces/brick_wall_003-normal-512.webp",
+      "bytes": 105242,
+      "sha256": "fa02360e25133988008a69f44068de124bd9faf669cc8c0a154357a40f3ec3ba"
+    },
+    {
+      "path": "website/city/surfaces/brick_wall_003-normal.webp",
+      "bytes": 408186,
+      "sha256": "3a57361d6dce85b4cbb7d5e6a6e1724db71deccd1a242a6ac78a6563786ca1a4"
+    },
+    {
+      "path": "website/city/surfaces/factory_brick-arm-512.webp",
+      "bytes": 11216,
+      "sha256": "1dda824bf85523a27c2c995f9bbba2e9765bf6f707d6882ac2f85737ed314c5a"
+    },
+    {
+      "path": "website/city/surfaces/factory_brick-arm.webp",
+      "bytes": 42620,
+      "sha256": "5d96c202449d743ad69c18abad6c06dfd188e6348534d13f7984a1a8658e00f9"
+    },
+    {
+      "path": "website/city/surfaces/factory_brick-color-512.webp",
+      "bytes": 51714,
+      "sha256": "a6569c0009c4800350f8135c0ce833662965b1499bb55eca83a08b5db4f6ee6e"
+    },
+    {
+      "path": "website/city/surfaces/factory_brick-color.webp",
+      "bytes": 240360,
+      "sha256": "fc833f1e4bac90ec843856f8fcc79549431a29e15b63a825729016e20f57e712"
+    },
+    {
+      "path": "website/city/surfaces/factory_brick-normal-512.webp",
+      "bytes": 49690,
+      "sha256": "7749df98328f74018866901a12ef47d785d19684e8984bcadcdcfdcb7e98f4a0"
+    },
+    {
+      "path": "website/city/surfaces/factory_brick-normal.webp",
+      "bytes": 279192,
+      "sha256": "fede2a49822feb94ba0b991fa5cbf1a2ffa0033d146bd90a3d2ffbf6bcf1195b"
+    },
+    {
+      "path": "website/city/surfaces/granite_tile-arm-512.webp",
+      "bytes": 1262,
+      "sha256": "d7314c4e8a8d39ba03ee5ae51041ffb94ba87139f70f1cf039222f667b5481df"
+    },
+    {
+      "path": "website/city/surfaces/granite_tile-arm.webp",
+      "bytes": 3878,
+      "sha256": "a845870dcb77b00df685d960a9e475bad31bdf934a3ff1f92cb33b65f28ece2d"
+    },
+    {
+      "path": "website/city/surfaces/granite_tile-color-512.webp",
+      "bytes": 13936,
+      "sha256": "d015103bbdd19b2a0b045784978ff7a339533a524f5f8364e8f4374fc1093914"
+    },
+    {
+      "path": "website/city/surfaces/granite_tile-color.webp",
+      "bytes": 78920,
+      "sha256": "14157e9c21439360c85d2198a7c95d9ab59b682861412274b586b5dc177f000f"
+    },
+    {
+      "path": "website/city/surfaces/granite_tile-normal-512.webp",
+      "bytes": 3232,
+      "sha256": "e737a944b81aef43143a4d6cdf66aede7f27a6250338b75fce3d23cf23a1c411"
+    },
+    {
+      "path": "website/city/surfaces/granite_tile-normal.webp",
+      "bytes": 19112,
+      "sha256": "ed0a37544ae5c62872e0b0740a4513deaf4a1108bca80223800e76ca523b3187"
+    },
+    {
+      "path": "website/city/surfaces/leaves.webp",
+      "bytes": 105618,
+      "sha256": "b03c8ca4593ce1c24109baa4680837324774bf60e5d334ce5122b9224e8a4e29"
+    },
+    {
+      "path": "website/city/surfaces/painted_plaster_wall-arm-512.webp",
+      "bytes": 480,
+      "sha256": "a1ea1b1f585c418e5ebd5a55ba49fb3b283dc1c3ada1d64e4e1f9ece5e402290"
+    },
+    {
+      "path": "website/city/surfaces/painted_plaster_wall-arm.webp",
+      "bytes": 1534,
+      "sha256": "b83c58fd6fb16017f6aa2aff7da5ea769eb76c696280bdbd99db9a47dd6cf1a9"
+    },
+    {
+      "path": "website/city/surfaces/painted_plaster_wall-color-512.webp",
+      "bytes": 7604,
+      "sha256": "cceca72d397992c773bff5c5c431301f7dfd8cf18547e625e949c6d043219a2c"
+    },
+    {
+      "path": "website/city/surfaces/painted_plaster_wall-color.webp",
+      "bytes": 102902,
+      "sha256": "cc8fc38ffd8c9dca8d777e85ae595b5aecac170b39e52daa44797c8e080a9d73"
+    },
+    {
+      "path": "website/city/surfaces/painted_plaster_wall-normal-512.webp",
+      "bytes": 12184,
+      "sha256": "a00d322007b58b5b1454efa872e046e90aeabc6f78eef787e7c10a484f53cdeb"
+    },
+    {
+      "path": "website/city/surfaces/painted_plaster_wall-normal.webp",
+      "bytes": 175588,
+      "sha256": "f546cef302bcbb28c6a7abde2e9203295e83b6e9531f42684cfc0dc959e152d2"
+    },
+    {
+      "path": "website/city/surfaces/red_brick-arm-512.webp",
+      "bytes": 3354,
+      "sha256": "9c9c83fdaf2d134cb8ef763cf90ad644f126efdb084e9c3e47b86eb1c7934b6c"
+    },
+    {
+      "path": "website/city/surfaces/red_brick-arm.webp",
+      "bytes": 12976,
+      "sha256": "ffe65dea8b33a2a4cb2b13a31d87b919389dbebc2b05a36eb6063fb5e2d6d480"
+    },
+    {
+      "path": "website/city/surfaces/red_brick-color-512.webp",
+      "bytes": 24624,
+      "sha256": "15ece0e446c2835a255556dd2fc8956319671da9a522bba3cc49fe06777eba53"
+    },
+    {
+      "path": "website/city/surfaces/red_brick-color.webp",
+      "bytes": 82838,
+      "sha256": "0c66cc42e75a2e13e139a823fe79da870669116f8fd7caaf60eac9a090d4f2b2"
+    },
+    {
+      "path": "website/city/surfaces/red_brick-normal-512.webp",
+      "bytes": 59168,
+      "sha256": "b1529023154a19e694918b233bb799c43ef7070f3726ab81f395ff6c536488fb"
+    },
+    {
+      "path": "website/city/surfaces/red_brick-normal.webp",
+      "bytes": 270080,
+      "sha256": "5a402a835211026bb2ee2c71b4ac86dbf3fcdb35a94228380d8ac22ce7a49a10"
+    },
+    {
+      "path": "website/city/surfaces/red_brick_03-arm-512.webp",
+      "bytes": 6590,
+      "sha256": "ff0510c67651a059f34fc371963df02ed6846c0ca619c040d5f5fd45dfb1e3d8"
+    },
+    {
+      "path": "website/city/surfaces/red_brick_03-arm.webp",
+      "bytes": 17582,
+      "sha256": "932d2483924b673e7d9ecb95c2b4d5c66a023eae8a159df409a423814f0062d0"
+    },
+    {
+      "path": "website/city/surfaces/red_brick_03-color-512.webp",
+      "bytes": 47902,
+      "sha256": "40e67a7e32301a8e59d18b123b3a7895378aaa960b1a1a53c48f6f2224e9e50e"
+    },
+    {
+      "path": "website/city/surfaces/red_brick_03-color.webp",
+      "bytes": 251876,
+      "sha256": "179faa588dbbfea652076eb99c71f9f4d4384d9000d5e627866e368ee35bcf8b"
+    },
+    {
+      "path": "website/city/surfaces/red_brick_03-normal-512.webp",
+      "bytes": 50462,
+      "sha256": "7b3004141b9f4df3f8f2edd3a3c08eb637a9be4ca10a5f3de5b902ada3508d55"
+    },
+    {
+      "path": "website/city/surfaces/red_brick_03-normal.webp",
+      "bytes": 263470,
+      "sha256": "07f82127ce922ef524b0a0c99b42f2616d6802180d455dd3cfc33c19f403ee8e"
+    },
+    {
+      "path": "website/city/surfaces/sky-day-2k.webp",
+      "bytes": 58816,
+      "sha256": "2b96379ed9e6cea02ae4b0fdf143053e548d0e768bea6a7b9669a945df738873"
+    },
+    {
+      "path": "website/city/surfaces/sky-day.webp",
+      "bytes": 194160,
+      "sha256": "370441bb5af4fc4c4de00ae2900f3620d925ba9a073c273eaeb67a9fddee0bc7"
+    },
+    {
+      "path": "website/city/surfaces/sky-dusk-2k.webp",
+      "bytes": 14664,
+      "sha256": "050b04058d953d5cd5ead991b057547435c5a054d68f5d0d43b0106dfc016f4b"
+    },
+    {
+      "path": "website/city/surfaces/sky-dusk.webp",
+      "bytes": 65248,
+      "sha256": "9402457f7c27b72b5ba459ee0c12a8dd4d7426dfab264bf0b5773d8df81ffeab"
+    },
+    {
+      "path": "website/city/surfaces/white_sandstone_blocks_02-arm-512.webp",
+      "bytes": 4810,
+      "sha256": "b84115496346c488704f5a3ac66db31d119ddf73f05dfa9f4de7e2b524397790"
+    },
+    {
+      "path": "website/city/surfaces/white_sandstone_blocks_02-arm.webp",
+      "bytes": 12526,
+      "sha256": "d9a0d2525348107255c65b5802b7ef3bc61a8865549a02a7687f6556144229bf"
+    },
+    {
+      "path": "website/city/surfaces/white_sandstone_blocks_02-color-512.webp",
+      "bytes": 51250,
+      "sha256": "641f9b37ce8efbb939cee1ddf592c549f9737260b0cc41ae33987fa323c321da"
+    },
+    {
+      "path": "website/city/surfaces/white_sandstone_blocks_02-color.webp",
+      "bytes": 215296,
+      "sha256": "495edf5b6bc4cce395c96b23e4815fbfe6b7268929c494afe583b00f61dc18d2"
+    },
+    {
+      "path": "website/city/surfaces/white_sandstone_blocks_02-normal-512.webp",
+      "bytes": 41734,
+      "sha256": "7a5367cda36c60d0e4f5c0dc0cc0c2f6d623a326da3d71dddeeadd7813b99ed4"
+    },
+    {
+      "path": "website/city/surfaces/white_sandstone_blocks_02-normal.webp",
+      "bytes": 129126,
+      "sha256": "6de60077cb9ece0b4d3bf7fb0830f7213efc45a09afbecae3663e0e25a80e729"
+    },
+    {
       "path": "website/concierge/index.html",
       "bytes": 12371,
-      "sha256": "000b95e64cfcf5a521f57d4d24ced3286b87951107e31cde2aa1df924450970f"
+      "sha256": "d9befc760af40935a32cf56331febce59c37b446a35ce39ed2c542b90ace0bed"
     },
     {
       "path": "website/connect/index.html",
       "bytes": 14074,
-      "sha256": "0f0516c386f4d030e09b249862d1717354d1c73744684c8cdc989d3571acdcc5"
+      "sha256": "15214c742cae617a3331502a034145542674cdc54f8de1fd0fff33ee6e6ded6e"
     },
     {
       "path": "website/contact/index.html",
       "bytes": 11531,
-      "sha256": "dd0ac162f9f84054d940275cd6f9ed169c0eb90752384b1342186621d3da0d4b"
+      "sha256": "c9f9d6bfe54b87a88bd1f695b155faa77b7dcfdf13ce6ff8bf09b9c02c334643"
     },
     {
       "path": "website/education/index.html",
       "bytes": 45170,
-      "sha256": "bd26fdd9c22eda629622b008651f01de5c8989702482914e0dd1af6a36c76c7e"
+      "sha256": "0fa0e7e5a7349be6658f3a893666e25c8aa78a09b7afcd6344690e8a9efb2d29"
     },
     {
       "path": "website/faq/index.html",
       "bytes": 19021,
-      "sha256": "540444fdfd1f980ac90eae6a18466e4f52e5768bf86d1f4d5504d1e063fe6229"
+      "sha256": "40530be4f0d419dd58a22c985ee45a9005a8d103e368327b31c747c9216f619e"
     },
     {
       "path": "website/fonts/7cHpv4kjgoGqM7EPCw.woff2",
@@ -1224,6 +1964,11 @@
       "sha256": "186d750eb496a4c17a76385f82be6aea2ac1cf2de074a811d63786cf374ea73f"
     },
     {
+      "path": "website/fonts/Fredoka-OFL.txt",
+      "bytes": 4388,
+      "sha256": "5c9e7eee5c6b25f4b05b8d53b2e470ea4962f9ced742d044a98f7d95d1375bab"
+    },
+    {
       "path": "website/fonts/HTxwL3I-JCGChYJ8VI-L6OO_au7B4-Lw_3E.woff2",
       "bytes": 24924,
       "sha256": "84fd010b12ec69d6c7cc39fbb7d2ac64da5de55ae4c08dc86c7965afd76dfa16"
@@ -1247,6 +1992,11 @@
       "path": "website/fonts/IBMPlexMono-OFL.txt",
       "bytes": 4456,
       "sha256": "7e6b2818edbd8f6a01ae80641cc8f16a51080d08fb4e532be3a0b6f74adb07da"
+    },
+    {
+      "path": "website/fonts/fredoka-latin.woff2",
+      "bytes": 29704,
+      "sha256": "27d49d7c8362279bf81267c615481f4be9548d7568d58889aeb1a6395dd6c070"
     },
     {
       "path": "website/fonts/ibm-plex-mono-400.woff2",
@@ -1526,7 +2276,7 @@
     {
       "path": "website/index.html",
       "bytes": 34162,
-      "sha256": "bf5fdfbf53166ccdce710bce970aeabcfe55bfbdcf98098065c7c3e576657335"
+      "sha256": "a72ac3337863a78c5c0572f5b47de397bc23ac03fab2850f6b3c5b111a880dcb"
     },
     {
       "path": "website/llms.txt",
@@ -1646,67 +2396,67 @@
     {
       "path": "website/philosophy/index.html",
       "bytes": 10750,
-      "sha256": "c88c2c5cf28cf585008406753371a1906287327a5013ad7a6a3e7110c90d417b"
+      "sha256": "99870aa8f92953ad004d23ef15051937d9517de8d792be5bc27ebde729a46bed"
     },
     {
       "path": "website/privacy/index.html",
       "bytes": 10807,
-      "sha256": "2141a7a40a3aca16245f6ce21c84b9380dc988965db96484404a90ab7152d396"
+      "sha256": "07b58e74affaac3b34594694cb6c0a1fc6efc16031b4c12b389840968c3aa72c"
     },
     {
       "path": "website/process/index.html",
       "bytes": 11322,
-      "sha256": "99e8560ff85bfd1cfd71001c05557b6d3263a938c84408423aee208b3f2e7ed6"
+      "sha256": "de7c219e1a581a09050c4902e5342e0b669eee12e27fb02b5d0d6f52b04a6c66"
     },
     {
       "path": "website/products/agents/index.html",
       "bytes": 39281,
-      "sha256": "80cd50946a36f44c728c9c7d3d144338b0b71b0f4b1767bf3d0e089bcd7a967f"
+      "sha256": "4abeb00f21c545795f75c3bc7a5b36490e1acbb8f0f1f66c11ebd18a87bf8a00"
     },
     {
       "path": "website/products/cafecito/index.html",
       "bytes": 26529,
-      "sha256": "f30fbfcf194accf893b732a22acd1601d2fb054f1f95d5d853eb9d5dbd524ebc"
+      "sha256": "4eb87a970d6b3132b6a5b9247dd883ddf365f89610133915bc4ab7f7c60e9c0c"
     },
     {
       "path": "website/products/dog-kitchen/index.html",
       "bytes": 25763,
-      "sha256": "54df6a3f5948fda7845d24e3dff1bece3863b82f06d0fc8281d968ebba360ae8"
+      "sha256": "69447d3a77b086f9262ddf24821b2a364ab2c41adb2fd4cbd10cc7454a33afc1"
     },
     {
       "path": "website/products/index.html",
       "bytes": 31292,
-      "sha256": "c5e6fa41a9ec29f3453bebccf70b714d6f2d49468a46730929809726493c3aef"
+      "sha256": "6720f14f717228e0981f36df408cd5c3a68d0caecc7d28e0f4584afc6b3af65c"
     },
     {
       "path": "website/products/kabonzo/index.html",
       "bytes": 26002,
-      "sha256": "3337b19fced160fb855936facf123cdde44a6e5eab62f357e566960db3173966"
+      "sha256": "ec08141d8b8b008e09ea56c6a342061e5085229e4415a995edce5abfc42c4f37"
     },
     {
       "path": "website/products/loomino/index.html",
       "bytes": 25664,
-      "sha256": "b278478eac5a9d21e1d2132bc51b5107d04d072bccf8b3ebf9b64539691907cb"
+      "sha256": "2e745b297bb5e798ffbd966adf6496f3882b1ca0ab75943635662162ca9234b2"
     },
     {
       "path": "website/products/mumu/index.html",
       "bytes": 28144,
-      "sha256": "369749094fe0ffa28fe7e8d61ade99a65d482b035bf744f50eb5f7d28253169f"
+      "sha256": "ee2ea827e621d7717b7a2f2f7834e4a6501e11f6a005d82280dcb70234d89d1d"
     },
     {
       "path": "website/products/schoolz/index.html",
       "bytes": 27438,
-      "sha256": "c7bc63075395b2ffdfe38f1289b4593f85c72acc3772ebc9068921721bf960e7"
+      "sha256": "4dcd310d9237deccfa249093efb008739b8b15e8cf888d4e8016285f7c580171"
     },
     {
       "path": "website/products/staffy/index.html",
       "bytes": 27302,
-      "sha256": "0678db1f35fc1797d7839ee24d72d1efbfdedcab6a858129e1ed17cecf9e591b"
+      "sha256": "9cc616decbdbfdbab49a6f2005223639fab7d1d0b4190a160923f7abe5ba5447"
     },
     {
       "path": "website/products/uesdad/index.html",
       "bytes": 26879,
-      "sha256": "e596b04b3ff0cf6291b2d5b00dfb9c6b646556bf3f8f5ec64d2b1143bf89b8e4"
+      "sha256": "b27f0127f97e4e5b238041a622a6bcb2773681b635db780a020042aed8915135"
     },
     {
       "path": "website/robots.txt",
@@ -1716,42 +2466,42 @@
     {
       "path": "website/services/ai-agents-automation/index.html",
       "bytes": 45880,
-      "sha256": "b9460f9b9ad52cdf84f682a75b6a7e40e65c36170c1b014f31d318b5170e0a8f"
+      "sha256": "7d9c73a9056b54554dbc19553dabd9489e2653f3b3cbbd7548fd7eb90741b008"
     },
     {
       "path": "website/services/ai-product-development/index.html",
       "bytes": 41771,
-      "sha256": "57d8bbc8cabde520f0b191b2b718dd4a87c03a7f061212d37677c68e425471bf"
+      "sha256": "e2427bb80963fe7468043c6589dac21ff38778f69cec8242eb785745fc64d5e9"
     },
     {
       "path": "website/services/ai-strategy-audit/index.html",
       "bytes": 38612,
-      "sha256": "7d7bae0ccab2464dea05ecfeabc1b7c5b9bb89acf4372aafe73613b76c72ab1f"
+      "sha256": "63dc759629c4f2ab5a5317eff01753f150e8bb7d2a452aafe35f2d91023e7db9"
     },
     {
       "path": "website/services/ai-video-production/index.html",
       "bytes": 44004,
-      "sha256": "1dccc3a002e2bbcf42b2a4b9ea1dfba8afb888c52c5a5187a300025932d2a5ae"
+      "sha256": "44aae22fed81f91d0da0b53263db99b9830454d209ada0f0c08e660952a1c036"
     },
     {
       "path": "website/services/custom-software-development/index.html",
       "bytes": 42785,
-      "sha256": "495cdb7ae4bef8ef86454531d30b64b97309d682f9e8cc96d6973cd903f6d8aa"
+      "sha256": "3d6f9171b396333386c03f0b071fa53aa875d76013f6319e9e3b5caca8ff635b"
     },
     {
       "path": "website/services/index.html",
       "bytes": 52712,
-      "sha256": "6c8d0e79f3fd7b5d07b62e6810c38730f08998ccc8fb8582bf5cac3fec59048b"
+      "sha256": "6aa0be9f21e36439beae1567527f0444b462416e3984c5368648a924a5785f0e"
     },
     {
       "path": "website/services/rag-knowledge-assistants/index.html",
       "bytes": 44595,
-      "sha256": "ec4568830c9af8e1d0fb4da2399306f0073e39e7edef8bb36e763b46cba6014c"
+      "sha256": "b3ef027e4dc77350cd2990debbd9ad9bb2598e86974f192d0dce2eb0e878cba3"
     },
     {
       "path": "website/sitemap.xml",
       "bytes": 2812,
-      "sha256": "2f75dddfcdc5632e4573c0127f1c784d3ed101999c9ea5a74539807c3671c739"
+      "sha256": "156957bb26e9000749316b85b5173c8d6d6bfa14c5b5c968431772b79e4814a0"
     },
     {
       "path": "website/store/index.html",
@@ -1760,98 +2510,98 @@
     },
     {
       "path": "website/studio/about/index.html",
-      "bytes": 17173,
-      "sha256": "ce866287b8a2ea1e3adb239e9c2cbfba5c2e9abfe4525edabd7d7d476e07d842"
+      "bytes": 17759,
+      "sha256": "c54c941d6c96f9d36b492d8f6f163b3e03b6285bbad61812635e83133787c9e8"
     },
     {
       "path": "website/studio/arcade/index.html",
-      "bytes": 13273,
-      "sha256": "6c22f8199b44bd605c934c9bcbcc8d05486784294378ede9f3add9405c9dbc5e"
+      "bytes": 13859,
+      "sha256": "0c071eef26cef29d8f19bc62aca1e9880650009506b1f9d7fd2b85753616fbdf"
     },
     {
       "path": "website/studio/concierge/index.html",
-      "bytes": 18020,
-      "sha256": "b761397ddd4ab9139db4503c3426dbd4e728d2be14e616bbf1ab0f4fbb2b2067"
+      "bytes": 18606,
+      "sha256": "ae53c23a90a899079cbc5cffaa594dd636dfbee960e85ad08bfb0e3c7ea5df00"
     },
     {
       "path": "website/studio/connect/index.html",
-      "bytes": 17518,
-      "sha256": "9175e565c9c8d5e52c2c5b7735971819434d0acd4e3bd2d84326bc117efcc68b"
+      "bytes": 18104,
+      "sha256": "842a364b64792782bcd94741bd8b8c8066c7c8796f15fcfa1bce4032731ae579"
     },
     {
       "path": "website/studio/contact/index.html",
-      "bytes": 15720,
-      "sha256": "2a9a5d8c008b10644d163122d197492a45ca036ed488df5028ea51d4789dead0"
+      "bytes": 16306,
+      "sha256": "a857d5af4bdeb9ae0b0e61b2e4242b8a639730338c64850ca2ee9a614d208312"
     },
     {
       "path": "website/studio/faq/index.html",
-      "bytes": 18056,
-      "sha256": "a9455491a8d02ac9a21159b727c39bfe4b6c356dde8673a45b6bd7591d8779b8"
+      "bytes": 18642,
+      "sha256": "77c49eb65a0c4097e6760432855196c08710775c16faf8033ef639e5bebeb30c"
     },
     {
       "path": "website/studio/index.html",
-      "bytes": 13042,
-      "sha256": "4be653c4ee333062d1cc8e4a41203facf913db75fa1b78c576e95d64114169ca"
+      "bytes": 13628,
+      "sha256": "252631e142ad335600553ede48cb371b83efb88aa4cc264303d784172c04899b"
     },
     {
       "path": "website/studio/philosophy/index.html",
-      "bytes": 16586,
-      "sha256": "3325e810ce7baee3730570ca1cdad1b6b212cc643a6968b3f3615292d0c656cf"
+      "bytes": 17172,
+      "sha256": "8ae25a379ce36bb77de6fa22323b886953dcdb49c56b2bbfd40508d202ee4a9d"
     },
     {
       "path": "website/studio/privacy/index.html",
-      "bytes": 15084,
-      "sha256": "2e6883b80dcd056cb2d0af403734a957dcbfc40dead59db9fb7e43f51247c699"
+      "bytes": 15670,
+      "sha256": "61b2e194e9dd026e4f4625b32d13b6629a216b2b0e07957b6c28e59aba37561c"
     },
     {
       "path": "website/studio/process/index.html",
-      "bytes": 17081,
-      "sha256": "2376a6e3a2070d0f009f3660e0e60a863348a68ea358152986a098ab9c477658"
+      "bytes": 17667,
+      "sha256": "e9d1a507f24a8d06f7fc9ee3c839920393a08b31e100f42a373ad8a5fe37b4d3"
     },
     {
       "path": "website/studio/products/index.html",
-      "bytes": 30225,
-      "sha256": "4d4b519c7713afdbaa7916af47008e95e023a554c63ff24ff7202db6e3ec89dc"
+      "bytes": 30811,
+      "sha256": "dc1352c84402239930e15064fbe3baadede032aa9b357c6b36d551fcfcf8a838"
     },
     {
       "path": "website/studio/services/index.html",
-      "bytes": 19957,
-      "sha256": "60997cba9c4faab95c3676334946fe71e001a2dae09db420337c7115051b9bf7"
+      "bytes": 20543,
+      "sha256": "2d0d13816b362ab58f8c0f381a40064d18988edbe2cd6900f7096e4e0c26d1a3"
     },
     {
       "path": "website/studio/team/index.html",
-      "bytes": 15545,
-      "sha256": "99f27952359d2fdcf389cdaf8d00332f153f8e204eecbc958abdc1b9ff419db2"
+      "bytes": 16131,
+      "sha256": "4dec35639ce5d7dfa4de973ebd2678c67da450a947e3aff5d4d49cb23a31044e"
     },
     {
       "path": "website/studio/terms/index.html",
-      "bytes": 16728,
-      "sha256": "ad9436435416c242ada385afac20033ce4e83b1995c12e074bf36002a8b908a6"
+      "bytes": 17314,
+      "sha256": "3a46f27b77d5b0448163f3dd7d9ca6025435cbe0d5f79459a812dff2825bb466"
     },
     {
       "path": "website/studio/testimonials/index.html",
-      "bytes": 22070,
-      "sha256": "44c169d0c99131830b88ddd71f2815204554a85e0cc3ee6297d39d0ed91e8bbe"
+      "bytes": 22656,
+      "sha256": "9300c387bbcb2627ab1f77eab8a8ce595f7086023c879ccd7445dea2110d9a67"
     },
     {
       "path": "website/sunny/index.html",
       "bytes": 42690,
-      "sha256": "06ae28d0efbf81265c81d002048bf04e3e65949404d32d8c97cc464b46363ee1"
+      "sha256": "425caae03c66b303a69bb7443f9f901212cc107f4e685cc40b4249ef7781c702"
     },
     {
       "path": "website/team/index.html",
       "bytes": 18016,
-      "sha256": "2acca1a38f42499915096586301ba93a295334d1ca14bea2fb40edb2501f62e7"
+      "sha256": "0fbb36580b32b334f8a34f87d30f4b933469eb460326e4175df80e3e73192e1d"
     },
     {
       "path": "website/terms/index.html",
       "bytes": 12573,
-      "sha256": "5e1243c0da80ec15effc33e9cec6bf35a74497813c57c8da542bd109df6c349e"
+      "sha256": "5a3c38b729c0f7ec5b78213c0cf1ea7599648abad4a2d39dcf010697a48b94b7"
     },
     {
       "path": "website/testimonials/index.html",
       "bytes": 13892,
-      "sha256": "4b16cd618c175dfad300ca4920fa19c730805f57980a5d88f6d1e3d0753ac4c0"
+      "sha256": "be6d7e5cba4669a5ab02bab44ff8fbc72749911cb90ec98ad731bb06a0222969"
     },
     {
       "path": "website/third-party/THREE-LICENSE.txt",

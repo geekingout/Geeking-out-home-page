@@ -1,31 +1,12 @@
 import * as THREE from 'three';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { createWorld } from './world.js';
 import { preloadCharacters } from './characters.js';
 import { preloadRealMaterials, applyRealMaterials } from './real-materials.js';
-import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
-import { slideMove, findPath, ARCADE_NOOK } from './navigation.js';
-import { walkingIntentForKey, canClaimSceneKeys, readWalkAxes, walkStep, joystickAxes, WALK_SPEED } from './walk-controls.js';
+import { slideMove, findPath, zoneAt, ARCADE_NOOK } from './navigation.js';
+import { installLook } from './city/look.js';
+import { createPicture } from './city/picture.js';
+import { walkingIntentForKey, canClaimSceneKeys, readWalkAxes, walkStep, joystickAxes, WALK_SPEED, RUN_SPEED } from './walk-controls.js';
 import { TOUR } from './content.ts';
-import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
-import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
-import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
-import { SMAAPass } from 'three/addons/postprocessing/SMAAPass.js';
-import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-
-// Glass should stay transparent to the depth/normal pass as well as the beauty pass.
-class StoreAmbientOcclusion extends GTAOPass {
-  _overrideVisibility(){
-    super._overrideVisibility();
-    this.scene.traverse(object=>{
-      const materials=Array.isArray(object.material)?object.material:[object.material];
-      if(object.visible&&materials.some(material=>material?.transparent&&(material.opacity<.5||material.depthWrite===false))){
-        object.visible=false;this._visibilityCache.push(object);
-      }
-    });
-  }
-}
-
 export async function mountWalkScene(stage){
   const host=stage.querySelector('.world-canvas');
   const hero=stage.closest('.hero');
@@ -38,7 +19,7 @@ export async function mountWalkScene(stage){
   const input={down:false,id:null,x:0,y:0,startX:0,startY:0,dragged:false,type:''};
   // The phone joystick's analog axes; id is the pointer holding it, null when at rest.
   const stick={forward:0,turn:0,id:null};let resetStick=()=>{stick.forward=stick.turn=0;stick.id=null};
-  let renderer,world,scene,camera,composer,occlusion,antialias,output,citySky;
+  let renderer,world,scene,camera,picture;
   const cleanup=[];
   const on=(el,event,fn,options)=>{el.addEventListener(event,fn,options);cleanup.push(()=>el.removeEventListener(event,fn,options))};
   const suspended=()=>stage.dataset.suspended==='true';
@@ -49,64 +30,49 @@ export async function mountWalkScene(stage){
   const fail=error=>{if(error)console.error('Unable to render the storefront:',error);stage.dataset.failed='true';clearInput()};
   try{
     await Promise.race([document.fonts.ready,new Promise(resolve=>setTimeout(resolve,1000))]);
-    renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+    installLook(); // before any material compiles
+    // Desktops with room for it get the full lens in city/picture.js; phones get the grade alone.
+    const composed=!mobile.matches&&stage.clientWidth>=850&&(navigator.deviceMemory||8)>=6;
+    renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance'});
     renderer.setPixelRatio(Math.min(devicePixelRatio,mobile.matches?1.25:1.5));
     renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-    renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.94;
+    renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.CustomToneMapping;
     const canvas=renderer.domElement;canvas.tabIndex=0;canvas.setAttribute('aria-label','Walk through the store with the keyboard. Up or W moves forward, Down or S moves back, Left or A turns left, Right or D turns right. Enter opens nearby station content. Tab selects controls. Escape opens the menu. Home returns to the entrance.');
     host.append(canvas);
-    scene=new THREE.Scene();scene.background=new THREE.Color('#b5c3ce');scene.fog=new THREE.Fog('#c1c8ce',38,95);
-    camera=new THREE.PerspectiveCamera(mobile.matches?64:54,1,.06,120);
-    if(stage.clientWidth<650){camera.position.set(.1,1.72,7.7);yaw=targetYaw=.015;pitch=targetPitch=.035;}else camera.position.set(2.2,1.72,6.2);
+    scene=new THREE.Scene();
+    camera=new THREE.PerspectiveCamera(mobile.matches?64:54,1,.08,420);
+    if(stage.clientWidth<650){camera.position.set(.1,1.72,7.7);yaw=targetYaw=.015;pitch=targetPitch=.035;}
+    // A wide screen opens down the block: the storefront, Schoolz next door and the avenue in one frame, all clear of the welcome card.
+    else if(stage.clientWidth>=1000){camera.position.set(-6.4,1.72,4.9);yaw=targetYaw=-1.18;pitch=targetPitch=.08;}else camera.position.set(2.2,1.72,6.2);
     camera.rotation.set(pitch,yaw,0,'YXZ');
     const entrancePosition=camera.position.clone(),entranceYaw=yaw,entrancePitch=pitch;
-    const hemisphere=new THREE.HemisphereLight('#e2e5e7','#7e7b78',1.3);scene.add(hemisphere);
-    const sun=new THREE.DirectionalLight('#ffdbad',3.1);sun.position.set(-12,10,18);sun.castShadow=true;sun.shadow.mapSize.set(mobile.matches?1024:2048,mobile.matches?1024:2048);Object.assign(sun.shadow.camera,{left:-25,right:25,top:25,bottom:-25,near:1,far:78});sun.shadow.bias=-.00035;sun.shadow.normalBias=.025;sun.shadow.radius=4;sun.target.position.set(0,0,-4);scene.add(sun,sun.target);
+    picture=createPicture({renderer,scene,camera,low:mobile.matches,composed});
     const indoor=new THREE.PointLight('#ffd79c',65,28,2);indoor.position.set(0,3.3,-8);scene.add(indoor);
     const studio=new THREE.PointLight('#fff0c6',35,15,2);studio.position.set(0,3.4,-18);scene.add(studio);
-    const fill=new THREE.DirectionalLight('#eef0f3',.25);fill.position.set(3,6,8);scene.add(fill);
-    // Day sky: a painted equirectangular gradient (zenith blue to a warm haze
-    // at the horizon) instead of one flat color. The fog matches its horizon,
-    // so the far end of the street dissolves into the sky rather than a gray.
-    const daySky=(()=>{
-      // 2:1 like any equirectangular panorama — the background blur runs it
-      // through PMREM, which renders a thin strip as solid black.
-      const canvas=document.createElement('canvas');canvas.width=512;canvas.height=256;
-      const context=canvas.getContext('2d'),gradient=context.createLinearGradient(0,0,0,256);
-      gradient.addColorStop(0,'#5f93cc');gradient.addColorStop(.3,'#8fb6dc');gradient.addColorStop(.46,'#cfdbe2');
-      gradient.addColorStop(.5,'#e4ddce');gradient.addColorStop(.58,'#cfc7b8');gradient.addColorStop(1,'#a69f92');
-      context.fillStyle=gradient;context.fillRect(0,0,512,256);
-      const texture=new THREE.CanvasTexture(canvas);texture.mapping=THREE.EquirectangularReflectionMapping;texture.colorSpace=THREE.SRGBColorSpace;
-      return texture;
-    })();
+    // A phone gets no extra lamp for Schoolz: the back room's, which can't be seen from next door, goes with the visitor.
+    let lampNextDoor=false;
+    const lampFor=nextDoor=>{if(!mobile.matches)return;lampNextDoor=nextDoor;if(nextDoor){studio.color.set('#fff8ee');studio.position.set(12.3,3.2,-6.4);studio.intensity=15}else{studio.color.set('#fff0c6');studio.position.set(0,3.4,-18);studio.intensity=document.documentElement.dataset.siteTheme!=='dark'?22:34}};
+    // Day or dark: the sky, the sun and the lamps change at once; the light they throw into
+    // the street and the shops is captured again as soon as the new sky has arrived.
+    let relightQueued=0;
+    const relight=()=>{if(disposed||relightQueued)return;relightQueued=requestAnimationFrame(()=>{relightQueued=0;if(disposed)return;picture.relight();needsFrame=true})};
+    const arrived=()=>{if(disposed)return;picture.admit();needsFrame=true;relight()};
     const applyTheme=()=>{
       const day=document.documentElement.dataset.siteTheme!=='dark';
       stage.dataset.lighting=day?'day':'dark';
-      renderer.toneMappingExposure=day?1.02:.94;
-      scene.background=day?daySky:(citySky||new THREE.Color('#74767b'));
-      scene.backgroundBlurriness=.09;scene.backgroundIntensity=day?.95:.65;
-      scene.environmentIntensity=day?.92:.6;
-      scene.fog.color.set(day?'#d6d6cf':'#8a8c91');
-      hemisphere.color.set(day?'#dce2e7':'#ffe9cf');hemisphere.groundColor.set(day?'#99938c':'#7d7976');hemisphere.intensity=day?1.4:.35;
-      sun.color.set(day?'#f5e5bf':'#ffdbad');sun.intensity=day?2.5:3.1;
-      sun.position.set(day?-8:-12,day?17:10,18);
-      fill.intensity=day?.7:.25;indoor.intensity=day?28:65;studio.intensity=day?16:35;
-      needsFrame=true;
+      indoor.intensity=day?38:62;studio.intensity=day?22:34;lampFor(lampNextDoor);
+      world?.setNight(day?0:1);needsFrame=true;
+      return picture.setTheme(day).then(relight);
     };
-    on(document,'site-theme-change',applyTheme);applyTheme();
     // Draw the actual world immediately. Textured people, surfaces and city
     // lighting arrive progressively; there is no image standing in for 3D.
-    const progressiveLoads=[];progressiveLoads.push(preloadCharacters().then(()=>{needsFrame=true}).catch(error=>console.warn('Some store characters could not load.',error)));
-    progressiveLoads.push(preloadRealMaterials().then(()=>{if(!disposed){stage.dataset.materials=String(applyRealMaterials(scene));needsFrame=true}}).catch(error=>console.warn('Some store surface maps could not load.',error)));
-    const pmrem=new THREE.PMREMGenerator(renderer),room=new RoomEnvironment();
-    scene.environment=pmrem.fromScene(room,.04).texture;room.dispose();
-    progressiveLoads.push(new HDRLoader().loadAsync('/pbr/urban-courtyard-512.hdr').then(city=>{
-      if(disposed){city.dispose();return}
-      city.mapping=THREE.EquirectangularReflectionMapping;citySky=city;
-      scene.environment?.dispose();scene.environment=pmrem.fromEquirectangular(city).texture;
-      scene.environmentRotation.y=.5;scene.backgroundRotation.y=.5;applyTheme();
-    }).catch(()=>{}).finally(()=>pmrem.dispose()));
+    const progressiveLoads=[];progressiveLoads.push(preloadCharacters().then(arrived).catch(error=>console.warn('Some store characters could not load.',error)));
+    progressiveLoads.push(preloadRealMaterials().then(()=>{if(!disposed){stage.dataset.materials=String(applyRealMaterials(scene));arrived()}}).catch(error=>console.warn('Some store surface maps could not load.',error)));
     world=createWorld(scene);
+    for(const load of world.loads)progressiveLoads.push(load.then(arrived).catch(error=>console.warn('Some of the street could not load.',error)));
+    // Materials inside a shop are lit by that shop, not by the sky.
+    picture.interiors.push(...world.rooms);picture.enterRoom=room=>lampFor(room?room.name==='schoolz':camera.position.x>6.6);
+    on(document,'site-theme-change',applyTheme);progressiveLoads.push(applyTheme());
     const stationNav=stage.querySelector('.world-station-links');
     const stationCue=stage.querySelector('.world-station-cue');
     const stationCueLabel=stationCue?.querySelector('span');
@@ -147,14 +113,14 @@ export async function mountWalkScene(stage){
       if(guideBubbleTop!==top){guideBubble.style.top=top;guideBubbleTop=top}
     }
     function updateStationLinks(){
-      const inside=camera.position.z<.8;let closest=null,closestDistance=Infinity;
+      const zone=zoneAt(camera.position.x,camera.position.z),inside=zone==='store'||zone==='studio';let closest=null,closestDistance=Infinity;
       camera.updateMatrixWorld();
       updateGuideBubble(inside);
       for(const station of stations){
         const point=station.anchor.clone().project(camera);
         const range=camera.position.distanceTo(station.anchor);
         const distance=Math.hypot(camera.position.x-station.position.x,camera.position.z-station.position.z);
-        const accessible=inside||station.outside===true;
+        const accessible=station.zone?station.zone===zone||station.outside===true:inside||station.outside===true;
         // Screen-height arcade pills stay reachable when the cabinet fills the
         // view; the old overhead marker disappeared above a close visitor.
         const inFrame=station.arcadeGame?Math.abs(point.x)<1.15:Math.abs(point.x)<.84&&point.y>-.72&&point.y<.82;
@@ -191,20 +157,14 @@ export async function mountWalkScene(stage){
       }
     }
 
-    const AO_BLEND=.72;let aoBlend=AO_BLEND;
-    if(!mobile.matches&&stage.clientWidth>=850&&(navigator.deviceMemory||8)>=6){
-      composer=new EffectComposer(renderer);composer.addPass(new RenderPass(scene,camera));
-      occlusion=new StoreAmbientOcclusion(scene,camera,1,1);occlusion.blendIntensity=AO_BLEND;occlusion.updateGtaoMaterial({radius:.38,thickness:.8,distanceExponent:1.6,samples:8});occlusion.updatePdMaterial({radius:5,samples:8});composer.addPass(occlusion);
-      antialias=new SMAAPass();composer.addPass(antialias);output=new OutputPass();composer.addPass(output);
-    }
     // Lens: baseFov follows the layout; zoom narrows it for the push-in before a panel opens.
     let baseFov=54,zoom=1,focusAnim=null;
     // Adaptive quality: a machine that can't hold ~40fps steps its resolution down in
-    // quarter steps toward 1x, then drops ambient occlusion — a slightly softer image
+    // quarter steps toward 1x, then drops the wet road's reflection and ambient occlusion — a slightly softer image
     // instead of a store that lags. Only ever down, never back up, so it can't oscillate.
     // It is judged on the median frame of each second, so texture uploads and model arrivals
     // (single long frames) don't count, and only once the progressive loads have settled.
-    let pixelRatio=renderer.getPixelRatio(),aoOff=false,perfStart=0,perfLast=0,perfSlow=0,loadsSettled=false;
+    let pixelRatio=renderer.getPixelRatio(),perfStart=0,perfLast=0,perfSlow=0,loadsSettled=false;
     const perfFrames=[];
     stage.dataset.pixelRatio=String(pixelRatio);
     Promise.allSettled(progressiveLoads).then(()=>setTimeout(()=>{loadsSettled=true},2500));
@@ -214,10 +174,11 @@ export async function mountWalkScene(stage){
       perfFrames.push(time-perfLast);perfLast=time;if(time-perfStart<1000)return;
       perfFrames.sort((a,b)=>a-b);const median=perfFrames[perfFrames.length>>1];perfStart=time;perfFrames.length=0;
       perfSlow=median>25?perfSlow+1:0;if(perfSlow<2)return;perfSlow=0;
-      if(pixelRatio>1){pixelRatio=Math.max(1,pixelRatio-.25);renderer.setPixelRatio(pixelRatio);composer?.setPixelRatio(pixelRatio);resize();stage.dataset.pixelRatio=String(pixelRatio)}
-      else if(occlusion&&!aoOff){aoOff=true;stage.dataset.occlusion='off'}
+      if(pixelRatio>1){pixelRatio=Math.max(1,pixelRatio-.25);renderer.setPixelRatio(pixelRatio);picture.composer?.setPixelRatio(pixelRatio);resize();stage.dataset.pixelRatio=String(pixelRatio)}
+      else if(picture.quality.mirror&&stage.dataset.lighting==='dark'){picture.quality.dropMirror();stage.dataset.mirror='off'}
+      else if(picture.occlusion&&!picture.quality.aoOff){picture.quality.aoOff=true;stage.dataset.occlusion='off'}
     }
-    const resize=()=>{const {width,height}=stage.getBoundingClientRect();if(!width||!height)return;renderer.setSize(width,height);camera.aspect=width/height;baseFov=width<650?64:54;camera.fov=baseFov*zoom;camera.updateProjectionMatrix();if(composer){composer.setSize(width,height);occlusion.setSize(Math.ceil(width*.8),Math.ceil(height*.8));occlusion.enabled=width>=850;}needsFrame=true;};
+    const resize=()=>{const {width,height}=stage.getBoundingClientRect();if(!width||!height)return;renderer.setSize(width,height);camera.aspect=width/height;baseFov=width<650?64:54;camera.fov=baseFov*zoom;camera.updateProjectionMatrix();picture.resize(width,height);needsFrame=true;};
     const ro=new ResizeObserver(resize);ro.observe(stage);cleanup.push(()=>ro.disconnect());resize();
     const observer=new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;if(!visible)clearInput();lastTime=0},{threshold:.03});observer.observe(stage);cleanup.push(()=>observer.disconnect());
     const focus=()=>{if(suspended())return;keyboardReleased=false;canvas.focus({preventScroll:true})};
@@ -261,6 +222,7 @@ export async function mountWalkScene(stage){
     const openTargetAt=(clientX,clientY)=>{
       const target=targetAt(clientX,clientY);if(!target)return walkToPoint(clientX,clientY);
       clearInput();
+      if(/^https?:/.test(target.href)){window.open(target.href,'_blank','noopener,noreferrer');return}
       const navigation=new CustomEvent('world-navigate',{detail:{path:target.href},cancelable:true});
       if(document.dispatchEvent(navigation))window.location.assign(target.href);
     };
@@ -318,7 +280,7 @@ export async function mountWalkScene(stage){
         pitch=targetPitch=pitch+ease(face.pitch-pitch,dt,4,1.2);
         if(approach||Math.abs(moveErr)<1.1){
           const speed=WALK_SPEED*(auto.tour?1.35:1.15)*Math.min(1,remaining/1.2+.25),k=Math.min(dist,speed*dt)/dist;
-          const moved=slideMove(camera.position,dx*k,dz*k);
+          const moved=slideMove(camera.position,dx*k,dz*k,world.city.traffic);
           if(Math.hypot(moved.x-camera.position.x,moved.z-camera.position.z)<1e-4){auto.stuck+=dt;if(auto.stuck>.7)cancelAuto()}else auto.stuck=0;
           camera.position.x=moved.x;camera.position.z=moved.z;
         }
@@ -339,6 +301,7 @@ export async function mountWalkScene(stage){
       desk:{at:{x:.15,z:-10.7},look:{x:-.2,y:1.45,z:-14}},
       arcade:{at:{x:ARCADE_NOOK.standingX,z:ARCADE_NOOK.standingZ},look:{x:(ARCADE_NOOK.cabinetXs[0]+ARCADE_NOOK.cabinetXs[1])/2,y:1.35,z:ARCADE_NOOK.z}},
       studio:{at:{x:-1.6,z:-16.9},look:{x:3.8,y:1.7,z:-19.7}},
+      schoolz:{at:{x:12.3,z:-4.9},look:{x:12.3,y:1.75,z:-12}},
     };
     const tourEsc=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     const tour={active:false,index:0};
@@ -352,7 +315,7 @@ export async function mountWalkScene(stage){
       const stop=TOUR[index],place=tourPlaces[stop.id];tour.index=index;
       q('.world-tour-step').textContent=`Stop ${index+1} of ${TOUR.length}`;
       q('.world-tour-title').textContent=stop.title;q('.world-tour-line').textContent=stop.line;
-      const open=q('.world-tour-open');open.hidden=!stop.href;if(stop.href){open.href=stop.href;open.innerHTML=`${tourEsc(stop.cta)} <span aria-hidden="true">↗</span>`}
+      const open=q('.world-tour-open');open.hidden=!stop.href;if(/^https?:/.test(stop.href)){open.target='_blank';open.rel='noopener noreferrer'}else{open.removeAttribute('target');open.removeAttribute('rel')}if(stop.href){open.href=stop.href;open.innerHTML=`${tourEsc(stop.cta)} <span aria-hidden="true">↗</span>`}
       q('.world-tour-back').disabled=index===0;
       q('.world-tour-next').innerHTML=index===TOUR.length-1?'Finish':'Next stop <span aria-hidden="true">→</span>';
       if(focusTitle)q('.world-tour-title').focus({preventScroll:true});
@@ -370,7 +333,7 @@ export async function mountWalkScene(stage){
       const detail=event.detail||{};
       if(suspended()||!visible||document.hidden||reduced.matches||stage.dataset.failed==='true'||stage.dataset.rendered!=='true')return;
       cancelAuto();clearInput();
-      const inside=camera.position.z<.8;let target=null,best=Infinity;
+      const zone=zoneAt(camera.position.x,camera.position.z),inside=zone==='store'||zone==='studio';let target=null,best=Infinity;
       for(const id of panelStations[detail.key]||[]){
         const station=stations.find(candidate=>candidate.id===id);if(!station)continue;
         const range=camera.position.distanceTo(station.anchor);
@@ -392,7 +355,7 @@ export async function mountWalkScene(stage){
     on(q('.world-tour-back'),'click',()=>{if(tour.index>0)showStop(tour.index-1)});
     on(q('.world-tour-next'),'click',()=>{if(tour.index<TOUR.length-1)showStop(tour.index+1);else{endTour();focus()}});
     on(tourCard,'keydown',event=>{if(event.key==='Escape'){event.stopPropagation();endTour();focus()}});
-    on(q('.world-tour-open'),'click',event=>{const href=q('.world-tour-open').getAttribute('href');const navigation=new CustomEvent('world-navigate',{detail:{path:href},cancelable:true});if(!document.dispatchEvent(navigation))event.preventDefault()});
+    on(q('.world-tour-open'),'click',event=>{const href=q('.world-tour-open').getAttribute('href');if(/^https?:/.test(href))return;const navigation=new CustomEvent('world-navigate',{detail:{path:href},cancelable:true});if(!document.dispatchEvent(navigation))event.preventDefault()});
     if(new URLSearchParams(location.search).get('tour')==='1')setTimeout(startTour,600);
     // The welcome card asks for the tour before the first frame may have drawn; it starts once there is a picture.
     let tourQueued=false;
@@ -415,6 +378,7 @@ export async function mountWalkScene(stage){
     });on(canvas,'pointercancel',clearInput);
     on(canvas,'pointerleave',()=>{if(!input.down)canvas.style.cursor=''});
     on(canvas,'lostpointercapture',event=>{pointerCaptures.delete(event.pointerId);if(input.id===event.pointerId){input.down=false;input.id=null}});
+    let running=false;const readShift=event=>{running=event.shiftKey};on(document,'keydown',readShift);on(document,'keyup',readShift);on(window,'blur',()=>{running=false});
     on(document,'keydown',event=>{
       if(suspended())return;
       if(event.key==='Tab'||event.key==='Escape'){
@@ -478,19 +442,9 @@ export async function mountWalkScene(stage){
       const dt=paused?0:lastTime?Math.min((time-lastTime)/1000,.1):1/60;lastTime=paused?0:time;lastDraw=time;
       const axes=paused?{forward:0,turn:0}:readWalkAxes(keys,moves,stick);
       const beforeX=camera.position.x,beforeZ=camera.position.z;
-      // Ambient occlusion is the costliest pass, and its noise shimmers on a moving
-      // camera: it fades out while the view moves (keys, touch pad, tap-to-walk, the
-      // tour, the push-in) and back in once it settles, rather than popping.
-      if(occlusion){
-        const aoTarget=stage.clientWidth>=850&&!moving&&!aoOff?AO_BLEND:0;
-        aoBlend+=(aoTarget-aoBlend)*Math.min(1,(dt||1/60)*(aoTarget?3:10));
-        if(Math.abs(aoTarget-aoBlend)<.005)aoBlend=aoTarget;
-        occlusion.blendIntensity=aoBlend;occlusion.enabled=aoBlend>.005;
-        if(aoBlend!==aoTarget)needsFrame=true;
-      }
-      const step=walkStep(axes,yaw,dt);
+      const step=walkStep(axes,yaw,dt,running&&axes.forward>0?RUN_SPEED:WALK_SPEED);
       yaw=targetYaw=step.yaw;
-      if(step.dx||step.dz){const next=slideMove(camera.position,step.dx,step.dz);camera.position.x=next.x;camera.position.z=next.z}
+      if(step.dx||step.dz){const next=slideMove(camera.position,step.dx,step.dz,world.city.traffic);camera.position.x=next.x;camera.position.z=next.z}
       if(!paused&&!axes.forward&&!axes.turn&&(auto.path.length||auto.look))followAuto(dt);
       if(focusAnim){
         const t=Math.min(1,(performance.now()-focusAnim.start)/focusAnim.dur),e=t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
@@ -502,17 +456,23 @@ export async function mountWalkScene(stage){
       }
       pitch=targetPitch;camera.rotation.set(pitch,yaw,0,'YXZ');
       if(marker.visible)marker.scale.setScalar(1+Math.sin(time*.006)*.08);
-      stride+=Math.hypot(camera.position.x-beforeX,camera.position.z-beforeZ);if(stride>.66){stride=0;sfx('step')}
-      const nowInside=camera.position.z<.8;if(nowInside!==wasInside){if(nowInside)sfx('chime');wasInside=nowInside}
+      stride+=Math.hypot(camera.position.x-beforeX,camera.position.z-beforeZ);if(stride>(running?.95:.66)){stride=0;sfx('step')}
+      const area=zoneAt(camera.position.x,camera.position.z),nowInside=area!=='sidewalk';if(nowInside!==wasInside){if(nowInside)sfx('chime');wasInside=nowInside}
       updateStationLinks();
-      if(!paused&&!reduced.matches)worldTime+=dt;world.update(worldTime,paused||reduced.matches,camera.position);if(composer)composer.render(dt);else renderer.render(scene,camera);
-      needsFrame=false;
-      if(stage.dataset.rendered!=='true'){stage.dataset.rendered='true';if(tourQueued){tourQueued=false;setTimeout(startTour,400)}}
-      const area=camera.position.z>0?'sidewalk':camera.position.z<-15.5?'studio':'store';if(stage.dataset.area!==area){stage.dataset.area=area;document.dispatchEvent(new CustomEvent('store-area',{detail:{area}}))}
+      if(!paused&&!reduced.matches)worldTime+=dt;world.update(worldTime,paused||reduced.matches,camera.position,camera);
+      if(mobile.matches&&lampNextDoor!==camera.position.x>6.6)lampFor(!lampNextDoor);
+      picture.adapt=area==='store'||area==='studio'?1.26:1;needsFrame=picture.render(dt,moving);
+      if(stage.dataset.rendered!=='true'&&picture.presentable){stage.dataset.rendered='true';if(tourQueued){tourQueued=false;setTimeout(startTour,400)}}
+      if(stage.dataset.area!==area){stage.dataset.area=area;document.dispatchEvent(new CustomEvent('store-area',{detail:{area}}))}
     }
-    let stride=0,wasInside=camera.position.z<.8;
+    // Development only (Vite drops it from the build): photograph a pose, read the cost of a frame.
+    if(import.meta.env.DEV)window.__studio={THREE,scene,camera,renderer,world,picture,
+      pose(x,z,nextYaw,nextPitch=0,y=1.72){camera.position.set(x,y,z);yaw=targetYaw=nextYaw;pitch=targetPitch=nextPitch;needsFrame=true},
+      stats(){const auto=renderer.info.autoReset;renderer.info.autoReset=false;renderer.info.reset();const start=performance.now();for(let i=0;i<10;i++)picture.render(.016,false);const pixel=new Uint8Array(4),gl=renderer.getContext();gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,pixel);const ms=(performance.now()-start)/10;const {calls,triangles}=renderer.info.render;renderer.info.autoReset=auto;return {ms:+ms.toFixed(2),calls:Math.round(calls/10),triangles:Math.round(triangles/10),textures:renderer.info.memory.textures,geometries:renderer.info.memory.geometries}}};
+    let stride=0,wasInside=zoneAt(camera.position.x,camera.position.z)!=='sidewalk';
+    picture.admit();
     frame=requestAnimationFrame(render);
-    const dispose=()=>{if(disposed)return;disposed=true;cancelAnimationFrame(frame);clearInput();cleanup.forEach(fn=>fn());scene.traverse(object=>{object.geometry?.dispose();const materials=Array.isArray(object.material)?object.material:[object.material];for(const material of materials){if(!material)continue;for(const value of Object.values(material))if(value?.isTexture)value.dispose();material.dispose()}});scene.environment?.dispose();citySky?.dispose();occlusion?.dispose();antialias?.dispose();output?.dispose();composer?.dispose();renderer.dispose()};
+    const dispose=()=>{if(disposed)return;disposed=true;cancelAnimationFrame(frame);clearInput();cleanup.forEach(fn=>fn());scene.traverse(object=>{object.geometry?.dispose();const materials=Array.isArray(object.material)?object.material:[object.material];for(const material of materials){if(!material)continue;for(const value of Object.values(material))if(value?.isTexture)value.dispose();material.dispose()}});picture?.dispose();renderer.dispose()};
     on(window,'pagehide',event=>{clearInput();if(!event.persisted)dispose()});
     return dispose;
   }catch(error){disposed=true;renderer?.dispose();fail(error)}
