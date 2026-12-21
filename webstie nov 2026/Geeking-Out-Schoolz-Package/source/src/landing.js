@@ -6,6 +6,7 @@
 import { PRODUCTS } from './content.ts';
 import { e, pad, newTab, mark, icon, siteHeader, siteFooter, ctaBand, guideLauncher, PARTNER } from './web-chrome.js';
 import { SERVICE_ROUTES } from './routes.ts';
+import { serviceMotion } from './service-motion.js';
 
 const siteOf = name => PRODUCTS.find(p => p.name === name)?.links[0]?.href || '/products/';
 
@@ -45,7 +46,15 @@ const touch = `<div class="lp-touch" data-touch><div class="lp-touch-stage"><div
 // page on this site since 2026-12-14; it linked to schoolz.me/sunny, written for schools.
 const SUNNY_URL = '/sunny/';
 const sun = (size = 22) => `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2" fill="currentColor"></circle><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"></path></svg>`;
-const sunnyChat = `<div class="lp-sunny-chat" role="img" aria-label="Example: someone asks Sunny to announce holiday hours and add the closing to the calendar, and Sunny prepares both changes for approval"><div class="lp-bubble lp-bubble--you">Post our holiday hours on the homepage and add the closing to the calendar.</div><div class="lp-bubble lp-bubble--sunny"><span class="lp-sunny-name">${sun(16)}Sunny</span><p>Ready when you are. Here’s what I’ll change:</p><ul><li><b>Homepage alert</b>Holiday hours: closed Thursday, Dec 25</li><li><b>Calendar</b>Closed · Thursday, Dec 25</li></ul><div class="lp-sunny-actions"><span class="is-primary">Approve &amp; publish</span><span>Edit</span></div></div></div>`;
+// The home page's agents band (2026-12-21, Victor: "on the home page instead of just sunny
+// let add all of them or a general agent section there"): the three agents of the case
+// study at /products/agents/ (four since Lucia joined, 2026-12-21), in the band Sunny had. The facts are that page's.
+const AGENTS = [
+  ['Olivia', 'Live', 'Our accounts representative and this website’s guide. Client email lands as a task on the right account, and her emails to clients are drafts a person approves.', '/concierge/', 'Ask Olivia'],
+  ['Lucia', 'Live', 'Our project manager, inside the team. She reads every task board, writes the week’s briefing, and files new work from a sentence.', '', ''],
+  ['Sunny', 'Live', 'The AI web developer in the CMS behind the sites we build. Say what changed, check the cards, and publish when you approve.', SUNNY_URL, 'Meet Sunny'],
+  ['Website assistant', 'Live', 'On our clients’ websites, starting with Schoolz: short answers drawn only from what the site has published.', '', ''],
+];
 
 // The design's names for the six services, each opening its own page (2026-12-13; until
 // then each opened its entry on /services/).
@@ -78,9 +87,11 @@ ${touch}
 <ul class="lp-rows">${SERVICES.map(([name, tag], i) => `<li><a href="${serviceHref(tag)}"><span class="lp-num">${pad(i + 1)}</span><span class="lp-row-name">${e(name)}</span>${icon.out(20, '#A83A08')}</a></li>`).join('')}</ul>
 </div></div></section>
 
-<section class="lp-section" id="sunny" aria-labelledby="lp-sunny-title"><div class="lp-wrap"><div class="lp-sunny">
-<div class="lp-sunny-copy"><span class="lp-label">${sun(16)}Built into every site we build</span><h2 id="lp-sunny-title">Meet Sunny<span>.</span></h2><p>Sunny is the AI web developer inside the CMS behind our sites. Type or say what changed, and Sunny updates your news, events, alerts, photos and menus, then publishes when you approve.</p><p>It started with Schoolz. It isn’t just for schools: Sunny comes with every site we build.</p><a class="lp-more" href="${SUNNY_URL}">Meet Sunny${icon.out()}</a></div>
-${sunnyChat}
+<section class="lp-section" id="agents" aria-labelledby="lp-agents-title"><div class="lp-wrap"><div class="lp-sunny lp-agents">
+<div class="lp-sunny-copy"><span class="lp-label">${sun(16)}Built in-house</span><h2 id="lp-agents-title">Meet our agents<span>.</span></h2><p>AI agents that work beside our team, and each one knows where its job ends and a person’s begins.</p>
+<ul class="lp-agent-list">${AGENTS.map(([name, status, line, href, label]) => `<li><div class="lp-agent-head"><strong>${e(name)}</strong><span class="lp-agent-status${status === 'Live' ? ' is-live' : ''}">${e(status)}</span></div><p>${e(line)}</p>${href ? `<a href="${href}">${e(label)}${icon.right}</a>` : ''}</li>`).join('')}</ul>
+<a class="lp-more" href="/products/agents/">How we built them${icon.out()}</a></div>
+<div class="lp-agents-art">${serviceMotion('trio', 'Four agent cards. Olivia files an email on the right account. Sunny drafts an alert and an event as cards, and a person applies them. The website assistant answers from the site’s own pages. Lucia flags overdue work in her briefing.')}</div>
 </div></div></section>
 
 <section class="lp-section" id="process" aria-labelledby="lp-process-title"><div class="lp-wrap">

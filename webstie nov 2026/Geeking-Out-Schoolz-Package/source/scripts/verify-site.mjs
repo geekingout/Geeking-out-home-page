@@ -66,6 +66,9 @@ const pages={services:clean(read('services/index.html')),products:clean(read('pr
 {
   const file='sunny/index.html',html=read(file),text=clean(html);
   assert.ok(read('index.html').includes('href="/sunny/"'),'Homepage: Meet Sunny opens /sunny/');
+  assert.ok(read('index.html').includes('<a href="/products/agents/">Agents</a>'),'Main menu: Agents');
+  assert.ok(read('products/agents/index.html').includes('<a href="/products/agents/" aria-current="page">Agents</a>'),'Main menu: Agents is current on its page');
+  { const home=read('index.html'); assert.ok(home.includes('aria-labelledby="lp-agents-title"')&&home.includes('href="/products/agents/"')&&home.includes('href="/concierge/"'),'Homepage: the agents band names all three and opens their case study'); }
   assert.ok(read('services/ai-agents-automation/index.html').includes('href="/sunny/"'),'Agents page: Meet Sunny opens /sunny/');
   for(const page of PAGES){const f=page.path==='/'?'index.html':`${page.path.slice(1)}/index.html`;assert.ok(!read(f).includes('schoolz.me/sunny'),`${f}: Sunny links stay on this site`)}
   assert.ok(!fs.existsSync(path.join(dist,'studio',file)),`${file}: no studio copy`);
@@ -85,8 +88,11 @@ const pages={services:clean(read('services/index.html')),products:clean(read('pr
 // and each page carries a breadcrumb, the product's own links and structured data.
 {
   const hub=read('products/index.html');
-  assert.equal(CASE_ROUTES.length,content.PRODUCTS.length,'A case study for every product');
-  for(const product of content.PRODUCTS){
+  // Plus one that is no product card: our own agents (2026-12-21), after the eight.
+  const extra=CASE_ROUTES.filter(r=>!content.PRODUCTS.some(p=>p.name===r.name));
+  assert.deepEqual(extra.map(r=>r.name),['AGENTS'],'A case study for every product, plus the agents');
+  const agentsCard={name:'AGENTS',links:[{href:'/concierge/'},{href:'/sunny/'}]};
+  for(const product of [...content.PRODUCTS,agentsCard]){
     const route=CASE_ROUTES.find(r=>r.name===product.name);
     assert.ok(route,`${product.name}: a case study route`);
     const href=`/products/${route.slug}/`,file=`products/${route.slug}/index.html`,html=read(file);
@@ -100,6 +106,15 @@ const pages={services:clean(read('services/index.html')),products:clean(read('pr
     assert.ok(['WebPage','SoftwareApplication','BreadcrumbList'].every(t=>graph.some(n=>n['@type']===t)),`${file}: WebPage, SoftwareApplication and BreadcrumbList data`);
     assert.ok(route.doc.length<=66&&route.desc.length<=175,`${route.slug}: title ${route.doc.length} and description ${route.desc.length} fit search results`);
   }
+  // The agents page: a profile per agent, all four live (2026-12-21).
+  const agents=read('products/agents/index.html'),agentsText=agents.replace(/<[^>]+>/g,' ');
+  for(const name of ['Olivia','Lucia','Sunny','Website assistant'])assert.ok(agents.includes(`>${name}</h3>`),`agents: a profile for ${name}`);
+  assert.ok(!/in development|being built|What it will do/i.test(agentsText),'agents: all four read as live');
+  assert.ok(agents.includes('class="sm"')&&agents.includes('role="img"'),'agents: the hero art, described');
+  assert.ok(hub.includes('aria-labelledby="pg-agents-title"'),'Products page: the agents in a band of their own');
+  // It describes the engineering, never the business (Victor, 2026-12-21): no mailbox,
+  // internal tool, price or account detail.
+  for(const bad of [/olivia@/i,/olivia\+/i,/schoolz-hq/i,/web\.app/i,/\$\d/,/invoice #/i,/firestore/i,/api key/i,/portal/i])assert.ok(!bad.test(agentsText),`agents: says nothing matching ${bad}`);
 }
 for(const product of content.PRODUCTS){assert.ok(pages.products.includes(product.name),product.name);assert.ok(pages.products.includes(clean(product.desc)),`Full product copy: ${product.name}`)}
 for(const member of content.TEAM)assert.ok(pages.team.includes(member.name)&&pages.team.includes(member.role),member.name);

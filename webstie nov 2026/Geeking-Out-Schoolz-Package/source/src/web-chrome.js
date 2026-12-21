@@ -33,6 +33,8 @@ export const MAIN_NAV = [
   ['home', '/', 'Home'],
   ['services', '/services/', 'Services'],
   ['products', '/products/', 'Products'],
+  // Victor, 2026-12-21: "add the agents page to the main menu".
+  ['case-agents', '/products/agents/', 'Agents'],
   ['about', '/about/', 'About'],
   ['team', '/team/', 'Team'],
   ['process', '/process/', 'Process'],

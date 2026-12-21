@@ -1,7 +1,7 @@
 {
   "/": {
-    "hash": "b27089ca45711766",
-    "lastmod": "2026-12-14"
+    "hash": "6c31482d1b9c84ff",
+    "lastmod": "2026-12-21"
   },
   "/about/": {
     "hash": "3a0b808368581555",
@@ -36,40 +36,44 @@
     "lastmod": "2026-12-09"
   },
   "/products/": {
-    "hash": "815d9a1987ef9fa9",
-    "lastmod": "2026-12-14"
+    "hash": "b009cad4e107bc75",
+    "lastmod": "2026-12-21"
+  },
+  "/products/agents/": {
+    "hash": "ec2f54c4f4258253",
+    "lastmod": "2026-12-21"
   },
   "/products/cafecito/": {
-    "hash": "fde7cf19be18514e",
-    "lastmod": "2026-12-14"
+    "hash": "e8b6fdf167172261",
+    "lastmod": "2026-12-21"
   },
   "/products/dog-kitchen/": {
-    "hash": "ce6b32979a18e17f",
-    "lastmod": "2026-12-14"
+    "hash": "2cd28a396d76a2b0",
+    "lastmod": "2026-12-21"
   },
   "/products/kabonzo/": {
-    "hash": "2287ed37da7bc924",
-    "lastmod": "2026-12-14"
+    "hash": "848f581217c3b4a7",
+    "lastmod": "2026-12-21"
   },
   "/products/loomino/": {
-    "hash": "70be09cb184eaf26",
-    "lastmod": "2026-12-14"
+    "hash": "7502a9aec56b7cde",
+    "lastmod": "2026-12-21"
   },
   "/products/mumu/": {
-    "hash": "9ce5a667f8e8c206",
-    "lastmod": "2026-12-14"
+    "hash": "70d33edb6aa2b85d",
+    "lastmod": "2026-12-21"
   },
   "/products/schoolz/": {
-    "hash": "f25d640506864ecd",
-    "lastmod": "2026-12-14"
+    "hash": "f7ca42621362f9d2",
+    "lastmod": "2026-12-21"
   },
   "/products/staffy/": {
-    "hash": "fecdeb98a439795a",
-    "lastmod": "2026-12-14"
+    "hash": "2e1313bfc0b9b96f",
+    "lastmod": "2026-12-21"
   },
   "/products/uesdad/": {
-    "hash": "0ad69d44833aaf1a",
-    "lastmod": "2026-12-14"
+    "hash": "7209d30c2ebbe0e6",
+    "lastmod": "2026-12-21"
   },
   "/services/": {
     "hash": "ebe292bf23e2d48b",
@@ -108,8 +112,8 @@
     "lastmod": "2026-12-14"
   },
   "/team/": {
-    "hash": "6c3794fc1334b111",
-    "lastmod": "2026-12-09"
+    "hash": "4c5be3568c81cbce",
+    "lastmod": "2026-12-21"
   },
   "/testimonials/": {
     "hash": "666630c1fbfc744f",

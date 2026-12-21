@@ -89,3 +89,11 @@ test('a question that names a service links that service\'s page, a general one 
     const links=linksFor(text);assert.ok(links.length<=3);assert.ok(links.filter(link=>link.href.startsWith('/services/')).length<=2);
   }
 });
+
+test('questions about Olivia, Sunny or our agents link the agents case study',async()=>{
+  const {linksFor}=await import('../src/concierge-links.js');
+  for(const q of ['Are you an AI?','Who is Olivia?','What agents do you run yourselves?'])assert.equal(linksFor(q)[0].href,'/products/agents/',q);
+  const sunny=linksFor('What can Sunny do?').map(l=>l.href);
+  assert.deepEqual(sunny.slice(0,2),['/products/agents/','/sunny/']);
+  assert.ok(!linksFor('Tell me about Mumu').some(l=>l.href==='/products/agents/'));
+});

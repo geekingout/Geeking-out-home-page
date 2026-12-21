@@ -12,6 +12,7 @@ import { sunnyHead, sunnyPage } from './sunny-page.js';
 import { educationHead, educationPage } from './education-page.js';
 import { CASE_STUDIES, caseHead, casePage, casePath } from './case-study-pages.js';
 import { SITE_ORIGIN } from './routes.ts';
+import { serviceMotion } from './service-motion.js';
 
 const external = (href, label, cls = '') => `<a${cls ? ` class="${cls}"` : ''} href="${e(href)}" target="_blank" rel="noopener noreferrer">${label}${newTab}</a>`;
 const more = (href, label) => `<a class="lp-more" href="${href}">${label}${icon.out()}</a>`;
@@ -31,13 +32,22 @@ function productArt(p, i) {
 // "Case study" sits right after the product's own site (2026-12-14): an internal link,
 // so it is the filled chip and carries no new-tab arrow.
 function productLinks(p) {
-  const chips = p.links.map(link => external(link.href, `${e(link.label)}${icon.out(14)}`, 'pg-chip'));
+  const chips = p.links.map(link => (link.internal ? `<a class="pg-chip" href="${e(link.href)}">${e(link.label)}${icon.right}</a>` : external(link.href, `${e(link.label)}${icon.out(14)}`, 'pg-chip')));
   const path = casePath(p.name);
   if (path) chips.splice(1, 0, `<a class="pg-chip pg-chip--solid" href="${path}">Case study<span class="lp-sr">: ${e(p.name)}</span>${icon.right}</a>`);
   return chips.join('');
 }
 function products() {
-  return `<section class="lp-section" aria-label="Our products"><div class="lp-wrap"><div class="pg-products">${PRODUCTS.map((p, i) => `<article class="pg-product" id="${slug(p.name)}" aria-labelledby="prd-${i}">${productArt(p, i)}<div class="pg-product-copy"><div class="pg-product-top"><span class="lp-label">${e(p.category)}</span><span class="lp-num">${pad(i + 1)} / ${pad(PRODUCTS.length)}</span></div><h2 id="prd-${i}">${e(p.name)}</h2><p class="pg-product-outcome">${e(p.outcome)}</p><p>${e(p.desc)}</p><div class="pg-links">${productLinks(p)}</div></div></article>`).join('')}</div></div></section>`;
+  return `<section class="lp-section" aria-label="Our products"><div class="lp-wrap"><div class="pg-products">${PRODUCTS.map((p, i) => `<article class="pg-product" id="${slug(p.name)}" aria-labelledby="prd-${i}">${productArt(p, i)}<div class="pg-product-copy"><div class="pg-product-top"><span class="lp-label">${e(p.category)}</span><span class="lp-num">${pad(i + 1)} / ${pad(PRODUCTS.length)}</span></div><h2 id="prd-${i}">${e(p.name)}</h2><p class="pg-product-outcome">${e(p.outcome)}</p><p>${e(p.desc)}</p><div class="pg-links">${productLinks(p)}</div></div></article>`).join('')}</div></div></section>`;}
+
+// Our own agents (2026-12-21): at the top of the page (Victor: "lets put the agent on the
+// top of the page"), in a band of their own above the eight products, so the
+// page's "8 products of our own" still counts products. Same card as a product, with the
+// case study's motion art where a product has its screenshots.
+function agentsBand() {
+  const cs = CASE_STUDIES.find(c => c.product);
+  const p = cs.product;
+  return `<section class="lp-section pg-agents" aria-labelledby="pg-agents-title"><div class="lp-wrap"><div class="lp-section-head"><div class="lp-heading"><span class="lp-label">Built in-house</span><h2 id="pg-agents-title">The AI agents we run ourselves</h2></div><p class="pg-head-note">The agents behind our own work and the sites we build: what each one does, where it stops, and how it’s built.</p></div><div class="pg-products"><article class="pg-product" id="agents" aria-labelledby="prd-agents"><div class="pg-product-art pg-product-art--motion" style="--tint:#F3DBC4">${serviceMotion('trio')}</div><div class="pg-product-copy"><div class="pg-product-top"><span class="lp-label">${e(p.category)}</span><span class="lp-num">Olivia · Sunny · Website assistant</span></div><h3 class="pg-product-name" id="prd-agents">${e(p.name)}</h3><p class="pg-product-outcome">${e(p.outcome)}</p><p>${e(p.desc)}</p><div class="pg-links">${productLinks(p)}</div></div></article></div></div></section>`;
 }
 
 // ── About ──────────────────────────────────────────────────
@@ -205,7 +215,7 @@ function notFound() {
  */
 const PAGES_WEB = {
   services: { label: 'Services', title: 'Your next big thing.<br>Our kind of thing.', lead: 'Your one-stop-shop for everything AI & software.', body: servicesHub, head: servicesHubHead },
-  products: { label: `${PRODUCTS.length} products of our own`, title: 'Ideas take shape.<br>Explore the work.', lead: 'Discover our own software, from products you can use today to new ideas in development.', body: products },
+  products: { label: `${PRODUCTS.length} products of our own`, title: 'Ideas take shape.<br>Explore the work.', lead: 'Discover our own software, from products you can use today to new ideas in development.', body: () => agentsBand() + products() },
   about: { label: `Our story · Since ${FOUNDED}`, title: 'Let’s build something<br>people love to use.', lead: 'Since 2007, Geeking Out has helped businesses turn ambitious ideas into reliable, scalable digital products.', body: about },
   philosophy: { label: 'Our philosophy', title: 'Good work starts<br>with good questions.', lead: 'Curiosity first. Clear communication throughout. Technology that earns its place.', body: philosophy },
   team: { label: 'The team', title: 'Friendly faces.<br>Expert minds.', lead: 'We’re easy to work with. Meet the in-house engineers, product, marketing and accounts team behind Geeking Out.', body: team },
@@ -228,7 +238,7 @@ PAGES_WEB.sunny = { head: sunnyHead, body: sunnyPage, cta: false };
 // Education's page (2026-12-18): its form is the call to action too.
 PAGES_WEB.education = { head: educationHead, body: educationPage, cta: false, nav: 'services' };
 // A case study per product (2026-12-14): the orange call to action closes each one.
-for (const cs of CASE_STUDIES) PAGES_WEB[`case-${casePath(cs.name).split('/')[2]}`] = { head: () => caseHead(cs), body: () => casePage(cs), nav: 'products' };
+for (const cs of CASE_STUDIES) PAGES_WEB[`case-${casePath(cs.name).split('/')[2]}`] = { head: () => caseHead(cs), body: () => casePage(cs), nav: cs.name === 'AGENTS' ? 'case-agents' : 'products' };
 
 export const WEB_PAGE_KEYS = Object.keys(PAGES_WEB);
 

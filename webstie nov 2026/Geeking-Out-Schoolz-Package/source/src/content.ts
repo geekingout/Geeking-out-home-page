@@ -144,7 +144,7 @@ export const TEAM: TeamMember[] = [
     { name: 'Omar', role: 'AI Engineer', color: '#0E8C8C', ink: '#FAF8F5' },
     { name: 'Nahuel', role: 'Software Developer', color: '#E0437A', ink: '#FAF8F5' },
     { name: 'Miguel', role: 'Systems Engineer', color: '#2EB884', ink: '#17151A' },
-    { name: 'Lucia', role: 'Product Manager', color: '#2F6FE8', ink: '#FAF8F5' },
+    { name: 'Lucia', role: 'Project Manager', color: '#2F6FE8', ink: '#FAF8F5' },
     { name: 'Alex', role: 'Mobile App Engineer', color: '#B8672A', ink: '#FAF8F5' },
     { name: 'Patri', role: 'AI/Data Engineer', color: '#FF8A5C', ink: '#17151A' },
     { name: 'Olivia', role: 'Accounts Manager', color: '#17151A', ink: '#FAF8F5' },

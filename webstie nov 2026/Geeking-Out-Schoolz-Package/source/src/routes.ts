@@ -258,6 +258,12 @@ export const CASE_ROUTES: CaseRoute[] = [
         doc: 'Mumu Case Study: Early Learning Apps for Kids | Geeking Out',
         desc: 'How we built Mumu, playful learning apps for young children and their grown-ups: first words in nine languages, music and drawing, with no ads, accounts or uploads.',
     },
+    // Our own agents (2026-12-21): not a product card, so it comes after the eight.
+    {
+        name: 'AGENTS', slug: 'agents',
+        doc: 'AI Agents Case Study: Olivia, Sunny and More | Geeking Out',
+        desc: 'How we built our own AI agents: Olivia for client email and chat, Lucia for project management, Sunny for editing websites, and a website assistant.',
+    },
 ];
 
 PAGES.push(...CASE_ROUTES.map(({ slug, doc, desc }): PageDef => ({ key: `case-${slug}`, path: `/products/${slug}`, doc, desc, studio: false })));
