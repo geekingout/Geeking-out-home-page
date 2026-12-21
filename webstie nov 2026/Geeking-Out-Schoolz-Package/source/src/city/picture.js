@@ -37,7 +37,8 @@ export function createPicture({ renderer, scene, camera, low, composed }) {
 
   // ── Light probes ───────────────────────────────────────────────────────────
   // The street as it is drawn lights the street; the shop's own interior lights the shop.
-  const probeSize = low ? 64 : 256, cube = new THREE.WebGLCubeRenderTarget(probeSize, { type: THREE.HalfFloatType, generateMipmaps: false }), probe = new THREE.CubeCamera(.1, 400, cube); scene.add(probe); probe.coordinateSystem = renderer.coordinateSystem; probe.updateCoordinateSystem();
+  // Never under 128: three r181 blurs a smaller probe as if its texture were narrower than it is, and the light comes out black.
+  const probeSize = low ? 128 : 256, cube = new THREE.WebGLCubeRenderTarget(probeSize, { type: THREE.HalfFloatType, generateMipmaps: false }), probe = new THREE.CubeCamera(.1, 400, cube); scene.add(probe); probe.coordinateSystem = renderer.coordinateSystem; probe.updateCoordinateSystem();
   // Each face is drawn like the picture itself (half float, 4 samples) and then copied into the cube, so
   // the graphics driver can reuse what it already built for the picture.
   const faceTarget = new THREE.WebGLRenderTarget(probeSize, probeSize, { type: THREE.HalfFloatType, samples: 4 }), copy = new FullScreenQuad(new THREE.ShaderMaterial({ uniforms: { face: { value: faceTarget.texture } }, vertexShader: 'varying vec2 at; void main(){ at = uv; gl_Position = vec4( position.xy, 0., 1. ); }', fragmentShader: 'varying vec2 at; uniform sampler2D face; void main(){ gl_FragColor = texture2D( face, at ); }', depthTest: false, depthWrite: false }));
@@ -84,8 +85,8 @@ export function createPicture({ renderer, scene, camera, low, composed }) {
   // slow on every graphics driver, and the visitor should be looking at the street while that happens.
   let warm = false, warming = null;
   function* warmUp() {
-    followSun(true); for (const position of [new THREE.Vector3(1.5, 2.6, 11.5), ...interiors.map(room => room.position)]) {
-      probe.position.copy(position); probe.updateMatrixWorld();
+    followSun(true); for (const room of [{ position: new THREE.Vector3(1.5, 2.6, 11.5) }, ...interiors]) {
+      probe.position.copy(room.position); probe.updateMatrixWorld();
       for (let face = 0; face < 6; face++) { drawFace(face); yield; }
     }
     warm = true; relight();
@@ -95,7 +96,7 @@ export function createPicture({ renderer, scene, camera, low, composed }) {
     const first = skyLight();
     scene.environment = first.texture; scene.environmentIntensity = look.environment; for (const room of interiors) { room.materials = new Set(); room.collect(material => room.materials.add(material)); for (const material of room.materials) material.envMap = null; }
     followSun(true); scene.environment = capture('street', new THREE.Vector3(1.5, 2.6, 11.5)); first.dispose();
-    for (const room of interiors) { const map = capture(room.name, room.position); for (const material of room.materials) { if (!material.envMap) material.needsUpdate = true; material.envMap = map; material.envMapIntensity = look.interior * (room.gain ?? 1) * (material.userData.envScale ??= material.envMapIntensity ?? 1); } }
+    for (const room of interiors) { api.enterRoom?.(room); const map = capture(room.name, room.position); api.enterRoom?.(null); for (const material of room.materials) { if (!material.envMap) material.needsUpdate = true; material.envMap = map; material.envMapIntensity = look.interior * (room.gain ?? 1) * (material.userData.envScale ??= material.envMapIntensity ?? 1); } }
   }
 
   // ── The wet road's reflection ──────────────────────────────────────────────
@@ -144,7 +145,7 @@ export function createPicture({ renderer, scene, camera, low, composed }) {
   }
 
   const buffer = new THREE.Vector2(); let frame = 0, eye = 1;
-  return {
+  const api = {
     sky, sun, composer, occlusion, bloom, interiors, relight, admit, get presentable() { return admitted && coreLeft === 0; }, setTheme, get look() { return look; },
     adapt: 1, // how far the eye has opened: the brick store is dimmer than the street
     quality: { aoOff: false, get mirror() { return mirrorAllowed; }, dropMirror() { mirrorAllowed = false; shared.mirrorOn.value = 0; } },
@@ -167,4 +168,5 @@ export function createPicture({ renderer, scene, camera, low, composed }) {
     },
     dispose() { disposed = true; for (const target of captured.values()) target.dispose(); for (const promise of skies.values()) promise.then(map => map.dispose()).catch(() => {}); cube.dispose(); faceTarget.dispose(); copy.dispose(); pmrem.dispose(); mirrorTarget?.dispose(); occlusion?.dispose(); bloom?.dispose(); output?.dispose(); composer?.dispose(); },
   };
+  return api;
 }
