@@ -193,7 +193,7 @@ var TEAM = [
 	},
 	{
 		name: "Lucia",
-		role: "Product Manager",
+		role: "Project Manager",
 		color: "#2F6FE8",
 		ink: "#FAF8F5"
 	},
