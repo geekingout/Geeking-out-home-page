@@ -510,6 +510,10 @@ export async function mountWalkScene(stage){
       if(stage.dataset.rendered!=='true'){stage.dataset.rendered='true';if(tourQueued){tourQueued=false;setTimeout(startTour,400)}}
       const area=camera.position.z>0?'sidewalk':camera.position.z<-15.5?'studio':'store';if(stage.dataset.area!==area){stage.dataset.area=area;document.dispatchEvent(new CustomEvent('store-area',{detail:{area}}))}
     }
+    // Development only (Vite drops it from the build): photograph a pose, read the cost of a frame.
+    if(import.meta.env.DEV)window.__studio={THREE,scene,camera,renderer,world,composer,
+      pose(x,z,nextYaw,nextPitch=0,y=1.72){camera.position.set(x,y,z);yaw=targetYaw=nextYaw;pitch=targetPitch=nextPitch;needsFrame=true},
+      stats(){const auto=renderer.info.autoReset;renderer.info.autoReset=false;renderer.info.reset();const start=performance.now();for(let i=0;i<10;i++){if(composer)composer.render(.016);else renderer.render(scene,camera)}const pixel=new Uint8Array(4),gl=renderer.getContext();gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,pixel);const ms=(performance.now()-start)/10;const {calls,triangles}=renderer.info.render;renderer.info.autoReset=auto;return {ms:+ms.toFixed(2),calls:Math.round(calls/10),triangles:Math.round(triangles/10),textures:renderer.info.memory.textures,geometries:renderer.info.memory.geometries}}};
     let stride=0,wasInside=camera.position.z<.8;
     frame=requestAnimationFrame(render);
     const dispose=()=>{if(disposed)return;disposed=true;cancelAnimationFrame(frame);clearInput();cleanup.forEach(fn=>fn());scene.traverse(object=>{object.geometry?.dispose();const materials=Array.isArray(object.material)?object.material:[object.material];for(const material of materials){if(!material)continue;for(const value of Object.values(material))if(value?.isTexture)value.dispose();material.dispose()}});scene.environment?.dispose();citySky?.dispose();occlusion?.dispose();antialias?.dispose();output?.dispose();composer?.dispose();renderer.dispose()};
