@@ -506,7 +506,7 @@ PAGES.push(...[
 		name: "AGENTS",
 		slug: "agents",
 		doc: "AI Agents Case Study: Olivia, Sunny and More | Geeking Out",
-		desc: "How we built our own AI agents: Olivia for client email and this site’s chat, Sunny for editing websites in plain English, and a website assistant in development."
+		desc: "How we built our own AI agents: Olivia for client email and chat, Lucia for project management, Sunny for editing websites, and a website assistant."
 	}
 ].map(({ slug, doc, desc }) => ({
 	key: `case-${slug}`,
@@ -535,7 +535,7 @@ function linksFor(text) {
 	};
 	const school = /schools?\b|schoolz|district|\bpta\b|principal|classroom|education|edtech|k-?12|parents|students|teachers/i.test(text);
 	if (school) add("Visit schoolz.me", "https://schoolz.me/");
-	if (/olivia|sunny|(?:your|own) (?:ai )?agents|agents[^?.]*(?:yourselves|you (?:run|use|have|built?))|who are you|are you (?:an? )?(?:ai|bot|robot|human|real|person)|website assistant/i.test(text)) add("Meet our AI agents", "/products/agents/");
+	if (/olivia|lucia|sunny|(?:your|own) (?:ai )?agents|agents[^?.]*(?:yourselves|you (?:run|use|have|built?))|who are you|are you (?:an? )?(?:ai|bot|robot|human|real|person)|website assistant/i.test(text)) add("Meet our AI agents", "/products/agents/");
 	if (/sunny/i.test(text)) add("Meet Sunny", "/sunny/");
 	const named = Object.entries(SERVICE_LINKS).filter(([tag, [, pattern]]) => pattern.test(text) && !(school && tag === "build")).slice(0, 2);
 	for (const [tag, [label]] of named) add(label, serviceHref(tag));
@@ -566,7 +566,7 @@ var SYSTEM = `You are Olivia, the friendly AI guide on the Geeking Out website. 
 	process: PROCESS,
 	partnership: "Claude Code Partner; badge available in About Geeking Out.",
 	arcade: "Four browser games: Breakout, Snake, Asteroids, and Invaders.",
-	agents: "Our own AI agents, with a case study at /products/agents/. Olivia (you): our accounts representative and this website guide; she files client email as tasks on the right account and drafts client emails that a person approves. Sunny: the AI web developer in the CMS behind the sites we build; it drafts website changes as cards a person applies, every change has an Undo, and it has its own page at /sunny/. A website assistant for our clients’ websites, starting with Schoolz, is being built and is not available yet. Never describe how our accounts, billing or client list work beyond this."
+	agents: "Our own AI agents, with a case study at /products/agents/. Olivia (you): our accounts representative and this website guide; she files client email as tasks on the right account and drafts client emails that a person approves. Lucia: our project manager, internal only; she reads the team’s task boards, writes a weekly briefing and files new tasks, and never writes to clients. Sunny: the AI web developer in the CMS behind the sites we build; it drafts website changes as cards a person applies, every change has an Undo, and it has its own page at /sunny/. The website assistant: answers visitors on our clients’ websites, starting with Schoolz, only from what each site has published. Never describe how our accounts, billing or client list work beyond this."
 })}`;
 var FALLBACK_LINKS = [
 	{
