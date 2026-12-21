@@ -66,6 +66,7 @@ const pages={services:clean(read('services/index.html')),products:clean(read('pr
 {
   const file='sunny/index.html',html=read(file),text=clean(html);
   assert.ok(read('index.html').includes('href="/sunny/"'),'Homepage: Meet Sunny opens /sunny/');
+  { const home=read('index.html'); assert.ok(home.includes('aria-labelledby="lp-agents-title"')&&home.includes('href="/products/agents/"')&&home.includes('href="/concierge/"'),'Homepage: the agents band names all three and opens their case study'); }
   assert.ok(read('services/ai-agents-automation/index.html').includes('href="/sunny/"'),'Agents page: Meet Sunny opens /sunny/');
   for(const page of PAGES){const f=page.path==='/'?'index.html':`${page.path.slice(1)}/index.html`;assert.ok(!read(f).includes('schoolz.me/sunny'),`${f}: Sunny links stay on this site`)}
   assert.ok(!fs.existsSync(path.join(dist,'studio',file)),`${file}: no studio copy`);
