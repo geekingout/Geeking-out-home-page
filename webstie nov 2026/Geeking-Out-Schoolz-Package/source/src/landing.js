@@ -56,10 +56,10 @@ const AGENTS = [
   ['Website assistant', 'Live', 'On our clients’ websites, starting with Schoolz: short answers drawn only from what the site has published.', '', ''],
 ];
 
-// The design's names for the six services, each opening its own page (2026-12-13; until
+// The design's names for the services (seven since Game development, 2026-12-21), each opening its own page (2026-12-13; until
 // then each opened its entry on /services/).
 const serviceHref = tag => `/services/${SERVICE_ROUTES.find(r => r.tag === tag).slug}/`;
-const SERVICES = [['AI audits & strategy', 'strategy'], ['AI agents & automation', 'agents'], ['Knowledge assistants', 'rag'], ['Custom software', 'build'], ['AI products', 'launch'], ['Video production', 'video']];
+const SERVICES = [['AI audits & strategy', 'strategy'], ['AI agents & automation', 'agents'], ['Knowledge assistants', 'rag'], ['Custom software', 'build'], ['AI products', 'launch'], ['Video production', 'video'], ['Game development', 'games']];
 
 export function renderLanding() {
   return `${siteHeader('home')}

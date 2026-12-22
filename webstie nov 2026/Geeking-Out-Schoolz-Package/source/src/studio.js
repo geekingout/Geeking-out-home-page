@@ -6,6 +6,7 @@ const paths = [
   '<path d="m14 10-9 10 9 10M26 10l9 10-9 10M23 6l-6 28"/>',
   '<rect x="5" y="8" width="30" height="24" rx="3"/><path d="m17 14 10 6-10 6zM5 12h30"/>',
   '<path d="m20 4 15 9v17l-15 8-15-8V13zM5 13l15 9 15-9M20 22v16M12 9l15 9"/>',
+  '<path d="M12 12h16a7 7 0 0 1 7 7v6a5 5 0 0 1-9 3l-2-3h-8l-2 3a5 5 0 0 1-9-3v-6a7 7 0 0 1 7-7zM12 17v6M9 20h6"/><circle cx="27" cy="18.5" r="1"/><circle cx="30" cy="22" r="1"/>',
 ];
 export const serviceGlyph = index => `<span class="service-glyph" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${paths[index % paths.length]}</svg></span>`;
 

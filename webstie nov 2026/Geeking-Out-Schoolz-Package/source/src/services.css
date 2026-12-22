@@ -196,6 +196,17 @@
 .sv-shot .pg-shot { display: block; transition: transform .25s; }
 .sv-shot:hover .pg-shot { transform: translateY(-4px) rotate(-.5deg); }
 .sv-shot img { width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; object-position: top; }
+/* A service's samples (the games page, 2026-12-21): picture above, copy below. */
+.sv-samples { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+@media (max-width: 760px) { .sv-samples { grid-template-columns: minmax(0, 1fr); } }
+.sv-sample { display: flex; flex-direction: column; border-radius: 24px; background: var(--lp-paper); border: 1px solid var(--lp-line); overflow: hidden; transition: transform .25s, border-color .2s, box-shadow .25s; }
+.sv-sample:hover { transform: translateY(-4px); border-color: var(--lp-ink); box-shadow: 0 22px 44px rgba(43, 33, 26, .12); }
+.sv-sample-shot { display: block; border-bottom: 1px solid var(--lp-line); }
+.sv-sample-shot img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; object-position: top; }
+.sv-sample-body { flex: 1; display: flex; flex-direction: column; gap: 8px; padding: 20px 22px 22px; }
+.sv-sample h3 { font-size: 24px; font-weight: 800; line-height: 1.15; }
+.sv-sample p { flex: 1; }
+.sv-sample .pg-inline-links { margin-top: 6px; }
 .sv-shot-name { font-size: 16px; font-weight: 700; line-height: 1.4; }
 .sv-shot:hover .sv-shot-name { color: var(--lp-label); text-decoration: underline; text-underline-offset: 4px; }
 
@@ -252,7 +263,7 @@
 .su-handoff-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 14px; border-top: 1px solid var(--lp-line-2); font: 700 12px/1.4 var(--lp-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--lp-muted-2); }
 .su-handoff-send { padding: 8px 16px; border-radius: 999px; background: var(--lp-ink); color: var(--lp-cream); font: 800 14px/1 var(--lp-text); letter-spacing: 0; text-transform: none; }
 
-@media (prefers-reduced-motion: reduce) { .sv-card, .sv-uses li, .sv-related a, .sv-shot .pg-shot { transition: none; } .sv-card:hover, .sv-uses li:hover, .sv-related a:hover, .sv-shot:hover .pg-shot { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .sv-card, .sv-uses li, .sv-related a, .sv-shot .pg-shot, .sv-sample { transition: none; } .sv-sample:hover, .sv-card:hover, .sv-uses li:hover, .sv-related a:hover, .sv-shot:hover .pg-shot { transform: none; } }
 @media (max-width: 640px) {
   .sv-hero { padding: 20px 0 64px; }
   .sv-hero h1 { font-size: clamp(42px, 12vw, 56px); }
