@@ -45,6 +45,12 @@ var SERVICES = [
 		description: "Launch new AI-powered SaaS platforms.",
 		tag: "launch",
 		explanation: "Have a big idea for a new app or service that uses AI? We can help you build it from concept to launch. This is about creating a complete, market-ready product—like a new photo editing app with AI filters or a smart scheduling tool—that you can offer to your customers."
+	},
+	{
+		title: "Game Development",
+		description: "Browser, 3D and learning games.",
+		tag: "games",
+		explanation: "We build games that run where your players already are: in the browser, on a phone or on a classroom smartboard. That can be a 3D world people walk through, a set of quick arcade games, or a learning game that turns a lesson into a competition. We design it, draw it and code it, and we make sure it loads fast and plays well on ordinary devices. Gohattan, the 3D city around our studio, is one of ours."
 	}
 ];
 var PRODUCTS = [
@@ -321,6 +327,12 @@ var SERVICE_ROUTES = [
 		slug: "ai-product-development",
 		doc: "AI Product Development & SaaS MVPs | Geeking Out NYC",
 		desc: "Turn an AI product idea into a launched SaaS or internal tool: validation, prototype, MVP and launch, with usage costs, guardrails and evaluations planned in from day one."
+	},
+	{
+		tag: "games",
+		slug: "game-development",
+		doc: "Game Development: Browser, 3D & Learning Games | Geeking Out",
+		desc: "Browser, 3D and learning games built in-house in NYC. Play our own: Gohattan, a 3D city; Kabonzo’s classroom games; Mumu’s games for kids; and a retro arcade."
 	}
 ];
 var PAGES = [
@@ -528,7 +540,8 @@ var SERVICE_LINKS = {
 	rag: ["Knowledge assistants (RAG)", /\brag\b|retrieval|knowledge|documents?|manuals?|policies|chat ?bots?/i],
 	build: ["Custom software development", /software|web ?apps?|websites?|mobile apps?|\bios\b|android|portal|dashboard|integrat/i],
 	video: ["AI video production", /video|film|explainer|editing|captions?|reels?|youtube|tiktok/i],
-	launch: ["AI product development", /\bsaas\b|\bmvp\b|startup|prototype|(?:product|app) idea/i]
+	launch: ["AI product development", /\bsaas\b|\bmvp\b|startup|prototype|(?:product|app) idea/i],
+	games: ["Game development", /\bgames?\b|gaming|gamif|three\.?js|webgl|\b3d\b|gohattan/i]
 };
 var serviceHref = (tag) => `/services/${SERVICE_ROUTES.find((route) => route.tag === tag).slug}/`;
 function linksFor(text) {

@@ -12,6 +12,7 @@ const SERVICE_LINKS={
   build:['Custom software development',/software|web ?apps?|websites?|mobile apps?|\bios\b|android|portal|dashboard|integrat/i],
   video:['AI video production',/video|film|explainer|editing|captions?|reels?|youtube|tiktok/i],
   launch:['AI product development',/\bsaas\b|\bmvp\b|startup|prototype|(?:product|app) idea/i],
+  games:['Game development',/\bgames?\b|gaming|gamif|three\.?js|webgl|\b3d\b|gohattan/i],
 };
 const serviceHref=tag=>`/services/${SERVICE_ROUTES.find(route=>route.tag===tag).slug}/`;
 export function linksFor(text) {

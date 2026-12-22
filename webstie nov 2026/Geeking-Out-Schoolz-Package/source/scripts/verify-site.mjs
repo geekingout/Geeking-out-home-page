@@ -60,6 +60,11 @@ const pages={services:clean(read('services/index.html')),products:clean(read('pr
     assert.ok(route.doc.length<=66&&route.desc.length<=175,`${route.slug}: title ${route.doc.length} and description ${route.desc.length} fit search results`);
   }
   for(const service of content.SERVICES)assert.ok(hub.includes(`id="${service.tag}"`),`Services hub keeps the #${service.tag} anchor`);
+  // Game development (2026-12-21): our own games as playable samples, every picture shipped.
+  const games=read('services/game-development/index.html');
+  for(const href of ['/studio/','/products/studio/','/arcade/','https://kabonzo.com/','/products/kabonzo/','https://mumu.schoolz.me/','/products/mumu/'])assert.ok(games.includes(`href="${href}"`),`Games page links ${href}`);
+  for(const src of games.matchAll(/class="sv-sample-shot"[^>]*><img src="([^"]+)"/g))assert.ok(fs.existsSync(path.join(dist,src[1])),`Games page sample picture ships: ${src[1]}`);
+  assert.equal([...games.matchAll(/class="sv-sample"/g)].length,4,'Games page: four samples');
 }
 // Sunny's own page (2026-12-14): every Sunny link stays on this site, and the page carries
 // the lead form and FAQ data that matches what it shows.

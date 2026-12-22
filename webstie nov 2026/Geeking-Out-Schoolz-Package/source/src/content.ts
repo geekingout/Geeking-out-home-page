@@ -65,6 +65,12 @@ export const SERVICES: Service[] = [
         tag: 'launch',
         explanation: 'Have a big idea for a new app or service that uses AI? We can help you build it from concept to launch. This is about creating a complete, market-ready product—like a new photo editing app with AI filters or a smart scheduling tool—that you can offer to your customers.',
     },
+    {
+        title: 'Game Development',
+        description: 'Browser, 3D and learning games.',
+        tag: 'games',
+        explanation: "We build games that run where your players already are: in the browser, on a phone or on a classroom smartboard. That can be a 3D world people walk through, a set of quick arcade games, or a learning game that turns a lesson into a competition. We design it, draw it and code it, and we make sure it loads fast and plays well on ordinary devices. Gohattan, the 3D city around our studio, is one of ours.",
+    },
 ];
 
 export type ProductLink = { label: string; href: string };

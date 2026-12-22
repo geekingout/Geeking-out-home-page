@@ -1,6 +1,6 @@
 {
   "/": {
-    "hash": "647a5de47fd0477b",
+    "hash": "fd6a4e8ec37fa639",
     "lastmod": "2026-12-22"
   },
   "/about/": {
@@ -80,32 +80,36 @@
     "lastmod": "2026-12-21"
   },
   "/services/": {
-    "hash": "ebe292bf23e2d48b",
-    "lastmod": "2026-12-14"
+    "hash": "2b9ad3d7a6447233",
+    "lastmod": "2026-12-22"
   },
   "/services/ai-agents-automation/": {
-    "hash": "65bfc24550f5b0c1",
-    "lastmod": "2026-12-14"
+    "hash": "1d74f293a786bc57",
+    "lastmod": "2026-12-22"
   },
   "/services/ai-product-development/": {
-    "hash": "562b50c1a0d13882",
-    "lastmod": "2026-12-14"
+    "hash": "1055be39d3b87fdb",
+    "lastmod": "2026-12-22"
   },
   "/services/ai-strategy-audit/": {
-    "hash": "f9da77b2e0514c3f",
-    "lastmod": "2026-12-14"
+    "hash": "3370b9a0337372fe",
+    "lastmod": "2026-12-22"
   },
   "/services/ai-video-production/": {
-    "hash": "893daa65a53b1a3e",
-    "lastmod": "2026-12-14"
+    "hash": "bc8c647ef57dc5a2",
+    "lastmod": "2026-12-22"
   },
   "/services/custom-software-development/": {
-    "hash": "753fc6fce5cfa234",
-    "lastmod": "2026-12-14"
+    "hash": "9a1a81c40c5cad8b",
+    "lastmod": "2026-12-22"
+  },
+  "/services/game-development/": {
+    "hash": "04582c24f987b644",
+    "lastmod": "2026-12-22"
   },
   "/services/rag-knowledge-assistants/": {
-    "hash": "d0675ea7c08adc6f",
-    "lastmod": "2026-12-14"
+    "hash": "8f7fdd136d685a40",
+    "lastmod": "2026-12-22"
   },
   "/studio/": {
     "hash": "22537646f316939b",

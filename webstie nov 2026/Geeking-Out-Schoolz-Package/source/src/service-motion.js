@@ -1,4 +1,4 @@
-// Motion art for the six services (2026-12-13), in the website's warm tonal palette:
+// Motion art for the services (2026-12-13; seven since Game development, 2026-12-21), in the website's warm tonal palette:
 // one animated SVG per service, shared by the cards on /services/ and the hero of each
 // service's own page. Plain strings, so the build renders them to static HTML.
 //
@@ -171,6 +171,34 @@ ${[20, 32, 26, 42, 50].map((h, i) => `<rect x="${144 + i * 24}" y="${250 - h}" w
 ${people.map(([x, y, c, n]) => `<g${s(n)}><circle cx="${x}" cy="${y}" r="17" fill="${c}"/><circle cx="${x}" cy="${y - 4}" r="5" fill="${WHITE}"/><path d="M${x - 9} ${y + 10}a9 7 0 0 1 18 0" fill="${WHITE}"/></g>`).join('')}`, label, { tick: 700, hold: 6 });
 }
 
+// ── 07 · Game development (2026-12-21) ─────────────────────
+// A level draws in, our little robot hops platform to platform collecting coins, the
+// score climbs and the level is cleared. The pad underneath is the controls.
+function games(label) {
+  const hero = (x, y) => `<rect x="${x - 15}" y="${y - 30}" width="30" height="30" rx="9" fill="${OR}"/><rect x="${x - 10}" y="${y - 24}" width="20" height="12" rx="5" fill="${INK}"/><circle cx="${x - 4}" cy="${y - 18}" r="2.3" fill="${CREAM}"/><circle cx="${x + 4}" cy="${y - 18}" r="2.3" fill="${CREAM}"/><path d="M${x} ${y - 30}v-6" stroke="${INK}" stroke-width="2.5" stroke-linecap="round"/><circle cx="${x}" cy="${y - 38}" r="3" fill="${PEACH}"/>`;
+  const coin = (x, y) => `<circle cx="${x}" cy="${y}" r="9" fill="#F2B33D" stroke="${ORD}" stroke-width="2"/><path d="M${x} ${y - 4}v8" stroke="${ORD}" stroke-width="2" stroke-linecap="round"/>`;
+  const score = (value, n, until) => `<g${s(n, 'fade', until)}>${text(440, 60, value, 'sm-mono', ` text-anchor="end" fill="${CREAM}"`)}</g>`;
+  return svg(`
+<rect x="24" y="24" width="432" height="236" rx="18" fill="${INK}"/>
+${[[60, 70], [150, 58], [370, 84]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.8" fill="${CREAM}" fill-opacity=".55"/>`).join('')}
+${text(44, 60, 'LEVEL 1', 'sm-mono', ` fill="${PEACH}"`)}
+${score('SCORE 000', 1, 4)}${score('SCORE 100', 4, 5)}${score('SCORE 200', 5, 7)}${score('SCORE 500', 7)}
+<rect x="24" y="226" width="432" height="34" fill="#5A4A3E"${s(1, 'grow')}/><rect x="24" y="226" width="432" height="6" fill="${GREEN}"${s(1, 'grow')}/>
+<g${s(1, 'grow')}><rect x="160" y="180" width="86" height="16" rx="5" fill="${SAND}"/><rect x="160" y="180" width="86" height="5" rx="2.5" fill="${GREEN}"/></g>
+<g${s(2, 'grow')}><rect x="284" y="134" width="86" height="16" rx="5" fill="${SAND}"/><rect x="284" y="134" width="86" height="5" rx="2.5" fill="${GREEN}"/></g>
+<g${s(2)}><path d="M410 226v-84" stroke="${CREAM}" stroke-width="3" stroke-linecap="round"/><path d="M412 144h26l-8 10 8 10h-26z" fill="${OR}"/></g>
+<g${s(2, '', 4)}>${coin(203, 156)}</g><g${s(2, '', 5)}>${coin(327, 110)}</g>
+<g${s(3, '', 4)}>${hero(86, 226)}</g>
+<g${s(4, '', 5)}>${hero(203, 180)}</g>
+<g${s(5, '', 6)}>${hero(327, 134)}</g>
+<g${s(6)}>${hero(384, 226)}</g>
+<g${s(7, 'grow')}><rect x="150" y="84" width="180" height="40" rx="20" fill="${CREAM}"/>${text(240, 109, 'LEVEL CLEAR', 'sm-chip', ` text-anchor="middle" fill="${INK}"`)}</g>
+<rect x="120" y="282" width="240" height="62" rx="31" fill="${PAPER}" stroke="${LINE}"/>
+<path d="M168 300v26M155 313h26" stroke="${INK}" stroke-width="9" stroke-linecap="round"/>
+<rect x="216" y="309" width="20" height="8" rx="4" fill="${SOFT}"/><rect x="244" y="309" width="20" height="8" rx="4" fill="${SOFT}"/>
+<circle cx="300" cy="322" r="10" fill="${SAND}"/><g class="sm-blink"><circle cx="324" cy="304" r="10" fill="${OR}"/></g>`, label, { tick: 650, hold: 6 });
+}
+
 // ── Sunny, the AI web developer in the CMS (2026-12-14) ───
 // A request comes in, Sunny drafts both changes as a card, the card is applied, and the
 // change is live with an Undo. Same order as the page's "Ask, review, publish".
@@ -209,7 +237,7 @@ ${row(352, 'LUCIA · PROJECTS', 92, 'BRIEFED', '#1F4FB8', WHITE, 'Overdue work, 
 <circle cx="70" cy="400" r="26" fill="#1F4FB8"/><rect x="58" y="386" width="24" height="28" rx="3" fill="none" stroke="${WHITE}" stroke-width="2"/><path d="M63 396l3 3 5-5M63 406h14" fill="none" stroke="${WHITE}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`, label, { box: '0 0 480 464', tick: 700, hold: 6 });
 }
 
-export const SERVICE_ART = { agents, strategy, rag, build, video, launch, sunny, trio };
+export const SERVICE_ART = { agents, strategy, rag, build, video, launch, games, sunny, trio };
 
 /** The motion art for a service tag. `label` makes it an image with that description; without one it is decorative. */
 export const serviceMotion = (tag, label = '') => (SERVICE_ART[tag] || build)(label);
@@ -221,6 +249,7 @@ const P = {
   rag: '<path d="M13 3H5v18h6M13 3l4 4v4M13 3v4h4"/><circle cx="16" cy="16.5" r="3.5"/><path d="M18.5 19l2.5 2.5"/>',
   build: '<path d="M8.5 7L3.5 12l5 5M15.5 7l5 5-5 5M13.5 4.5l-3 15"/>',
   video: '<rect x="2.5" y="6.5" width="13" height="11" rx="2"/><path d="M15.5 10.5l6-3.5v10l-6-3.5z"/>',
+  games: '<path d="M7.5 8h9a4.5 4.5 0 0 1 4.5 4.5v3a3 3 0 0 1-5.4 1.8L14.5 16h-5l-1.1 1.3A3 3 0 0 1 3 15.5v-3A4.5 4.5 0 0 1 7.5 8z"/><path d="M8 11v3M6.5 12.5h3"/><circle cx="15.5" cy="11.5" r=".6" fill="currentColor"/><circle cx="17.3" cy="13.5" r=".6" fill="currentColor"/>',
   launch: '<path d="M14.5 4.5c3-1.5 5.5-1.5 5.5-1.5s0 2.5-1.5 5.5L13 14l-3-3z"/><path d="M10 11l-4-.5-3 3 4.5 1M13 14l.5 4-3 3-1-4.5M7 17l-2.5 2.5"/>',
   mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5l8.5 6 8.5-6"/>',
   lead: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M19 8v6M16 11h6"/>',
