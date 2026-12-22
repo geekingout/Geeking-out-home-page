@@ -6,8 +6,10 @@ import { slideMove, findPath, zoneAt, ARCADE_NOOK } from './navigation.js';
 import { installLook } from './city/look.js';
 import { ORANGE, brandFonts } from './brand.js';
 import { createPicture } from './city/picture.js';
-import { walkingIntentForKey, canClaimSceneKeys, readWalkAxes, walkStep, joystickAxes, WALK_SPEED, RUN_SPEED } from './walk-controls.js';
+import { createPlayer } from './player.js';
+import { walkingIntentForKey, canClaimSceneKeys, readWalkAxes, walkStep, joystickAxes, mouseLook, LOOK_DOWN, WALK_SPEED, RUN_SPEED } from './walk-controls.js';
 import { TOUR } from './content.ts';
+import { EYE_HEIGHT as EYES } from './robot.js';
 export async function mountWalkScene(stage){
   const host=stage.querySelector('.world-canvas');
   const hero=stage.closest('.hero');
@@ -15,7 +17,7 @@ export async function mountWalkScene(stage){
   const mobile=matchMedia('(pointer:coarse)');
   const keys=new Set(),moves=new Set(),heldCodes=new Map(),pointerCaptures=new Map();
   let visible=true,disposed=false,lastTime=0,worldTime=0,lastDraw=0,frame=0,needsFrame=true;
-  let keyboardReleased=false,nearestStation=null;
+  let keyboardReleased=false,nearestStation=null,running=false;
   let yaw=.34,pitch=.045,targetYaw=yaw,targetPitch=pitch;
   const input={down:false,id:null,x:0,y:0,startX:0,startY:0,dragged:false,type:''};
   // The phone joystick's analog axes; id is the pointer holding it, null when at rest.
@@ -26,8 +28,9 @@ export async function mountWalkScene(stage){
   const suspended=()=>stage.dataset.suspended==='true';
   const releasePointer=id=>{const element=pointerCaptures.get(id);pointerCaptures.delete(id);if(element?.hasPointerCapture(id))element.releasePointerCapture(id)};
   const capturePointer=(element,id)=>{element.setPointerCapture(id);pointerCaptures.set(id,element)};
-  const clearInput=()=>{keys.clear();heldCodes.clear();moves.clear();resetStick();input.down=false;input.id=null;for(const id of [...pointerCaptures.keys()])releasePointer(id);if(renderer)renderer.domElement.style.cursor=''};
-  const explore=()=>hero.classList.add('is-exploring');
+  const clearInput=()=>{keys.clear();running=false;heldCodes.clear();moves.clear();resetStick();input.down=false;input.id=null;for(const id of [...pointerCaptures.keys()])releasePointer(id);if(renderer)renderer.domElement.style.cursor=''};
+  let player=null,playing=false; // playing: the mouse is caught and does the looking
+  const explore=()=>{hero.classList.add('is-exploring');player?.enter()};
   const fail=error=>{if(error)console.error('Unable to render the storefront:',error);stage.dataset.failed='true';clearInput()};
   try{
     await Promise.race([brandFonts().catch(()=>{}),new Promise(resolve=>setTimeout(resolve,2600))]); // a sign painted before its typeface arrives stays wrong, so allow a slow connection time
@@ -38,16 +41,22 @@ export async function mountWalkScene(stage){
     renderer.setPixelRatio(Math.min(devicePixelRatio,mobile.matches?1.25:1.5));
     renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
     renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.CustomToneMapping;
-    const canvas=renderer.domElement;canvas.tabIndex=0;canvas.setAttribute('aria-label','Walk through the store with the keyboard. Up or W moves forward, Down or S moves back, Left or A turns left, Right or D turns right. Enter opens nearby station content. Tab selects controls. Escape opens the menu. Home returns to the entrance.');
+    const canvas=renderer.domElement;canvas.tabIndex=0;canvas.setAttribute('aria-label','Walk through the city as our robot, with the keyboard. Up or W moves forward, Down or S moves back, Left or A turns left, Right or D turns right. Enter opens nearby station content. F waves hello. V shows the robot from behind. Tab selects controls. Escape opens the menu. Home returns to the entrance.');
     host.append(canvas);
     scene=new THREE.Scene();
     camera=new THREE.PerspectiveCamera(mobile.matches?64:54,1,.08,420);
-    if(stage.clientWidth<650){camera.position.set(-.9,1.72,8.3);yaw=targetYaw=0;pitch=targetPitch=.035;} // narrow: the GO mark whole, over the open door
-    // A wide screen opens down the block: the storefront, Schoolz next door and the avenue in one frame, all clear of the welcome card.
-    else if(stage.clientWidth>=1000){camera.position.set(-6.4,1.72,4.9);yaw=targetYaw=-1.18;pitch=targetPitch=.08;}else camera.position.set(2.2,1.72,6.2);
-    camera.rotation.set(pitch,yaw,0,'YXZ');
-    const entrancePosition=camera.position.clone(),entranceYaw=yaw,entrancePitch=pitch;
+    // The opening picture: the robot the visitor is about to be, standing outside the store. `camera` is where
+    // the picture is taken from; `start` is where the robot stands and which way it will be looking once you are in it.
+    const opening=()=>{const width=stage.clientWidth;
+      const view=width<650?{camera:[-.9,.6,8.35],yaw:0,pitch:.17,start:{x:-.5,z:5.35,yaw:0,pitch:.05}} // narrow: head and shoulders over the card, the GO mark whole above them
+        :width>=1000?{camera:[-6.4,1.62,4.9],yaw:-1.18,pitch:.075,start:{x:-3.0,z:5.3,yaw:-.56,pitch:.05}} // down the block: the storefront, Schoolz next door and the avenue, all clear of the welcome card
+        :{camera:[2.4,1.5,9],yaw:.3,pitch:.06,start:{x:.75,z:5.3,yaw:.14,pitch:.05}};
+      view.facing=Math.atan2(view.start.x-view.camera[0],view.start.z-view.camera[2])-.22;return view};
     picture=createPicture({renderer,scene,camera,low:mobile.matches,composed});
+    player=createPlayer({scene,camera,picture,low:mobile.matches,reduced:()=>reduced.matches,meet:opening});
+    const me=player.at; // where the visitor stands; the camera is somewhere near it
+    const toEntrance=()=>{const {start}=opening();me.set(start.x,0,start.z);yaw=targetYaw=start.yaw;pitch=targetPitch=start.pitch;player.greet();player.update(0,{yaw,pitch})};
+    toEntrance();
     const indoor=new THREE.PointLight('#ffd79c',65,28,2);indoor.position.set(0,3.3,-8);scene.add(indoor);
     const studio=new THREE.PointLight('#fff0c6',35,15,2);studio.position.set(0,3.4,-18);scene.add(studio);
     // A phone gets no extra lamp for the shops either side: the back room's, which can't be seen from them, goes with the visitor.
@@ -68,17 +77,20 @@ export async function mountWalkScene(stage){
     };
     // Draw the actual world immediately. Textured people, surfaces and city
     // lighting arrive progressively; there is no image standing in for 3D.
-    const progressiveLoads=[];progressiveLoads.push(preloadCharacters().then(arrived).catch(error=>console.warn('Some store characters could not load.',error)));
+    const progressiveLoads=[];preloadCharacters().catch(()=>{});
     progressiveLoads.push(preloadRealMaterials().then(()=>{if(!disposed){stage.dataset.materials=String(applyRealMaterials(scene));arrived()}}).catch(error=>console.warn('Some store surface maps could not load.',error)));
     world=createWorld(scene);
+    // A person walks in lit by the room they stand in, with no need to capture the light again.
+    const joined=person=>{if(disposed)return;picture.admit();const light=picture.lightIn(person.room);person.group.traverse(o=>{const m=o.material;if(!m?.isMeshStandardMaterial)return;if(!person.room)picture.lightOutside(m);else if(light.map){m.envMap=light.map;m.envMapIntensity=light.intensity*(m.userData.envScale??=1)}});needsFrame=true};
+    for(const person of world.people)progressiveLoads.push(person.ready.then(joined).catch(error=>console.warn('Someone could not come in today.',error)));
     for(const load of world.loads)progressiveLoads.push(load.then(arrived).catch(error=>console.warn('Some of the street could not load.',error)));
     // Materials inside a shop are lit by that shop, not by the sky.
-    picture.interiors.push(...world.rooms);picture.enterRoom=room=>lampFor(room?NEXT_DOOR[room.name]?room.name:null:nextDoorAt(camera.position.x));
+    picture.interiors.push(...world.rooms);picture.enterRoom=room=>lampFor(room?NEXT_DOOR[room.name]?room.name:null:nextDoorAt(me.x));
     on(document,'site-theme-change',applyTheme);progressiveLoads.push(applyTheme());
     const stationNav=stage.querySelector('.world-station-links');
     const stationCue=stage.querySelector('.world-station-cue');
     const stationCueLabel=stationCue?.querySelector('span');
-    let cueKey=null,cueHidden=true;
+    let cueKey=null,cueHidden=true,nearestDistance=Infinity;
     const guideGroup=world.greeter?.group;
     const stationDefinitions=[...(world.stationLinks||[])];
     if(guideGroup)stationDefinitions.push({id:'concierge',label:'Ask Olivia',href:'/concierge/',anchor:guideGroup.position.clone().add(new THREE.Vector3(0,1.72,0)),position:guideGroup.position.clone(),radius:2.6,outside:true});
@@ -103,7 +115,7 @@ export async function mountWalkScene(stage){
       guideBubbleAnchor.copy(guideGroup.position);guideBubbleAnchor.y+=1.98;
       const point=guideBubbleAnchor.clone().project(camera);
       const range=camera.position.distanceTo(guideBubbleAnchor);
-      const distance=Math.hypot(camera.position.x-guideGroup.position.x,camera.position.z-guideGroup.position.z);
+      const distance=Math.hypot(me.x-guideGroup.position.x,me.z-guideGroup.position.z);
       const show=distance<9&&range<14&&point.z>-1&&point.z<1&&Math.abs(point.x)<.8&&point.y>-.6&&point.y<.88;
       if(guideBubbleShown!==show){guideBubble.hidden=!show;guideBubbleShown=show}
       if(!show)return;
@@ -115,13 +127,13 @@ export async function mountWalkScene(stage){
       if(guideBubbleTop!==top){guideBubble.style.top=top;guideBubbleTop=top}
     }
     function updateStationLinks(){
-      const zone=zoneAt(camera.position.x,camera.position.z),inside=zone==='store'||zone==='studio';let closest=null,closestDistance=Infinity;
+      const zone=zoneAt(me.x,me.z),inside=zone==='store'||zone==='studio';let closest=null,closestDistance=Infinity;
       camera.updateMatrixWorld();
       updateGuideBubble(inside);
       for(const station of stations){
         const point=station.anchor.clone().project(camera);
         const range=camera.position.distanceTo(station.anchor);
-        const distance=Math.hypot(camera.position.x-station.position.x,camera.position.z-station.position.z);
+        const distance=Math.hypot(me.x-station.position.x,me.z-station.position.z);
         const accessible=station.zone?station.zone===zone||station.outside===true:inside||station.outside===true;
         // Screen-height arcade pills stay reachable when the cabinet fills the
         // view; the old overhead marker disappeared above a close visitor.
@@ -141,7 +153,7 @@ export async function mountWalkScene(stage){
         // at the floor) left a stale "View products" pinned to the screen.
         if(show&&distance<closestDistance){closest=station;closestDistance=distance;}
       }
-      nearestStation=closest;
+      nearestStation=closest;nearestDistance=closestDistance;
       if(stationCue){
         const hidden=!closest;
         if(cueHidden!==hidden){stationCue.hidden=hidden;cueHidden=hidden;}
@@ -180,13 +192,13 @@ export async function mountWalkScene(stage){
       else if(picture.quality.mirror&&stage.dataset.lighting==='dark'){picture.quality.dropMirror();stage.dataset.mirror='off'}
       else if(picture.occlusion&&!picture.quality.aoOff){picture.quality.aoOff=true;stage.dataset.occlusion='off'}
     }
-    const resize=()=>{const {width,height}=stage.getBoundingClientRect();if(!width||!height)return;renderer.setSize(width,height);camera.aspect=width/height;baseFov=width<650?64:54;camera.fov=baseFov*zoom;camera.updateProjectionMatrix();picture.resize(width,height);needsFrame=true;};
+    const resize=()=>{const {width,height}=stage.getBoundingClientRect();if(!width||!height)return;renderer.setSize(width,height);camera.aspect=width/height;baseFov=width<650?64:54;camera.fov=baseFov*zoom;camera.updateProjectionMatrix();player.fit(width,height);picture.resize(width,height);needsFrame=true;};
     const ro=new ResizeObserver(resize);ro.observe(stage);cleanup.push(()=>ro.disconnect());resize();
     const observer=new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;if(!visible)clearInput();lastTime=0},{threshold:.03});observer.observe(stage);cleanup.push(()=>observer.disconnect());
     const focus=()=>{if(suspended())return;keyboardReleased=false;canvas.focus({preventScroll:true})};
-    const resetView=()=>{if(suspended())return;clearInput();endTour();cancelAuto();camera.position.copy(entrancePosition);yaw=targetYaw=entranceYaw;pitch=targetPitch=entrancePitch;camera.rotation.set(pitch,yaw,0,'YXZ');hero.classList.remove('is-exploring');updateStationLinks();focus()};
+    const resetView=()=>{if(suspended())return;clearInput();endTour();cancelAuto();stopPlaying();toEntrance();needsFrame=true;hero.classList.remove('is-exploring');updateStationLinks();focus()};
     on(document,'world-overlay-change',event=>{
-      stage.dataset.suspended=String(Boolean(event.detail?.open));
+      stage.dataset.suspended=String(Boolean(event.detail?.open));if(suspended())stopPlaying();
       clearInput();lastTime=0;lastDraw=0;needsFrame=true;
       if(!suspended()){
         // Back from a panel: the lens eases out again; the visitor keeps facing the station.
@@ -221,9 +233,19 @@ export async function mountWalkScene(stage){
       }
       return null;
     };
+    /** Someone close enough to greet, under a point of the picture. */
+    const personAt=(clientX,clientY)=>{
+      const bounds=canvas.getBoundingClientRect();scenePointer.set((clientX-bounds.left)/bounds.width*2-1,-(clientY-bounds.top)/bounds.height*2+1);camera.updateMatrixWorld();sceneRay.setFromCamera(scenePointer,camera);
+      return world.personOn?.(sceneRay.ray,me)||null;
+    };
+    const greetAt=(clientX,clientY)=>{const person=personAt(clientX,clientY);if(!person)return false;sayHello();return true};
     const openTargetAt=(clientX,clientY)=>{
-      const target=targetAt(clientX,clientY);if(!target)return walkToPoint(clientX,clientY);
-      clearInput();
+      const target=targetAt(clientX,clientY);if(target)return openTarget(target);
+      if(greetAt(clientX,clientY))return;
+      return walkToPoint(clientX,clientY);
+    };
+    const openTarget=target=>{
+      clearInput();player.press();stopPlaying();
       if(/^https?:/.test(target.href)){window.open(target.href,'_blank','noopener,noreferrer');return}
       const navigation=new CustomEvent('world-navigate',{detail:{path:target.href},cancelable:true});
       if(document.dispatchEvent(navigation))window.location.assign(target.href);
@@ -240,12 +262,12 @@ export async function mountWalkScene(stage){
     const floorPlane=new THREE.Plane(new THREE.Vector3(0,1,0),0),floorHit=new THREE.Vector3();
     function cancelAuto(){if(!auto.path.length&&!auto.look)return;auto.path=[];auto.look=null;auto.done=null;marker.visible=false;needsFrame=true}
     function walkTo(goal,{look=null,done=null,tour=false,showMarker=true}={}){
-      const path=findPath({x:camera.position.x,z:camera.position.z},goal);
+      const path=findPath({x:me.x,z:me.z},goal);
       if(!path.length)return false;
       explore();
       if(reduced.matches){
-        const end=path[path.length-1];camera.position.x=end.x;camera.position.z=end.z;auto.path=[];auto.look=null;
-        if(look){const dx=look.x-end.x,dz=look.z-end.z;yaw=targetYaw=Math.atan2(-dx,-dz);pitch=targetPitch=THREE.MathUtils.clamp(Math.atan2(look.y-camera.position.y,Math.hypot(dx,dz)),-.5,.4)}
+        const end=path[path.length-1];me.x=end.x;me.z=end.z;auto.path=[];auto.look=null;
+        if(look){const dx=look.x-end.x,dz=look.z-end.z;yaw=targetYaw=Math.atan2(-dx,-dz);pitch=targetPitch=THREE.MathUtils.clamp(Math.atan2(look.y-EYES,Math.hypot(dx,dz)),-.5,.4)}
         needsFrame=true;done?.();return true;
       }
       Object.assign(auto,{path,look,done,stuck:0,tour});
@@ -265,10 +287,10 @@ export async function mountWalkScene(stage){
     // Eased steering: the turn slows as it closes on its heading (an exponential
     // approach, never faster than maxRate), so the camera settles instead of snapping.
     const ease=(err,dt,rate,maxRate)=>Math.sign(err)*Math.min(Math.abs(err),Math.max(.2*dt,Math.min(maxRate*dt,Math.abs(err)*(1-Math.exp(-rate*dt)))));
-    const lookAngles=look=>{const dx=look.x-camera.position.x,dz=look.z-camera.position.z;return {yaw:Math.atan2(-dx,-dz),pitch:THREE.MathUtils.clamp(Math.atan2(look.y-camera.position.y,Math.hypot(dx,dz)),-.5,.4)}};
+    const lookAngles=look=>{const dx=look.x-me.x,dz=look.z-me.z;return {yaw:Math.atan2(-dx,-dz),pitch:THREE.MathUtils.clamp(Math.atan2(look.y-EYES,Math.hypot(dx,dz)),-.5,.4)}};
     function followAuto(dt){
       if(auto.path.length){
-        const next=auto.path[0],dx=next.x-camera.position.x,dz=next.z-camera.position.z,dist=Math.hypot(dx,dz);
+        const next=auto.path[0],dx=next.x-me.x,dz=next.z-me.z,dist=Math.hypot(dx,dz);
         if(dist<.14){auto.path.shift();if(!auto.path.length){marker.visible=false;if(!auto.look){const done=auto.done;auto.done=null;done?.()}}return}
         // Speed follows the distance left to the destination, not to the next waypoint,
         // so the walk is one glide that slows once, at the end.
@@ -282,9 +304,9 @@ export async function mountWalkScene(stage){
         pitch=targetPitch=pitch+ease(face.pitch-pitch,dt,4,1.2);
         if(approach||Math.abs(moveErr)<1.1){
           const speed=WALK_SPEED*(auto.tour?1.35:1.15)*Math.min(1,remaining/1.2+.25),k=Math.min(dist,speed*dt)/dist;
-          const moved=slideMove(camera.position,dx*k,dz*k,world.city.traffic);
-          if(Math.hypot(moved.x-camera.position.x,moved.z-camera.position.z)<1e-4){auto.stuck+=dt;if(auto.stuck>.7)cancelAuto()}else auto.stuck=0;
-          camera.position.x=moved.x;camera.position.z=moved.z;
+          const moved=slideMove(me,dx*k,dz*k,world.city.traffic);
+          if(Math.hypot(moved.x-me.x,moved.z-me.z)<1e-4){auto.stuck+=dt;if(auto.stuck>.7)cancelAuto()}else auto.stuck=0;
+          me.x=moved.x;me.z=moved.z;
         }
         return;
       }
@@ -324,7 +346,7 @@ export async function mountWalkScene(stage){
       if(focusTitle)q('.world-tour-title').focus({preventScroll:true});
       if(place)walkTo(place.at,{look:place.look,tour:true,showMarker:false});
     }
-    function startTour(){if(suspended())return;tour.active=true;tourCard.hidden=false;tourStart.hidden=true;stage.dataset.touring='true';showStop(0,{focusTitle:true});sfx('click')}
+    function startTour(){if(suspended())return;stopPlaying();tour.active=true;tourCard.hidden=false;tourStart.hidden=true;stage.dataset.touring='true';showStop(0,{focusTitle:true});sfx('click')}
     function endTour(){if(!tour.active)return;tour.active=false;tourCard.hidden=true;tourStart.hidden=false;delete stage.dataset.touring;cancelAuto()}
     // Push-in before a panel opens (game-shell.js waits on detail.wait). The camera turns
     // to the panel's station when it is in view from here — inside the store and within
@@ -336,7 +358,7 @@ export async function mountWalkScene(stage){
       const detail=event.detail||{};
       if(suspended()||!visible||document.hidden||reduced.matches||stage.dataset.failed==='true'||stage.dataset.rendered!=='true')return;
       cancelAuto();clearInput();
-      const zone=zoneAt(camera.position.x,camera.position.z),inside=zone==='store'||zone==='studio';let target=null,best=Infinity;
+      const zone=zoneAt(me.x,me.z),inside=zone==='store'||zone==='studio';let target=null,best=Infinity;
       for(const id of panelStations[detail.key]||[]){
         const station=stations.find(candidate=>candidate.id===id);if(!station)continue;
         const range=camera.position.distanceTo(station.anchor);
@@ -344,9 +366,9 @@ export async function mountWalkScene(stage){
       }
       let toYaw=yaw,toPitch=pitch;
       if(target){
-        const dx=target.x-camera.position.x,dz=target.z-camera.position.z;
+        const dx=target.x-me.x,dz=target.z-me.z;
         const turn=angleDelta(Math.atan2(-dx,-dz),yaw);
-        if(Math.abs(turn)<2.4){toYaw=yaw+turn;toPitch=THREE.MathUtils.clamp(Math.atan2(target.y-camera.position.y,Math.hypot(dx,dz)),-.35,.3)}
+        if(Math.abs(turn)<2.4){toYaw=yaw+turn;toPitch=THREE.MathUtils.clamp(Math.atan2(target.y-EYES,Math.hypot(dx,dz)),-.35,.3)}
       }
       const turning=Math.abs(toYaw-yaw)>.05;
       focusAnim?.resolve?.();
@@ -359,19 +381,43 @@ export async function mountWalkScene(stage){
     on(q('.world-tour-next'),'click',()=>{if(tour.index<TOUR.length-1)showStop(tour.index+1);else{endTour();focus()}});
     on(tourCard,'keydown',event=>{if(event.key==='Escape'){event.stopPropagation();endTour();focus()}});
     on(q('.world-tour-open'),'click',event=>{const href=q('.world-tour-open').getAttribute('href');if(/^https?:/.test(href))return;const navigation=new CustomEvent('world-navigate',{detail:{path:href},cancelable:true});if(!document.dispatchEvent(navigation))event.preventDefault()});
+    // ── Being the robot ───────────────────────────────────────────────────────
+    // With a mouse, the visitor can hand it over to the robot's head: it is caught (pointer lock) and looks
+    // around, A and D step sideways, and a click uses whatever is ahead. Escape gives the mouse back.
+    const canPlay=!mobile.matches&&matchMedia('(pointer:fine)').matches&&typeof canvas.requestPointerLock==='function';
+    const playStart=stage.querySelector('.world-play-start'),viewButton=stage.querySelector('.world-view'),reticle=stage.querySelector('.world-reticle'),reticleLabel=reticle?.querySelector('span');
+    if(canPlay)stage.dataset.canPlay='true';
+    async function startPlaying(){if(!canPlay||suspended()||playing)return;endTour();explore();if(player.mode==='chase')toggleOutside(false);focus();try{await canvas.requestPointerLock()}catch{/* the browser said no: dragging and the keys still work */}}
+    function stopPlaying(){if(document.pointerLockElement===canvas)document.exitPointerLock();setPlaying(false)}
+    function setPlaying(value){if(playing===value)return;playing=value;keys.clear();heldCodes.clear();input.down=false;input.dragged=false;stage.dataset.playing=String(value);if(value)sfx('blip');needsFrame=true}
+    on(document,'pointerlockchange',()=>setPlaying(document.pointerLockElement===canvas));
+    if(playStart)on(playStart,'click',startPlaying);on(document,'world-play-start',()=>{if(canPlay)startPlaying();else{explore();focus()}});
+    function useWhatIsAhead(){const target=aim?.target||nearestStation;if(target)return openTarget(target);if(aim?.person)sayHello();else player.press()}
+    function sayHello(){explore();if(player.hello()){world.hello?.(me);sfx('chime',{pitch:1.35});needsFrame=true}}
+    function toggleOutside(on){if(player.mode==='meet'){explore();return}player.outside(on);const outside=player.mode==='chase';stage.dataset.outside=String(outside);if(viewButton){viewButton.setAttribute('aria-pressed',String(outside));viewButton.querySelector('.world-view-label').textContent=outside?'Robot’s eyes':'See your robot'}needsFrame=true}
+    if(viewButton)on(viewButton,'click',()=>{explore();toggleOutside();focus()});
+    // What the visitor is looking at: something to use, or someone to wave at. Asked a few times a second.
+    let aim=null,aimAt=0,aimKey='';
+    function takeAim(time){
+      if(!playing){if(aimKey){aimKey='';aim=null;delete reticle.dataset.on}return}
+      if(time-aimAt<90)return;aimAt=time;const box=canvas.getBoundingClientRect(),x=box.left+box.width/2,y=box.top+box.height/2,target=targetAt(x,y),person=target?null:personAt(x,y);
+      aim=target||person?{target,person}:null;const label=target?target.label||nearestStation?.label||'Open':person?'Say hello':'';if(label===aimKey)return;aimKey=label;if(label){reticle.dataset.on='true';reticleLabel.textContent=label}else delete reticle.dataset.on;
+    }
     if(new URLSearchParams(location.search).get('tour')==='1')setTimeout(startTour,600);
     // The welcome card asks for the tour before the first frame may have drawn; it starts once there is a picture.
     let tourQueued=false;
     on(document,'world-tour-start',()=>{if(stage.dataset.rendered==='true')startTour();else tourQueued=true});
     on(canvas,'focus',()=>keyboardReleased=false);on(canvas,'blur',clearInput);
-    on(canvas,'pointerdown',event=>{if(suspended()||event.button!==0)return;focus();input.down=true;input.id=event.pointerId;input.x=input.startX=event.clientX;input.y=input.startY=event.clientY;input.dragged=false;input.type=event.pointerType;canvas.style.cursor='grabbing';capturePointer(canvas,event.pointerId)});
+    on(canvas,'pointerdown',event=>{if(suspended()||event.button!==0)return;focus();if(playing){useWhatIsAhead();return}input.down=true;input.id=event.pointerId;input.x=input.startX=event.clientX;input.y=input.startY=event.clientY;input.dragged=false;input.type=event.pointerType;canvas.style.cursor='grabbing';capturePointer(canvas,event.pointerId)});
     on(canvas,'pointermove',event=>{
       if(suspended())return;
-      if(!input.down){if(event.pointerType!=='touch')canvas.style.cursor=targetAt(event.clientX,event.clientY)?'pointer':'';return}
+      if(playing){const look=mouseLook(targetYaw,targetPitch,event.movementX,event.movementY);yaw=targetYaw=look.yaw;pitch=targetPitch=look.pitch;if(auto.path.length||auto.look)cancelAuto();needsFrame=true;return}
+      if(player.mode==='meet'){const box=canvas.getBoundingClientRect();player.notice((event.clientX-box.left)/box.width*2-1,(event.clientY-box.top)/box.height*2-1)}
+      if(!input.down){if(event.pointerType!=='touch')canvas.style.cursor=targetAt(event.clientX,event.clientY)||personAt(event.clientX,event.clientY)?'pointer':'';return}
       if(input.id!==event.pointerId)return;
       const dx=event.clientX-input.x,dy=event.clientY-input.y;
       if(Math.hypot(event.clientX-input.startX,event.clientY-input.startY)>6)input.dragged=true;
-      if(input.dragged){cancelAuto();if(input.type==='touch'&&Math.abs(event.clientY-input.startY)>Math.abs(event.clientX-input.startX)*1.25){input.down=false;return}explore();yaw=targetYaw-=dx*.003;if(input.type!=='touch')pitch=targetPitch=THREE.MathUtils.clamp(targetPitch-dy*.0024,-.8,.7)}
+      if(input.dragged){cancelAuto();if(input.type==='touch'&&Math.abs(event.clientY-input.startY)>Math.abs(event.clientX-input.startX)*1.25){input.down=false;return}explore();yaw=targetYaw-=dx*.003;if(input.type!=='touch')pitch=targetPitch=THREE.MathUtils.clamp(targetPitch-dy*.0024,LOOK_DOWN,.8)}
       input.x=event.clientX;input.y=event.clientY;
     });
     on(canvas,'pointerup',event=>{
@@ -381,7 +427,7 @@ export async function mountWalkScene(stage){
     });on(canvas,'pointercancel',clearInput);
     on(canvas,'pointerleave',()=>{if(!input.down)canvas.style.cursor=''});
     on(canvas,'lostpointercapture',event=>{pointerCaptures.delete(event.pointerId);if(input.id===event.pointerId){input.down=false;input.id=null}});
-    let running=false;const readShift=event=>{running=event.shiftKey};on(document,'keydown',readShift);on(document,'keyup',readShift);on(window,'blur',()=>{running=false});
+    const readShift=event=>{running=event.shiftKey};on(document,'keydown',readShift);on(document,'keyup',readShift);on(window,'blur',()=>{running=false});
     on(document,'keydown',event=>{
       if(suspended())return;
       if(event.key==='Tab'||event.key==='Escape'){
@@ -395,18 +441,15 @@ export async function mountWalkScene(stage){
       const keyboardVisible=visible&&(focusKind==='canvas'||(rect.bottom>innerHeight*.55&&rect.top<innerHeight*.45));
       if(!canClaimSceneKeys({visible:keyboardVisible,released:keyboardReleased,focus:focusKind,modified:event.ctrlKey||event.metaKey||event.altKey}))return;
       if(event.key==='Home'){event.preventDefault();resetView();return}
-      if(event.key==='Enter'&&nearestStation){
-        event.preventDefault();clearInput();
-        if(nearestStation.external){window.open(nearestStation.href,'_blank','noopener,noreferrer');return}
-        const navigation=new CustomEvent('world-navigate',{detail:{path:nearestStation.href},cancelable:true});
-        if(document.dispatchEvent(navigation))window.location.assign(nearestStation.href);
-        return;
-      }
-      const intent=walkingIntentForKey(event.code)||walkingIntentForKey(event.key);
+      const letter=event.key.length===1?event.key.toLowerCase():'';
+      if((event.key==='Enter'||letter==='e')&&nearestStation){event.preventDefault();openTarget(nearestStation);return}
+      if(letter==='f'&&!event.repeat){event.preventDefault();sayHello();return}
+      if(letter==='v'&&!event.repeat){event.preventDefault();toggleOutside();return}
+      const intent=walkingIntentForKey(event.code,{looking:playing})||walkingIntentForKey(event.key,{looking:playing});
       if(!intent)return;
       event.preventDefault();cancelAuto();heldCodes.set(event.code||event.key,intent);keys.add(intent);explore();focus();
     });
-    on(document,'keyup',event=>{const intent=walkingIntentForKey(event.code)||walkingIntentForKey(event.key);heldCodes.delete(event.code||event.key);if(intent&&![...heldCodes.values()].includes(intent))keys.delete(intent)});
+    on(document,'keyup',event=>{const code=event.code||event.key,intent=heldCodes.get(code);heldCodes.delete(code);if(intent&&![...heldCodes.values()].includes(intent))keys.delete(intent)});
     on(window,'blur',clearInput);on(document,'visibilitychange',()=>{lastTime=0;if(document.hidden)clearInput()});
     for(const button of stage.querySelectorAll('[data-world-move]')){
       on(button,'pointerdown',event=>{if(suspended())return;event.preventDefault();cancelAuto();focus();capturePointer(button,event.pointerId);moves.add(button.dataset.worldMove);explore()});
@@ -439,40 +482,43 @@ export async function mountWalkScene(stage){
       const paused=suspended();
       if(paused&&!needsFrame){lastTime=0;return}
       // Phones idle at 30fps to save battery, but a moving camera always gets every frame.
-      const moving=!paused&&Boolean(auto.path.length||auto.look||focusAnim||keys.size||moves.size||stick.id!==null||(input.down&&input.dragged));
+      const moving=!paused&&Boolean(player.moving||playing||auto.path.length||auto.look||focusAnim||keys.size||moves.size||stick.id!==null||(input.down&&input.dragged));
       if(mobile.matches&&!needsFrame&&!moving&&time-lastDraw<32)return;
       adaptQuality(time,!paused&&lastTime>0&&(moving||!mobile.matches));
       const dt=paused?0:lastTime?Math.min((time-lastTime)/1000,.1):1/60;lastTime=paused?0:time;lastDraw=time;
       const axes=paused?{forward:0,turn:0}:readWalkAxes(keys,moves,stick);
-      const beforeX=camera.position.x,beforeZ=camera.position.z;
-      const step=walkStep(axes,yaw,dt,running&&axes.forward>0?RUN_SPEED:WALK_SPEED);
+      const beforeX=me.x,beforeZ=me.z;
+      const step=walkStep(axes,yaw,dt,running&&axes.forward>=0?RUN_SPEED:WALK_SPEED);
       yaw=targetYaw=step.yaw;
-      if(step.dx||step.dz){const next=slideMove(camera.position,step.dx,step.dz,world.city.traffic);camera.position.x=next.x;camera.position.z=next.z}
-      if(!paused&&!axes.forward&&!axes.turn&&(auto.path.length||auto.look))followAuto(dt);
+      if(step.dx||step.dz){const next=slideMove(me,step.dx,step.dz,[...world.city.traffic,...world.city.walkers]);me.x=next.x;me.z=next.z}
+      if(!paused&&!axes.forward&&!axes.turn&&!axes.side&&(auto.path.length||auto.look))followAuto(dt);
       if(focusAnim){
         const t=Math.min(1,(performance.now()-focusAnim.start)/focusAnim.dur),e=t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
         yaw=targetYaw=focusAnim.fromYaw+(focusAnim.toYaw-focusAnim.fromYaw)*e;
         targetPitch=focusAnim.fromPitch+(focusAnim.toPitch-focusAnim.fromPitch)*e;
-        zoom=focusAnim.fromZoom+(focusAnim.toZoom-focusAnim.fromZoom)*e;camera.fov=baseFov*zoom;camera.updateProjectionMatrix();
-        needsFrame=true;
+        zoom=focusAnim.fromZoom+(focusAnim.toZoom-focusAnim.fromZoom)*e;needsFrame=true;
         if(t>=1){const done=focusAnim.resolve;focusAnim=null;done?.()}
       }
-      pitch=targetPitch;camera.rotation.set(pitch,yaw,0,'YXZ');
+      pitch=targetPitch;
+      const walked=Math.hypot(me.x-beforeX,me.z-beforeZ),hurried=dt>0&&walked/dt>3.6;
+      player.update(dt,{yaw,pitch,running:hurried,reaching:Boolean(aim?.target||(nearestStation&&nearestDistance<1.9)),paused});
+      const lens=baseFov*zoom*player.lens;if(Math.abs(camera.fov-lens)>.001){camera.fov=lens;camera.updateProjectionMatrix()}
       if(marker.visible)marker.scale.setScalar(1+Math.sin(time*.006)*.08);
-      stride+=Math.hypot(camera.position.x-beforeX,camera.position.z-beforeZ);if(stride>(running?.95:.66)){stride=0;sfx('step')}
-      const area=zoneAt(camera.position.x,camera.position.z),nowInside=area!=='sidewalk';if(nowInside!==wasInside){if(nowInside)sfx('chime');wasInside=nowInside}
-      updateStationLinks();
-      if(!paused&&!reduced.matches)worldTime+=dt;world.update(worldTime,paused||reduced.matches,camera.position,camera);
-      if(mobile.matches){const beside=nextDoorAt(camera.position.x);if(beside!==lampNextDoor)lampFor(beside)}
+      stride+=walked;if(stride>(hurried?.95:.64)){stride=0;sfx('step')}
+      const area=zoneAt(me.x,me.z),nowInside=area!=='sidewalk';if(nowInside!==wasInside){if(nowInside)sfx('chime');wasInside=nowInside}
+      updateStationLinks();takeAim(time);
+      if(!paused&&!reduced.matches)worldTime+=dt;world.update(worldTime,paused||reduced.matches,me,camera);
+      if(mobile.matches){const beside=nextDoorAt(me.x);if(beside!==lampNextDoor)lampFor(beside)}
       picture.adapt=area==='store'||area==='studio'?1.26:1;needsFrame=picture.render(dt,moving);
       if(stage.dataset.rendered!=='true'&&picture.presentable){stage.dataset.rendered='true';if(tourQueued){tourQueued=false;setTimeout(startTour,400)}}
       if(stage.dataset.area!==area){stage.dataset.area=area;document.dispatchEvent(new CustomEvent('store-area',{detail:{area}}))}
     }
     // Development only (Vite drops it from the build): photograph a pose, read the cost of a frame.
     if(import.meta.env.DEV)window.__studio={THREE,scene,camera,renderer,world,picture,
-      pose(x,z,nextYaw,nextPitch=0,y=1.72){camera.position.set(x,y,z);yaw=targetYaw=nextYaw;pitch=targetPitch=nextPitch;needsFrame=true},
+      player,meet(){toEntrance();needsFrame=true},play:setPlaying,
+      pose(x,z,nextYaw,nextPitch=0,y=EYES,bare=false){me.set(x,0,z);player.settle(y,bare); /* bare: an empty street, for photographs */ yaw=targetYaw=nextYaw;pitch=targetPitch=nextPitch;player.update(0,{yaw,pitch});player.update(.5,{yaw,pitch});needsFrame=true},
       stats(){const auto=renderer.info.autoReset;renderer.info.autoReset=false;renderer.info.reset();const start=performance.now();for(let i=0;i<10;i++)picture.render(.016,false);const pixel=new Uint8Array(4),gl=renderer.getContext();gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,pixel);const ms=(performance.now()-start)/10;const {calls,triangles}=renderer.info.render;renderer.info.autoReset=auto;return {ms:+ms.toFixed(2),calls:Math.round(calls/10),triangles:Math.round(triangles/10),textures:renderer.info.memory.textures,geometries:renderer.info.memory.geometries}}};
-    let stride=0,wasInside=zoneAt(camera.position.x,camera.position.z)!=='sidewalk';
+    let stride=0,wasInside=zoneAt(me.x,me.z)!=='sidewalk';
     picture.admit();
     frame=requestAnimationFrame(render);
     const dispose=()=>{if(disposed)return;disposed=true;cancelAnimationFrame(frame);clearInput();cleanup.forEach(fn=>fn());scene.traverse(object=>{object.geometry?.dispose();const materials=Array.isArray(object.material)?object.material:[object.material];for(const material of materials){if(!material)continue;for(const value of Object.values(material))if(value?.isTexture)value.dispose();material.dispose()}});picture?.dispose();renderer.dispose()};
