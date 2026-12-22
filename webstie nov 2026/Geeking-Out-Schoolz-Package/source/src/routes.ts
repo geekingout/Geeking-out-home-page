@@ -69,6 +69,11 @@ export const SERVICE_ROUTES: ServiceRoute[] = [
         doc: 'AI Product Development & SaaS MVPs | Geeking Out NYC',
         desc: 'Turn an AI product idea into a launched SaaS or internal tool: validation, prototype, MVP and launch, with usage costs, guardrails and evaluations planned in from day one.',
     },
+    {
+        tag: 'games', slug: 'game-development',
+        doc: 'Game Development: Browser, 3D & Learning Games | Geeking Out',
+        desc: 'Browser, 3D and learning games built in-house in NYC. Play our own: Gohattan, a 3D city; Kabonzo’s classroom games; Mumu’s games for kids; and a retro arcade.',
+    },
 ];
 
 /**

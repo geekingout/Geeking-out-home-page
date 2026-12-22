@@ -81,6 +81,7 @@ test('a question that names a service links that service\'s page, a general one 
   assert.ok(hrefs('Can you build us a mobile app?').includes('/services/custom-software-development/'));
   assert.ok(hrefs('We need an explainer video').includes('/services/ai-video-production/'));
   assert.ok(hrefs('I have a SaaS idea and need an MVP').includes('/services/ai-product-development/'));
+  assert.ok(hrefs('Can you build a 3D game for our brand?').includes('/services/game-development/'));
   assert.deepEqual(hrefs('What services do you offer?'),['/services/']);
   assert.ok(!hrefs('Can you automate our inbox?').includes('/services/'));
   // A school's website is Schoolz, never the custom-software page.

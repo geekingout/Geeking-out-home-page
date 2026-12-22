@@ -22,6 +22,7 @@ const faq = question => { const item = FAQ.find(f => f.question === question); i
 const quote = name => { const item = QUOTES.find(q => q.name.startsWith(name)); if (!item) throw new Error(`Quote not found: ${name}`); return item; };
 const service = tag => SERVICES.find(s => s.tag === tag);
 
+const COUNT = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
 const PRICED = 'Quoted per project, not off a rate card: a fixed fee to design and build it, then an optional monthly retainer to keep it running and improving. The full number is in writing before any work starts.';
 const DATA = 'It stays yours. Wherever possible we build inside your own accounts and infrastructure, and an assistant only shows people what they can already open.';
 
@@ -357,6 +358,71 @@ export const SERVICE_PAGES = [
     ],
     form: { title: 'What’s your idea?', chips: ['A new SaaS idea', 'An AI feature for our app', 'An internal AI tool', 'Validate an idea first'], placeholder: 'Who it’s for, the problem it solves, and where you are today…', submit: 'Send it to the team' },
   },
+  {
+    // Game development (2026-12-21, Victor: "add game development and include our game
+    // here and the other games as samples"). The samples are all ours, and every fact
+    // about them is from their case studies (case-study-content.js) or arcade.js.
+    tag: 'games', name: 'Game development', tint: '#F6C9A7',
+    h1: 'Games people play, wherever they already are.',
+    lead: 'Browser games, 3D worlds and learning games, designed and built by our in-house team in New York City. We make games of our own, too: Gohattan, the 3D city around our studio; Kabonzo’s classroom games; Mumu’s learning games for young children; and the arcade on this site.',
+    cta: 'Tell us about your game',
+    art: 'A game level appears, a character jumps across platforms collecting coins, the score climbs and the level is cleared.',
+    tags: ['3D worlds in the browser', 'Learning and classroom games', 'Web, iOS and Android'],
+    problem: 'We want people to play, not just read.',
+    samples: {
+      label: 'Our games', title: 'Play what we’ve made',
+      intro: 'Every game here is ours, built by the team that would build yours. Gohattan and the arcade play right here in your browser.',
+      items: [
+        { name: 'Gohattan', kind: '3D world · Browser', img: '/images/products/studio-desktop.webp', size: [1280, 800], alt: 'Gohattan by day: the Geeking Out storefront, with Schoolz next door', text: 'Two blocks of New York in 3D around our studio: traffic, passers-by, day or night by your clock, and a robot you walk as. It runs on a phone, with no loading screen.', links: [['/studio/', 'Play Gohattan'], ['/products/studio/', 'How we built it']] },
+        { name: 'Kabonzo', kind: 'Classroom games · Web', img: '/images/products/kabonzo-desktop.webp', size: [1280, 2134], alt: 'The Kabonzo website', text: 'Eight classroom games, from Quiz Arena to Boss Battle. AI drafts the questions, the teacher approves them, and a whole class can play on one smartboard.', links: [['https://kabonzo.com/', 'kabonzo.com', true], ['/products/kabonzo/', 'Case study']] },
+        { name: 'Mumu', kind: 'Learning games · iPhone and iPad', img: '/images/products/mumu-desktop.webp', size: [1280, 1892], alt: 'The Mumu website', text: 'A listening game, flashcards, instruments and drawing for children up to five, in nine languages, with no ads and no accounts.', links: [['https://mumu.schoolz.me/', 'mumu.schoolz.me', true], ['/products/mumu/', 'Case study']] },
+        { name: 'The arcade', kind: 'Retro arcade · Browser', img: '/images/services/arcade-desktop.webp', size: [1280, 800], alt: 'The Geeking Out arcade', text: 'Breakout, Snake, Asteroids and Invaders, written from scratch for this site, with keyboard and touch controls.', links: [['/arcade/', 'Play the arcade']] },
+      ],
+    },
+    uses: {
+      label: 'What we build', title: 'Games with a job to do',
+      intro: 'A game to entertain, to teach or to put your brand in people’s hands, designed and built by the same team.',
+      items: [
+        ['map', '3D worlds in the browser', 'Spaces people walk through, built with three.js and WebGL and fast enough for a phone, like Gohattan.'],
+        ['school', 'Learning and classroom games', 'Games that turn a lesson into play, with the teacher in charge of every question, like Kabonzo.'],
+        ['game', 'Arcade and casual games', 'Quick games for a website or a campaign, with keyboard and touch controls.'],
+        ['phone', 'Games for iOS and Android', 'Apps for the App Store and Google Play. Mumu’s learning games are on iPhone and iPad.'],
+        ['sparkle', 'AI inside the game', 'Questions, characters or levels drafted by AI, checked by rules and a person before players see them.'],
+        ['star', 'Brand experiences', 'A playable world for a product, an event or a campaign: something people remember and share.'],
+      ],
+    },
+    explain: {
+      kind: 'cards', label: 'Built in from day one', title: 'What makes a web game feel good',
+      intro: 'Most of the work in a good game is the part players never notice.',
+      items: [
+        ['gauge', 'Frame rate first', 'A steady frame rate on an ordinary phone matters more than detail. Gohattan lowers its own quality when a device struggles, and never flickers back.'],
+        ['clock', 'No long loading screens', 'Players see something at once and the rest fills in, so nobody leaves before the game starts.'],
+        ['users', 'Controls for everyone', 'Keyboard, mouse and touch, plus a guided mode, explained on screen for people who don’t play games.'],
+        ['shield', 'Fair scoring', 'When scores matter, the server checks the answers. In Kabonzo, students’ devices never see the answer key.'],
+        ['lock', 'Privacy for young players', 'Games for children need no ads, no tracking and no child accounts. Mumu has none of them.'],
+      ],
+    },
+    steps: [
+      ['Concept', 'Who plays, where they play, and what makes it fun or worth learning from.'],
+      ['Prototype', 'A playable prototype early, rough but fun, in front of real players.'],
+      ['Build', 'Art, levels, sound and code in milestones you can play as they land.'],
+      ['Launch and tune', 'Release on the web or in the app stores, then tune it with what players actually do.'],
+    ],
+    get: ['A playable prototype before the full build', 'The full price and timeline in writing', 'Builds you can play at every milestone', 'Web, iOS and Android releases as you need them', 'An optional retainer for new levels and updates'],
+    fit: {
+      good: ['You know who will play, and where', 'You want people to come back, not just look once', 'Someone on your side can play-test the builds'],
+      not: ['A short video or a simple page would say it just as well', 'You need a console title with a large art department'],
+    },
+    timing: 'A playable prototype comes first, so you can feel the game early. The full build follows in milestones, with the timeline in writing before it starts.',
+    faq: [
+      ['What kinds of games do you build?', 'Browser games, 3D worlds people walk through, learning and classroom games, and games for iPhone, iPad and Android. Every sample on this page is ours: Gohattan, Kabonzo, Mumu and the arcade.'],
+      ['Will it run on a phone?', 'That’s where we start. Gohattan, our 3D city, runs in a phone’s browser with a thumb joystick, lowers its own quality when a device can’t keep up, and idles at 30 frames a second to save battery.'],
+      ['Can you build an educational game?', 'Yes. Kabonzo turns any lesson into eight classroom games, and Mumu’s apps teach first words, music and drawing to young children. Teachers and parents stay in charge of what players see.'],
+      faq('How much does a project cost?'),
+      faq('How long before we see something working?'),
+    ],
+    form: { title: 'What game do you have in mind?', chips: ['A browser game', 'A 3D world or experience', 'A learning or classroom game', 'A mobile game', 'A game for a campaign or event'], placeholder: 'Who will play it, where, and what they should feel or learn…', submit: 'Send it to the team' },
+  },
 ];
 
 const ROUTE = Object.fromEntries(SERVICE_ROUTES.map(r => [r.tag, r]));
@@ -369,7 +435,7 @@ const arrow = icon.right;
 
 // ── The hub: /services/ ────────────────────────────────────
 export function servicesHubHead({ label, title, lead }) {
-  return `<section class="pg-head sv-hub-head lp-dots" aria-labelledby="pg-title"><div class="lp-wrap sv-hub-grid"><div><span class="lp-label">${e(label)}</span><h1 id="pg-title">${title.split('<br>').map(dots).join(' <br>')}</h1><p class="pg-lead">${e(lead)}</p><div class="pg-head-actions"><a class="lp-btn" href="#services-list">See the six services${icon.down}</a><a class="sv-call" href="${servicePath('strategy')}">Not sure? Start with an AI audit${arrow}</a></div></div><div class="sv-hub-art">${serviceOrbit(SERVICE_PAGES.map(sp => sp.tag))}</div></div></section>`;
+  return `<section class="pg-head sv-hub-head lp-dots" aria-labelledby="pg-title"><div class="lp-wrap sv-hub-grid"><div><span class="lp-label">${e(label)}</span><h1 id="pg-title">${title.split('<br>').map(dots).join(' <br>')}</h1><p class="pg-lead">${e(lead)}</p><div class="pg-head-actions"><a class="lp-btn" href="#services-list">See all ${COUNT[SERVICE_PAGES.length] || SERVICE_PAGES.length} services${icon.down}</a><a class="sv-call" href="${servicePath('strategy')}">Not sure? Start with an AI audit${arrow}</a></div></div><div class="sv-hub-art">${serviceOrbit(SERVICE_PAGES.map(sp => sp.tag))}</div></div></section>`;
 }
 
 export function servicesHub() {
@@ -430,6 +496,18 @@ function proofBlock(sp) {
   return `<section class="lp-section" aria-labelledby="sv-proof-title"><div class="lp-wrap"><div class="sv-proof${shots ? ' sv-proof--shots' : ''}">${story}${shots ? `<div class="sv-shots">${shots}</div>` : ''}${quoteBlock}</div></div></section>`;
 }
 
+// A service's own work, playable or visitable (2026-12-21, the games page first): a
+// card per sample with its picture, a line and its links. Pictures are ours, local.
+function samplesBlock(sp) {
+  const x = sp.samples;
+  if (!x) return '';
+  const cards = x.items.map(item => {
+    const links = item.links.map(([href, label, ext]) => `<a class="lp-more" href="${e(href)}"${ext ? ' target="_blank" rel="noopener noreferrer"' : ''}>${e(label)}${ext ? newTab : ''}${icon.out()}</a>`).join('');
+    return `<li class="sv-sample"><a class="sv-sample-shot" href="${e(item.links[0][0])}"${item.links[0][2] ? ' target="_blank" rel="noopener noreferrer"' : ''} tabindex="-1" aria-hidden="true"><img src="${e(item.img)}" width="${item.size[0]}" height="${item.size[1]}" alt="" loading="lazy" decoding="async"></a><div class="sv-sample-body"><span class="lp-label">${e(item.kind)}</span><h3>${e(item.name)}</h3><p>${e(item.text)}</p><div class="pg-inline-links">${links}</div></div></li>`;
+  }).join('');
+  return `<section class="lp-section" id="samples" aria-labelledby="sv-samples-title"><div class="lp-wrap">${sectionHead('sv-samples-title', x.label, x.title, x.intro)}<ul class="sv-samples">${cards}</ul></div></section>`;
+}
+
 export function servicePage(sp) {
   const s = service(sp.tag), url = `${SITE_ORIGIN}${servicePath(sp.tag)}`;
   const uses = `<section class="lp-section" aria-labelledby="sv-uses-title"><div class="lp-wrap">${sectionHead('sv-uses-title', sp.uses.label, sp.uses.title, sp.uses.intro)}<ul class="sv-uses${sp.uses.items.length === 4 ? ' sv-uses--four' : ''}">${sp.uses.items.map(([ic, t, d]) => `<li><span class="sv-uses-icon">${glyph(ic)}</span><h3>${e(t)}</h3><p>${e(d)}</p></li>`).join('')}</ul></div></section>`;
@@ -450,7 +528,7 @@ export function servicePage(sp) {
       { '@type': 'FAQPage', mainEntity: sp.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
     ],
   };
-  return `${uses}${explain}${compare}${steps}${get}${proofBlock(sp)}${facts('Before you ask', 'Price, time and your data', sp.timing)}${form}${faqs}${related}${json(ld)}`;
+  return `${samplesBlock(sp)}${uses}${explain}${compare}${steps}${get}${proofBlock(sp)}${facts('Before you ask', 'Price, time and your data', sp.timing)}${form}${faqs}${related}${json(ld)}`;
 }
 
 // Shared with the Sunny page (sunny-page.js) and the education page (education-page.js).
