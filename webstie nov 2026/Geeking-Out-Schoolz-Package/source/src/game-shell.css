@@ -121,6 +121,10 @@ html:has(#world-shell) { scroll-behavior:auto;scroll-padding:0;font-synthesis:no
 .game-shell .world-instructions { background:none;text-shadow:0 1px 6px #140e0a,0 1px 3px #140e0a; }
 @media(min-width:651px) and (hover:hover) and (pointer:fine) { .game-shell .world-movement { display:none; } }
 @media(pointer:coarse) { .game-shell .world-station-link { width:44px;height:44px;min-height:44px; } }
+/* The parked car says what it is for, in words. */
+.game-shell .world-station-link.world-car-tag { width:auto;max-width:none;height:auto;min-height:44px;padding:8px 14px;gap:10px;border-color:#f26a1b;border-radius:999px; }
+.game-shell .world-station-link.world-car-tag > span { position:static;transform:none;padding:0;border:0;background:transparent;font-size:13px;font-weight:700;opacity:1; }
+.game-shell .world-station-link.world-car-tag:is(:hover,:focus-visible),.game-shell .world-station-link.world-car-tag:is(:hover,:focus-visible) > span { background:#f26a1b;color:#2b211a; }
 
 /* Dialog sizing, focus and scroll are kept separate from the content modules. */
 .game-dialog {

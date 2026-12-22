@@ -14,6 +14,7 @@ Useful editing points:
 
 - `src/content.ts`: company services, products, team, FAQ, social links, quotes and legal content. Rebuilding also updates the guide's company knowledge.
 - `src/world.js`, `src/walk-scene.js`, `src/player.js`, `src/robot.js`, `src/robot-parts.js`, `src/characters.js`: the store, the visitor's robot and the other two, and the people.
+- `src/drive.js`, `src/flight.js`, `src/solids.js`, `src/routine.js`: the rules for the car, the jetpack, the roofs and everyone's rounds. No 3D code, so `tests/street.test.mjs` tests them.
 - `src/site.js`, `src/store-panels.js`, CSS files: company panels and design.
 - `src/concierge.js`: typed/optional-voice chat UI.
 - `server/concierge.js`: server prompt, provider call, validation and rate limits.

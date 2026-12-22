@@ -6,7 +6,8 @@
    1.4.2). The AudioContext is created on that first gesture, never before.
 
    Public API — other modules talk to this one only through events:
-     document.dispatchEvent(new CustomEvent('store-sfx',{detail:{name:'chime'|'step'|'click'|'blip',pitch?:number}}))
+     document.dispatchEvent(new CustomEvent('store-sfx',{detail:{name:'chime'|'step'|'click'|'blip'|'door'|'honk'|'thud'|'whoosh',pitch?:number}}))
+     document.dispatchEvent(new CustomEvent('store-motor',{detail:{kind:'drive'|'fly'|'walk',level:0..1}}))   the car's hum, or the jetpack
      document.dispatchEvent(new CustomEvent('store-area',{detail:{area:'sidewalk'|'store'|'studio'}}))
    `pitch` is a frequency ratio (1 = the effect's own pitch, 2 = an octave
    up); for `blip` a value above 20 is read as Hz. `initAudio()` binds the
@@ -471,8 +472,37 @@ const SFX={
     g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.04,t+.003);g.gain.exponentialRampToValueAtTime(.0002,t+.09);
     o.connect(filterNode('lowpass',Math.min(f*4,9000),.5)).connect(g).connect(nodes.sfxBus);
   },
+  // A soft car door: a low thump and a small click.
+  door(t,r){
+    const g=ctx.createGain();g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.16,t+.004);g.gain.exponentialRampToValueAtTime(.0003,t+.16);
+    osc('sine',88*r,t,t+.18,{music:false}).connect(g).connect(nodes.sfxBus);
+    const n=ctx.createGain();n.gain.setValueAtTime(.05,t);n.gain.exponentialRampToValueAtTime(.0002,t+.05);noise(t,t+.06,{music:false}).connect(filterNode('bandpass',900*r,.8)).connect(n).connect(nodes.sfxBus);
+  },
+  // Two friendly notes, more scooter than truck.
+  honk(t,r){
+    for(const f of [440,554]){const g=ctx.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.045,t+.012);g.gain.setValueAtTime(.045,t+.2);g.gain.exponentialRampToValueAtTime(.0003,t+.3);osc('triangle',f*r,t,t+.32,{music:false}).connect(g).connect(nodes.sfxBus)}
+  },
+  thud(t,r){
+    const g=ctx.createGain(),o=osc('sine',120*r,t,t+.22,{music:false});o.frequency.exponentialRampToValueAtTime(48*r,t+.16);g.gain.setValueAtTime(.2,t);g.gain.exponentialRampToValueAtTime(.0003,t+.2);o.connect(g).connect(nodes.sfxBus);
+  },
+  whoosh(t,r){
+    const g=ctx.createGain(),f=filterNode('bandpass',420*r,.7);f.frequency.setValueAtTime(320*r,t);f.frequency.exponentialRampToValueAtTime(1500*r,t+.3);f.frequency.exponentialRampToValueAtTime(500*r,t+.8);
+    g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.12,t+.16);g.gain.exponentialRampToValueAtTime(.0003,t+.85);noise(t,t+.9,{music:false}).connect(f).connect(g).connect(nodes.sfxBus);
+  },
 };
-const SFX_GAP={chime:300,step:90,click:40,blip:20};
+// The car's motor and the jetpack run for as long as they are used: an electric hum that climbs with
+// speed, or a soft rush of air. Built on first use, silent whenever the effects are off.
+let motor=null;
+function setMotor({kind,level=0}={}){
+  const loud=state.sfx&&!document.hidden&&level>0?Math.min(1,level):0;if(!ctx||ctx.state!=='running'||(!motor&&!loud))return;
+  if(!motor){
+    const hum=ctx.createGain(),air=ctx.createGain(),low=ctx.createOscillator(),high=ctx.createOscillator(),tone=filterNode('lowpass',700,.6),band=filterNode('bandpass',520,.55),wind=ctx.createBufferSource(),buffer=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate),data=buffer.getChannelData(0);
+    for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1;wind.buffer=buffer;wind.loop=true;hum.gain.value=air.gain.value=0;low.type='triangle';high.type='sine';low.connect(tone);high.connect(tone);tone.connect(hum).connect(nodes.sfxBus);wind.connect(band).connect(air).connect(nodes.sfxBus);low.start();high.start();wind.start();motor={hum,air,low,high,band};
+  }
+  const t=ctx.currentTime,to=(param,value)=>param.setTargetAtTime(value,t,.12),drive=kind==='drive'?loud:0,fly=kind==='fly'?loud:0;
+  to(motor.hum.gain,drive*.05);to(motor.air.gain,fly*.075+drive*.012);if(drive){to(motor.low.frequency,58+drive*120);to(motor.high.frequency,174+drive*430);to(motor.band.frequency,380+drive*500)}if(fly)to(motor.band.frequency,300+fly*520);
+}
+const SFX_GAP={door:120,honk:260,thud:180,whoosh:300,chime:300,step:90,click:40,blip:20};
 const lastSfx={};
 function ratio(name,pitch){
   const p=Number(pitch);
@@ -562,6 +592,7 @@ export function initAudio(){
     initialized=true;
     state=loadState();
     document.addEventListener('store-sfx',event=>playSfx(event.detail?.name,event.detail?.pitch));
+    document.addEventListener('store-motor',event=>setMotor(event.detail||{}));
     document.addEventListener('store-area',event=>setArea(event.detail?.area));
     document.addEventListener('visibilitychange',onVisibility);
     if(anythingOn())armUnlock();

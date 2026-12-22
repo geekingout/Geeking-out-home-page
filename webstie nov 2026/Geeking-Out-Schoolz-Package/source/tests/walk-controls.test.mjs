@@ -1,12 +1,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { walkingIntentForKey, canClaimSceneKeys, readWalkAxes, walkStep, joystickAxes, mouseLook, LOOK_DOWN, LOOK_UP, WALK_SPEED } from '../src/walk-controls.js';
+import { walkingIntentForKey, canClaimSceneKeys, readWalkAxes, walkStep, joystickAxes, mouseLook, LOOK_DOWN, LOOK_UP, WALK_SPEED, FOLLOW_SPEED } from '../src/walk-controls.js';
 
-test('four arrow keys and WASD walk forward/back and turn, without strafing', () => {
+test('W and S walk, A and D go left and right in the picture, and the arrows turn the camera', () => {
   for (const key of ['ArrowUp','w','W','KeyW']) assert.equal(walkingIntentForKey(key),'forward');
   for (const key of ['ArrowDown','s','KeyS']) assert.equal(walkingIntentForKey(key),'backward');
-  for (const key of ['ArrowLeft','a','KeyA']) assert.equal(walkingIntentForKey(key),'left');
-  for (const key of ['ArrowRight','d','KeyD']) assert.equal(walkingIntentForKey(key),'right');
+  for (const key of ['a','A','KeyA']) assert.equal(walkingIntentForKey(key),'sideLeft');
+  for (const key of ['d','KeyD']) assert.equal(walkingIntentForKey(key),'sideRight');
+  assert.equal(walkingIntentForKey('ArrowLeft'),'left');assert.equal(walkingIntentForKey('ArrowRight'),'right');
   assert.equal(walkingIntentForKey('q'),null); assert.equal(walkingIntentForKey('r'),null);
   const turned=walkStep({forward:0,turn:1},0,.05);
   assert.ok(turned.yaw>0); assert.equal(turned.dx,0); assert.equal(turned.dz,0);
@@ -47,23 +48,23 @@ test('one second of walking covers the same WALK_SPEED meters at 10 fps and 60 f
   assert.deepEqual(walkStep({forward:0,turn:0},.5,.1),{yaw:.5,dx:0,dz:0});
 });
 
-test('the phone joystick walks up, turns sideways, scales with the push and rests at zero', () => {
-  assert.deepEqual(joystickAxes(0,0,40),{forward:0,turn:0});
-  assert.deepEqual(joystickAxes(3,-3,40),{forward:0,turn:0});
-  const up=joystickAxes(0,-40,40);assert.equal(up.forward,1);assert.equal(up.turn,0);
+test('the phone joystick sends the robot where the knob points, scales with the push and rests at zero', () => {
+  assert.deepEqual(joystickAxes(0,0,40),{forward:0,side:0});
+  assert.deepEqual(joystickAxes(3,-3,40),{forward:0,side:0});
+  const up=joystickAxes(0,-40,40);assert.equal(up.forward,1);assert.equal(up.side,0);
   assert.equal(joystickAxes(0,40,40).forward,-1);
-  assert.equal(joystickAxes(-40,0,40).turn,1);assert.equal(joystickAxes(40,0,40).turn,-1);
+  assert.equal(joystickAxes(-40,0,40).side,-1);assert.equal(joystickAxes(40,0,40).side,1);
   const half=joystickAxes(0,-20,40);assert.ok(half.forward>0&&half.forward<1);
-  const mostlyUp=joystickAxes(8,-38,40);assert.ok(mostlyUp.forward>.9);assert.ok(Math.abs(mostlyUp.turn)<.1);
+  const mostlyUp=joystickAxes(4,-39,40);assert.ok(mostlyUp.forward>.9);assert.equal(mostlyUp.side,0,'nearly straight up is straight up');
   assert.deepEqual(readWalkAxes(new Set(['forward']),new Set(),up),{forward:1,turn:0,side:0});
-  assert.deepEqual(readWalkAxes(new Set(),new Set(),{forward:.5,turn:-.25}),{forward:.5,turn:-.25,side:0});
+  assert.deepEqual(readWalkAxes(new Set(),new Set(),{forward:.5,side:-.25}),{forward:.5,turn:0,side:-.25});
 });
 
-test('with the mouse looking around, A and D step sideways and the arrows still turn', () => {
-  assert.equal(walkingIntentForKey('KeyA',{looking:true}),'sideLeft');assert.equal(walkingIntentForKey('d',{looking:true}),'sideRight');
-  assert.equal(walkingIntentForKey('ArrowLeft',{looking:true}),'left');assert.equal(walkingIntentForKey('w',{looking:true}),'forward');
+test('steps are taken in the camera\'s frame, and the camera comes round behind only when asked to', () => {
   const right=walkStep(readWalkAxes(new Set(['sideRight'])),0,.1);
   assert.equal(right.yaw,0);assert.ok(Math.abs(right.dx-WALK_SPEED*.1)<1e-10);assert.ok(Math.abs(right.dz)<1e-10);
+  assert.ok(walkStep(readWalkAxes(new Set(['sideRight'])),0,.1,WALK_SPEED,FOLLOW_SPEED).yaw<0,'walking right turns the camera right');
+  assert.equal(walkStep(readWalkAxes(new Set(['backward'])),1,.1,WALK_SPEED,FOLLOW_SPEED).yaw,1,'walking toward the camera leaves it be');
   const diagonal=walkStep(readWalkAxes(new Set(['forward','sideLeft'])),.7,.1);
   assert.ok(Math.abs(Math.hypot(diagonal.dx,diagonal.dz)-WALK_SPEED*.1)<1e-10,'a diagonal is no faster');
 });

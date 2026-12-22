@@ -12,7 +12,7 @@ import { canvasTexture, random } from '../textures.js';
  * glTF sample car (CC BY 4.0, credited in ASSETS.md and Scene credits).
  */
 const lerp = THREE.MathUtils.lerp, clamp = THREE.MathUtils.clamp;
-const curve = points => x => { // smooth interpolation through [x, y] points
+export const curve = points => x => { // smooth interpolation through [x, y] points
   if (x <= points[0][0]) return points[0][1]; for (let i = 1; i < points.length; i++) if (x <= points[i][0]) { const [x0, y0] = points[i - 1], [x1, y1] = points[i], a = points[i - 2] || points[i - 1], b = points[i + 1] || points[i], h = x1 - x0, t = (x - x0) / h, m0 = (y1 - a[1]) / Math.max(1e-4, x1 - a[0]) * h, m1 = (b[1] - y0) / Math.max(1e-4, b[0] - x0) * h, t2 = t * t, t3 = t2 * t; return (2 * t3 - 3 * t2 + 1) * y0 + (t3 - 2 * t2 + t) * m0 + (3 * t2 - 2 * t3) * y1 + (t3 - t2) * m1; } return points.at(-1)[1];
 };
 const MODELS = {
@@ -62,7 +62,7 @@ function loft(model) {
 }
 
 /** Paint, glass and everything that would otherwise be a hundred small meshes. */
-function carMaterial(model) {
+export function carMaterial(model) {
   const material = new THREE.MeshPhysicalMaterial({ color: '#ffffff', metalness: .32, roughness: .38, clearcoat: 1, clearcoatRoughness: .045, side: THREE.DoubleSide }), g = model.glass, half = model.length / 2, f = n => n.toFixed(3); material.name = 'City_car';
   material.onBeforeCompile = shader => {
     shader.uniforms.cityNight = shared.night;
@@ -108,7 +108,7 @@ function carMaterial(model) {
   material.customProgramCacheKey = () => `car-${model.length}`; return material;
 }
 
-function wheelGeometry(radius) { // tire, rim and five double spokes as one mesh, colored by vertex
+export function wheelGeometry(radius) { // tire, rim and five double spokes as one mesh, colored by vertex
   const parts = [], add = (g, color, m = new THREE.Matrix4()) => parts.push([g.index ? g.toNonIndexed() : g, new THREE.Color(color), m]), R = radius, w = .215;
   const tire = [[R * .68, -w / 2 + .012], [R * .80, -w / 2], [R * .94, -w / 2 + .008], [R * .985, -w / 2 + .035], [R, -w / 4], [R, w / 4], [R * .985, w / 2 - .035], [R * .94, w / 2 - .008], [R * .80, w / 2], [R * .68, w / 2 - .012]].map(([r, y]) => new THREE.Vector2(r, y));
   const lay = new THREE.Matrix4().makeRotationX(Math.PI / 2); add(new THREE.LatheGeometry(tire, 26), '#141415', lay); add(new THREE.LatheGeometry([[R * .69, -w / 2 + .012], [R * .66, -w / 2 + .03], [R * .62, w / 2 - .06], [R * .66, w / 2 - .03], [R * .69, w / 2 - .012]].map(([r, y]) => new THREE.Vector2(r, y)), 26), '#8d9194', lay);
@@ -173,16 +173,17 @@ export function createVehicles(scene, { low = false, signals } = {}) {
   }
   cars.forEach(place);
   const sync = () => { for (const kind of Object.values(kinds)) for (const mesh of [kind.body, kind.wheels, kind.belly, kind.mirrors, kind.handles]) mesh.instanceMatrix.needsUpdate = true; for (const mesh of [taxiSigns, beams, halos, shades]) mesh.instanceMatrix.needsUpdate = true; };
-  const spot = {}, ahead = {}, rects = moving.map(() => ({ minX: 0, maxX: 0, minZ: 0, maxZ: 0 })), toCamera = new THREE.Quaternion(); let last = null, night = 0;
+  const spot = {}, ahead = {}, rects = moving.map(() => ({ minX: 0, maxX: 0, minZ: 0, maxZ: 0 })), toCamera = new THREE.Quaternion(); let last = null, night = 0, honk = false;
 
-  function drive(dt, visitor) {
+  function drive(dt, inWay = []) {
     for (const car of moving) {
       const { route: way } = car; let gap = 60, target = car.pace;
       for (const other of moving) if (other !== car && other.route === way) { let d = other.s - car.s; if (d < 0) d += way.length; if (d > 0 && d < gap + 5.6) gap = Math.min(gap, d - 5.6); }
       for (const light of way.lights) { const d = light.s - car.s - 2.4; if (d > -.4 && d < 34) { const state = signals[light.way]; if (state === 'red' || (state === 'amber' && d > car.v * car.v / 7)) gap = Math.min(gap, d); } }
-      // Turning cars slow down, and everyone stops for the visitor.
+      // Turning cars slow down, and everyone stops for whoever is in the road, and honks after a while at a car.
       way.sample(car.s + 6, ahead); way.sample(car.s, spot); let bend = Math.abs(THREE.MathUtils.euclideanModulo(ahead.heading - spot.heading + Math.PI, Math.PI * 2) - Math.PI); if (bend > .08) target = Math.min(target, 3.8);
-      if (visitor) { const c = Math.cos(spot.heading), s = Math.sin(spot.heading), dx = visitor.x - spot.x, dz = visitor.z - spot.z, along = dx * c - dz * s, across = Math.abs(dx * s + dz * c); if (along > 0 && along < 16 && across < 2) gap = Math.min(gap, along - 3.6); }
+      let held = false; for (const thing of inWay) { const c = Math.cos(spot.heading), s = Math.sin(spot.heading), dx = thing.x - spot.x, dz = thing.z - spot.z, along = dx * c - dz * s, across = Math.abs(dx * s + dz * c); if (along > 0 && along < 20 && across < 2 + (thing.wide || 0)) { const room = along - 3.6 - (thing.long || 0); if (thing.long && room < 1.6) held = true; gap = Math.min(gap, room); } }
+      car.held = held ? (car.held || 0) + dt : 0; if (car.held > 2.6) { car.held = -5; honk = true; }
       const safe = 1.1 + car.v * 1.15 + car.v * (car.v - (gap > 40 ? 0 : 0)) / 7.5, accel = 2.1 * (1 - Math.pow(car.v / target, 4) - (gap < 40 ? Math.pow(safe / Math.max(.3, gap + .6), 2) : 0)); const before = car.v; car.v = Math.max(0, car.v + clamp(accel, -7, 2.1) * dt); if (gap < .35) car.v = 0;
       car.brake = lerp(car.brake, car.v < before - .012 * (dt * 60) || car.v < .15 ? 1 : 0, Math.min(1, dt * 9)); car.s += car.v * dt; car.spin += car.v * dt / .35; if (car.s > way.length) { car.s -= way.length; }
       way.sample(car.s - 1.3, ahead); const rear = { x: ahead.x, z: ahead.z }; way.sample(car.s + 1.4, ahead); car.x = (rear.x + ahead.x) / 2; car.z = (rear.z + ahead.z) / 2; car.heading = Math.atan2(-(ahead.z - rear.z), ahead.x - rear.x); car.steer = clamp(THREE.MathUtils.euclideanModulo(ahead.heading - car.heading + Math.PI, Math.PI * 2) - Math.PI, -.5, .5);
@@ -206,7 +207,8 @@ export function createVehicles(scene, { low = false, signals } = {}) {
   return {
     ready, rects, cars,
     setNight(value) { night = value; beams.visible = halos.visible = value > .01; signMaterial.emissiveIntensity = .25 + value * 1.6; draw(); },
-    update(time, camera) { const dt = last === null ? 0 : clamp(time - last, 0, .1); last = time; if (!dt) return; if (camera) toCamera.copy(camera.quaternion); drive(dt, camera?.position); draw(camera); },
+    /** `inWay`: whoever and whatever is standing in the road, which traffic stops for. */
+    update(time, camera, inWay) { const dt = last === null ? 0 : clamp(time - last, 0, .1); last = time; if (!dt) return; if (camera) toCamera.copy(camera.quaternion); drive(dt, inWay); draw(camera); if (honk) { honk = false; document.dispatchEvent(new CustomEvent('store-sfx', { detail: { name: 'honk' } })); } },
   };
 }
 export { parkedRect };

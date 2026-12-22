@@ -15,11 +15,11 @@ const esc = value => String(value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<'
 export const welcomeMarkup = `<section class="world-welcome" aria-labelledby="world-welcome-title">
   <p class="world-welcome-kicker">Welcome to Gohattan<span class="world-welcome-place"> · Upper East Side, NYC · Est. ${esc(FOUNDED)}</span></p>
   <h2 id="world-welcome-title" tabindex="-1">AI-powered<em>.</em><br>Human-engineered<em>.</em></h2>
-  <p class="world-welcome-line">AI agents, automation and custom software for businesses in New York and beyond. This is Gohattan, our corner of the city, and today you’re one of our robots: take the tour, browse the site, or walk around on your own.</p>
+  <p class="world-welcome-line">AI agents, automation and custom software for businesses in New York and beyond.<span class="world-welcome-more"> Here in Gohattan you’re one of our robots. Walk, drive or fly around on your own, or let us show you.</span></p>
   <div class="world-welcome-actions">
     <button type="button" class="world-welcome-tour"><span class="world-tour-play" aria-hidden="true"></span>Take the tour</button>
     <button type="button" class="world-welcome-browse" data-game-panel="menu">Browse the site</button>
-    <button type="button" class="world-welcome-walk">Walk around</button>
+    <button type="button" class="world-welcome-walk">Explore</button>
   </div>
   <p class="world-welcome-foot">Prefer a plain page? <a href="/">Open the regular website</a>.</p>
 </section>`;
