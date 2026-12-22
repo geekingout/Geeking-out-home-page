@@ -67,7 +67,7 @@ export function renderLanding() {
 <section class="lp-hero lp-dots" id="top" aria-labelledby="lp-title"><div class="lp-wrap">
 <div class="lp-hero-top"><h1 id="lp-title">AI-powered<span>.</span><br>Human-engineered<span>.</span></h1>${seal}</div>
 <div class="lp-hero-row"><p>Custom software and AI automation from New York City.</p><div class="lp-hero-actions"><a class="lp-btn" href="/studio/" data-tour-studio>Tour Gohattan${icon.right}</a><a class="lp-hero-link" href="#products">Explore our work${icon.down}</a></div></div>
-<div class="lp-studio" id="studio"><a class="lp-studio-link" href="/studio/" data-tour-studio aria-label="Walk into Gohattan, our 3D studio"><img src="/images/landing/gohattan-1672.webp" srcset="/images/landing/gohattan-960.webp 960w, /images/landing/gohattan-1672.webp 1672w" sizes="(min-width: 1280px) 1216px, calc(100vw - 64px)" width="1672" height="941" alt="" fetchpriority="high" decoding="async"><span class="lp-studio-cta" aria-hidden="true"><i></i>Walk in</span></a><div class="lp-studio-edge" aria-hidden="true"></div><p class="lp-studio-tag"><b>Gohattan</b><span>Our block of New York, in 3D</span></p>${pin('/services/', 'Services', 'services')}${pin('/products/', 'Products', 'products')}${pin('/process/', 'Process', 'process')}</div>
+<div class="lp-studio" id="studio"><a class="lp-studio-link" href="/studio/" data-tour-studio aria-label="Walk into Gohattan, our 3D studio"><img src="/images/landing/gohattan-day-1672.webp" srcset="/images/landing/gohattan-day-960.webp 960w, /images/landing/gohattan-day-1672.webp 1672w" sizes="(min-width: 1280px) 1216px, calc(100vw - 64px)" width="1672" height="941" alt="" fetchpriority="high" decoding="async"><span class="lp-studio-cta" aria-hidden="true"><i></i>Walk in</span></a><div class="lp-studio-edge" aria-hidden="true"></div><p class="lp-studio-tag"><b>Gohattan</b><span>Our block of New York, in 3D</span></p>${pin('/services/', 'Services', 'services')}${pin('/products/', 'Products', 'products')}${pin('/process/', 'Process', 'process')}</div>
 </div>
 <div class="lp-launch" aria-hidden="true"><span>Opening the studio…</span></div>
 <p class="lp-sr" role="status" data-launch-status></p>
@@ -155,7 +155,7 @@ export function mountTouch() {
 
 // "Tour Gohattan" and the storefront photo both launch the studio. The photo is a frame of the
 // studio itself (2026-12-21, Victor: "update this hero section with the latest updates for the
-// game. its called Gohattan now"): shot head-on at night from the dev build's __studio.pose,
+// game. its called Gohattan now"): shot head-on by day from the dev build's __studio.pose,
 // doors centred where .lp-studio img's transform-origin pushes in.
 function launchFrom(tour, status) {
   // Warm the store's document as soon as the visitor reaches for the button.
