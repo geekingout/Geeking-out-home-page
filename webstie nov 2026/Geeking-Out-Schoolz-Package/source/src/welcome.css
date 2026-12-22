@@ -36,7 +36,7 @@
 }
 @media(max-height:600px) and (min-width:651px){
   .world-welcome{left:14px;bottom:14px;width:min(400px,calc(100% - 40px));padding:18px 22px 18px}
-  .world-welcome-line{display:none}
+  .world-welcome-line,.world-welcome-kicker{display:none}
   .world-welcome h2{font-size:27.2px;margin-bottom:0}
   .world-welcome-actions{margin-top:14px}
 }
