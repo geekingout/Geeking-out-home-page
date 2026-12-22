@@ -181,7 +181,7 @@ export function createHands(materials, { low = false } = {}) {
       rig.position.set(swayX * .035, -.085 - up * .045 - drop * (1 - up) - (1 - shown) * .32 + breath * .003 - swayY * .03 - Math.abs(Math.sin(phase * TAU)) * .008 * stride, .03 + run * -.03 - up * .11); rig.rotation.z = swayX * -.03;
       for (const [side, s] of sides) {
         const p = (side === 'L' ? phase + .5 : phase) * TAU, swing = Math.sin(p) * stride * (.13 + run * .2), right = side === 'R', w = right ? up : 0, r = right ? ready * (1 - w) : 0;
-        const upper = bones[`upper${side}`], fore = bones[`fore${side}`], hand = bones[`hand${side}`]; upper.position.x = s * lerp(lerp(.235, .2, r) * width, width < .7 ? .03 : .17, w); upper.position.z = 0;
+        const upper = bones[`upper${side}`], fore = bones[`fore${side}`], hand = bones[`hand${side}`]; upper.position.x = s * lerp(lerp(.235, .2, r) * width, width < .7 ? .048 : .17, w); upper.position.z = 0;
         upper.rotation.set(lerp(lerp(-.74 + swing + run * .1, -.98 - tap * .3, r), -1.12, w), lerp(0, s * .1, r), s * lerp(lerp(.03, .0, r), .1, w), 'YXZ');
         fore.rotation.set(lerp(lerp(-1.2 + swing * .5 - run * .2, -1.02 + tap * .28, r), -1.72, w), 0, lerp(s * -.1, s * (Math.sin(clock * 9.5) * .3 - .08), w));
         hand.rotation.set(lerp(lerp(.08, .1, r), -.1, w), lerp(lerp(s * -1.0, s * -1.25, r), s * 1.45, w), lerp(s * -.1, s * Math.sin(clock * 9.5 - .7) * .15, w), 'YXZ');

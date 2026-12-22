@@ -21,7 +21,7 @@ test('opening and closing panels preserve the selected lighting query',()=>{
 test('only known content routes enter the in-world router',()=>{
   const origin='https://example.test';
   for(const path of ['/services/','/contact/','/about/','/studio/','/studio/#menu','/studio/services/','/studio/team/'])assert.equal(isPanelLink(new URL(path,origin)),true);
-  for(const path of ['/models/STAFF-ASSET-LICENSE.txt','/images/social-store.jpg','/studio/#contact-name'])assert.equal(isPanelLink(new URL(path,origin)),false);
+  for(const path of ['/people/ROCKETBOX-LICENSE.txt','/images/social-store.jpg','/studio/#contact-name'])assert.equal(isPanelLink(new URL(path,origin)),false);
   assert.equal(panelFromURL('/missing/'),'404');
 });
 test('cabinet links select only one of the four real arcade games',()=>{
