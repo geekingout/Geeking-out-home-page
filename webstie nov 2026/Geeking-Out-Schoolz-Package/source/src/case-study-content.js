@@ -520,7 +520,7 @@ export const CASE_STUDIES = [
       desc: 'The 3D studio is our website as a place. Walk up a block of Gohattan, our corner of New York, and into our storefront, and every station opens a page of the site: services, products, the team, the arcade, and Olivia at the door. On either side are two of our own products: Schoolz, for schools, and Staffy, for musicians. It runs in the browser, on a desktop or a phone.',
       links: [{ label: 'Walk in', href: '/studio/', internal: true }, { label: 'Take the guided tour', href: '/studio/?tour=1', internal: true }],
     },
-    shot: { desktop: '/images/products/studio-desktop.webp', desktopSize: [1280, 800], mobile: '/images/products/studio-mobile.webp', mobileSize: [780, 1688], alt: 'The 3D studio by day: the Geeking Out storefront in Gohattan, with Schoolz next door' },
+    shot: { desktop: '/images/products/studio-desktop.webp', desktopSize: [1280, 800], mobile: '/images/products/studio-mobile.webp', mobileSize: [780, 1688], alt: 'The 3D studio by day: a visitor’s robot outside the Geeking Out storefront in Gohattan, with Schoolz next door' },
     h1: 'Our website is a street you can walk down.',
     lead: 'Most agency websites say they can build things. Ours lets you walk into one. The 3D studio is two blocks of a New York we call Gohattan: our storefront, with Schoolz on one side and Staffy on the other, traffic, passers-by and a sky that follows your clock. Every door and screen opens a real page of this site.',
     glance: [['Our role', 'Design, 3D, engineering and copy'], ['Runs on', 'Any current browser, desktop or phone'], ['Built with', 'three.js, WebGL 2 and our own shaders'], ['Latest update', 'December 2026: the city, Schoolz, Staffy and day or night']],

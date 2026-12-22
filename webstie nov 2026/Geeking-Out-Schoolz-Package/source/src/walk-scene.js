@@ -116,7 +116,8 @@ export async function mountWalkScene(stage){
       const point=guideBubbleAnchor.clone().project(camera);
       const range=camera.position.distanceTo(guideBubbleAnchor);
       const distance=Math.hypot(me.x-guideGroup.position.x,me.z-guideGroup.position.z);
-      const show=distance<9&&range<14&&point.z>-1&&point.z<1&&Math.abs(point.x)<.8&&point.y>-.6&&point.y<.88;
+      // On a phone's opening picture the visitor's robot stands in front of the greeter: no bubble over it.
+      const show=!(player.mode==='meet'&&camera.aspect<.8)&&distance<9&&range<14&&point.z>-1&&point.z<1&&Math.abs(point.x)<.8&&point.y>-.6&&point.y<.88;
       if(guideBubbleShown!==show){guideBubble.hidden=!show;guideBubbleShown=show}
       if(!show)return;
       const line=!inside?'Welcome! Come on in.':distance>2.8?'Hi there! Looking for something?':'How can I help you?';
