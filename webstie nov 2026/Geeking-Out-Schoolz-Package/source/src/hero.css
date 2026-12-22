@@ -155,3 +155,31 @@
   .world-joystick[data-active=true]{cursor:grabbing;border-color:#f26a1b}
   .world-joystick[data-active=true] .world-joystick-knob{transition:none}
 }
+
+/* Being the robot (walk-scene.js): the mouse can do the looking, and the robot can be seen from behind. */
+.world-play-start{position:absolute;z-index:5;left:50%;bottom:132px;transform:translateX(8px);display:none;align-items:center;gap:9px;min-height:44px;padding:0 18px 0 11px;border:1px solid #fbf6ec40;border-radius:999px;background:#2b211ae6;color:#fbf6ec;font:700 14px/1 Manrope,Arial,sans-serif;letter-spacing:.01em;box-shadow:0 8px 26px #140e0a47;cursor:pointer;white-space:nowrap}
+.world-play-start svg,.world-view svg{color:#ff9a5c;flex:none}
+.world-play-start:hover,.world-play-start:focus-visible{background:#f26a1b;color:#2b211a}
+.world-play-start:hover svg,.world-play-start:focus-visible svg{color:#2b211a}
+.world-play-start:focus-visible{outline:3px solid #fbf6ec;outline-offset:3px}
+.world-stage[data-can-play=true][data-rendered=true]:not([data-playing=true],[data-touring=true],[data-welcome=true],[data-suspended=true],[data-failed=true]) .world-play-start{display:inline-flex}
+.world-stage[data-can-play=true]:not([data-playing=true],[data-touring=true]) .world-tour-start{transform:translateX(calc(-100% - 8px))}
+.world-view{position:absolute;z-index:5;left:22px;top:92px;display:flex;align-items:center;gap:9px;min-height:42px;padding:0 14px 0 9px;border:1px solid #fbf6ec40;border-radius:999px;background:#2b211ad9;backdrop-filter:blur(8px);color:#f5eee2;font:600 12.5px/1 Manrope,Arial,sans-serif;cursor:pointer}
+.world-view:hover{background:#3e3026}.world-view[aria-pressed=true]{background:#fbf6ec;color:#2b211a}.world-view[aria-pressed=true] svg{color:#d9500f}
+.world-view:focus-visible{outline:3px solid #f26a1b;outline-offset:4px}
+.world-stage:not([data-rendered=true]) .world-view,.world-stage[data-welcome=true] .world-view,.world-stage[data-touring=true] .world-view,.world-stage[data-suspended=true] .world-view,.world-stage[data-failed=true] .world-view,.world-stage[data-playing=true] :is(.world-view,.world-reset,.world-tour-start,.world-movement),.hero:not(.is-exploring) .world-view,:root[data-world-panel] :is(.world-view,.world-play-start){display:none!important}
+.world-instructions-playing,.world-stage[data-playing=true] .world-instructions-desktop{display:none}
+.world-stage[data-playing=true] .world-instructions-playing{display:inline}
+.world-instructions-playing>span{padding:0 11px;color:#ece2d0}
+.world-stage[data-playing=true] .world-canvas canvas{cursor:none}
+.world-stage[data-playing=true] .world-canvas canvas:focus-visible{outline:none}
+/* A small round mark where the robot is looking. It opens up over something to use or someone to greet. */
+.world-reticle{position:absolute;z-index:5;left:50%;top:50%;display:none;pointer-events:none}
+.world-stage[data-playing=true]:not([data-suspended=true]) .world-reticle{display:block}
+.world-reticle i{position:absolute;left:-4px;top:-4px;width:8px;height:8px;border-radius:50%;background:#fbf6ec;box-shadow:0 0 0 1.5px #2b211a73,0 1px 6px #140e0a66;transition:transform .16s ease,background .16s ease,box-shadow .16s ease}
+.world-reticle[data-on] i{background:#f26a1b;transform:scale(1.5);box-shadow:0 0 0 3px #fbf6ecd9,0 2px 9px #140e0a80}
+.world-reticle span{position:absolute;left:18px;top:-15px;padding:8px 12px;border-radius:999px;background:#fbf6ec;color:#2b211a;font:700 13px/1 Manrope,Arial,sans-serif;white-space:nowrap;box-shadow:0 4px 16px #140e0a59;opacity:0;transform:translateX(-5px);transition:opacity .16s ease,transform .16s ease}
+.world-reticle[data-on] span{opacity:1;transform:none}
+@media(max-width:900px){.world-play-start{font-size:13px}}
+@media(max-width:650px){.world-view{left:14px;top:84px;width:44px;min-height:44px;padding:0;justify-content:center}.world-view .world-view-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.world-play-start{bottom:auto;top:84px}}
+@media(prefers-reduced-motion:reduce){.world-reticle i,.world-reticle span{transition:none}}

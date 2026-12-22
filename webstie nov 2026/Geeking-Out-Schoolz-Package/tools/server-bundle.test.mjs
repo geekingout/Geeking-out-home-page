@@ -13,7 +13,7 @@ test('packaged Node host serves real files and delegates chat to the actual bund
     assert.equal(page.status, 200);
     const html = await page.text();
     assert.ok(html.includes('MUMU') && html.includes('STAFFY'));
-    const model = await fetch(local + '/models/staff-real-preston.glb', { method: 'HEAD' });
+    const model = await fetch(local + '/people/motion-f.glb', { method: 'HEAD' });
     assert.equal(model.status, 200);
     assert.equal(model.headers.get('Content-Type'), 'model/gltf-binary');
     const response = await fetch(local + '/api/concierge', {

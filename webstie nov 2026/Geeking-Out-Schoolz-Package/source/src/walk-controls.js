@@ -5,8 +5,12 @@ const intents = {
   d: 'right', keyd: 'right', arrowright: 'right',
 };
 
-export function walkingIntentForKey(key) {
-  return intents[String(key).toLowerCase()] || null;
+// With the mouse doing the looking, A and D step sideways, as in any first-person game. The arrows still turn.
+const sidesteps = { a: 'sideLeft', keya: 'sideLeft', d: 'sideRight', keyd: 'sideRight' };
+
+export function walkingIntentForKey(key, { looking = false } = {}) {
+  const id = String(key).toLowerCase();
+  return (looking && sidesteps[id]) || intents[id] || null;
 }
 
 /** Scene keys belong only to its canvas or an unclaimed page body. */
@@ -22,6 +26,7 @@ export function readWalkAxes(keys, touches = new Set(), stick = null) {
   return {
     forward: clampAxis(Number(has('forward')) - Number(has('backward')) + (stick?.forward || 0)),
     turn: clampAxis(Number(has('left')) - Number(has('right')) + (stick?.turn || 0)),
+    side: clampAxis(Number(has('sideRight')) - Number(has('sideLeft'))),
   };
 }
 
@@ -52,10 +57,19 @@ export const TURN_SPEED = 1.6;
 export function walkStep(axes, yaw, dt, speed = WALK_SPEED, turnSpeed = TURN_SPEED) {
   const seconds = Math.max(0, Math.min(.1, dt));
   const nextYaw = yaw + axes.turn * turnSpeed * seconds;
-  if (!axes.forward) return { yaw: nextYaw, dx: 0, dz: 0 };
+  const side = axes.side || 0;
+  if (!axes.forward && !side) return { yaw: nextYaw, dx: 0, dz: 0 };
+  const reach = speed * seconds / Math.max(1, Math.hypot(axes.forward, side)); // a diagonal is no faster than straight ahead
   return {
     yaw: nextYaw,
-    dx: -Math.sin(nextYaw) * axes.forward * speed * seconds,
-    dz: -Math.cos(nextYaw) * axes.forward * speed * seconds,
+    dx: (-Math.sin(nextYaw) * axes.forward + Math.cos(nextYaw) * side) * reach,
+    dz: (-Math.cos(nextYaw) * axes.forward - Math.sin(nextYaw) * side) * reach,
   };
+}
+
+/** Mouse travel to a turn of the head. Up and down stop short of straight up and straight down. */
+export const LOOK_SPEED = .0021, LOOK_DOWN = -1.32, LOOK_UP = 1.05;
+export function mouseLook(yaw, pitch, movementX, movementY) {
+  const limit = value => Math.max(-160, Math.min(160, value || 0)); // some browsers report one huge jump when the pointer is caught
+  return { yaw: yaw - limit(movementX) * LOOK_SPEED, pitch: Math.max(LOOK_DOWN, Math.min(LOOK_UP, pitch - limit(movementY) * LOOK_SPEED)) };
 }

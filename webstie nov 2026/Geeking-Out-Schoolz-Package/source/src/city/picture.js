@@ -44,6 +44,7 @@ export function createPicture({ renderer, scene, camera, low, composed }) {
   const faceTarget = new THREE.WebGLRenderTarget(probeSize, probeSize, { type: THREE.HalfFloatType, samples: 4 }), copy = new FullScreenQuad(new THREE.ShaderMaterial({ uniforms: { face: { value: faceTarget.texture } }, vertexShader: 'varying vec2 at; void main(){ at = uv; gl_Position = vec4( position.xy, 0., 1. ); }', fragmentShader: 'varying vec2 at; uniform sampler2D face; void main(){ gl_FragColor = texture2D( face, at ); }', depthTest: false, depthWrite: false }));
   function drawFace(index) { const target = renderer.getRenderTarget(); renderer.setRenderTarget(faceTarget); renderer.clear(); renderer.render(scene, probe.children[index]); renderer.setRenderTarget(cube, index); copy.render(renderer); renderer.setRenderTarget(target); }
   const captured = new Map(); // name → render target
+  const passers = new Set(), lightPasser = material => { if (!captured.has('street')) return; material.envMap = scene.environment; material.envMapIntensity = look.environment * (look.night > 0 ? 3 : 1.25); };
   function capture(name, position) {
     const mirrorOn = shared.mirrorOn.value; shared.mirrorOn.value = 0; probe.position.copy(position); probe.updateMatrixWorld(); const autoUpdate = renderer.shadowMap.autoUpdate; renderer.shadowMap.needsUpdate = true;
     for (let face = 0; face < 6; face++) drawFace(face); renderer.shadowMap.autoUpdate = autoUpdate; shared.mirrorOn.value = mirrorOn;
@@ -92,10 +93,12 @@ export function createPicture({ renderer, scene, camera, low, composed }) {
     warm = true; relight();
   }
   function relight() {
-    if (disposed) return; if (!warm) { warming ||= warmUp(); return; }
+    if (disposed) return; if (!warm) { warming ||= warmUp(); return; } for (const material of passers) material.envMap = null;
     const first = skyLight();
     scene.environment = first.texture; scene.environmentIntensity = look.environment; for (const room of interiors) { room.materials = new Set(); room.collect(material => room.materials.add(material)); for (const material of room.materials) material.envMap = null; }
     followSun(true); scene.environment = capture('street', new THREE.Vector3(1.5, 2.6, 11.5)); first.dispose();
+    // Whoever walks the street gets a little more of its light than the walls do: a face lost in the dark reads as a hole in the picture.
+    for (const material of passers) lightPasser(material);
     for (const room of interiors) { api.enterRoom?.(room); const map = capture(room.name, room.position); api.enterRoom?.(null); for (const material of room.materials) { if (!material.envMap) material.needsUpdate = true; material.envMap = map; material.envMapIntensity = look.interior * (room.gain ?? 1) * (material.userData.envScale ??= material.envMapIntensity ?? 1); } }
   }
 
@@ -110,8 +113,8 @@ export function createPicture({ renderer, scene, camera, low, composed }) {
     // Clip everything below the road with an oblique near plane (Lengyel).
     plane.set(flip.set(0, 1, 0), -y - .02).applyMatrix4(twin.matrixWorldInverse); clip.set(plane.normal.x, plane.normal.y, plane.normal.z, plane.constant); const e = twin.projectionMatrix.elements;
     corner.set((Math.sign(clip.x) + e[8]) / e[0], (Math.sign(clip.y) + e[9]) / e[5], -1, (1 + e[10]) / e[14]); clip.multiplyScalar(2 / clip.dot(corner)); e[2] = clip.x; e[6] = clip.y; e[10] = clip.z + 1; e[14] = clip.w; twin.projectionMatrixInverse.copy(twin.projectionMatrix).invert();
-    hiddenInMirror.length = 0; scene.traverse(o => { if (o.visible && o.userData.skipMirror) { o.visible = false; hiddenInMirror.push(o); } });
-    const auto = renderer.shadowMap.autoUpdate, target = renderer.getRenderTarget(); renderer.shadowMap.autoUpdate = false; shared.mirrorOn.value = 0; shared.mirror.value = null; renderer.setRenderTarget(mirrorTarget); renderer.clear(); renderer.render(scene, twin); renderer.setRenderTarget(target); renderer.shadowMap.autoUpdate = auto; shared.mirror.value = mirrorTarget.texture; for (const o of hiddenInMirror) o.visible = true;
+    api.mirroring?.(true); hiddenInMirror.length = 0; scene.traverse(o => { if (o.visible && o.userData.skipMirror) { o.visible = false; hiddenInMirror.push(o); } });
+    const auto = renderer.shadowMap.autoUpdate, target = renderer.getRenderTarget(); renderer.shadowMap.autoUpdate = false; shared.mirrorOn.value = 0; shared.mirror.value = null; renderer.setRenderTarget(mirrorTarget); renderer.clear(); renderer.render(scene, twin); renderer.setRenderTarget(target); renderer.shadowMap.autoUpdate = auto; shared.mirror.value = mirrorTarget.texture; for (const o of hiddenInMirror) o.visible = true; api.mirroring?.(false);
   }
 
   // ── Lens ───────────────────────────────────────────────────────────────────
@@ -147,6 +150,10 @@ export function createPicture({ renderer, scene, camera, low, composed }) {
   const buffer = new THREE.Vector2(); let frame = 0, eye = 1;
   const api = {
     sky, sun, composer, occlusion, bloom, interiors, relight, admit, get presentable() { return admitted && coreLeft === 0; }, setTheme, get look() { return look; },
+    /** The light inside a room, for someone who walks from one to the next. The street's own is the scene's. */
+    lightIn(name) { const room = interiors.find(r => r.name === name), light = room && captured.get(name); return light ? { map: light.texture, intensity: look.interior * (room.gain ?? 1) } : { map: null, intensity: 1 }; },
+    /** Someone's material out on the street. */
+    lightOutside(material) { passers.add(material); lightPasser(material); },
     adapt: 1, // how far the eye has opened: the brick store is dimmer than the street
     quality: { aoOff: false, get mirror() { return mirrorAllowed; }, dropMirror() { mirrorAllowed = false; shared.mirrorOn.value = 0; } },
     resize(width, height) {

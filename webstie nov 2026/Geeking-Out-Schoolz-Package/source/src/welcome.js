@@ -1,6 +1,6 @@
 // The first-visit welcome: a short card over the storefront that says where
 // the visitor is and offers three ways in — the guided tour, the site menu, or
-// looking around on their own. Visitors who expect an ordinary website were
+// walking around as the robot. Visitors who expect an ordinary website were
 // landing on a 3D street with nothing but walking hints; this gives them a
 // door. Shown once per browser; a choice, a panel opening, or walking off
 // dismisses and remembers it. `?welcome=1` shows it again.
@@ -15,11 +15,11 @@ const esc = value => String(value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<'
 export const welcomeMarkup = `<section class="world-welcome" aria-labelledby="world-welcome-title">
   <p class="world-welcome-kicker">Welcome to Gohattan<span class="world-welcome-place"> · Upper East Side, NYC · Est. ${esc(FOUNDED)}</span></p>
   <h2 id="world-welcome-title" tabindex="-1">AI-powered<em>.</em><br>Human-engineered<em>.</em></h2>
-  <p class="world-welcome-line">AI agents, automation and custom software for businesses in New York and beyond. This is Gohattan, our corner of the city, and you’re outside our studio: take the tour, browse the site, or look around on your own.</p>
+  <p class="world-welcome-line">AI agents, automation and custom software for businesses in New York and beyond. This is Gohattan, our corner of the city, and today you’re one of our robots: take the tour, browse the site, or walk around on your own.</p>
   <div class="world-welcome-actions">
     <button type="button" class="world-welcome-tour"><span class="world-tour-play" aria-hidden="true"></span>Take the tour</button>
     <button type="button" class="world-welcome-browse" data-game-panel="menu">Browse the site</button>
-    <button type="button" class="world-welcome-walk">Look around</button>
+    <button type="button" class="world-welcome-walk">Walk around</button>
   </div>
   <p class="world-welcome-foot">Prefer a plain page? <a href="/">Open the regular website</a>.</p>
 </section>`;
@@ -61,7 +61,7 @@ export function mountWelcome(stage) {
   on(card.querySelector('.world-welcome-browse'), 'click', () => dismiss());
   on(card.querySelector('.world-welcome-walk'), 'click', () => {
     dismiss();
-    stage.querySelector('.world-canvas canvas')?.focus({ preventScroll: true });
+    document.dispatchEvent(new CustomEvent('world-play-start')); // inside the click: a browser only hands the mouse over to a press
   });
   on(card.querySelector('.world-welcome-foot a'), 'click', () => remember());
   // Opening any panel (menu key, a station, the topline) counts as finding the way.

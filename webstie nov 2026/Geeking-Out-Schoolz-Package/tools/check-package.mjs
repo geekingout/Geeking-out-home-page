@@ -30,7 +30,7 @@ for (const file of htmlFiles) {
     await fs.access(path.join(website, target.endsWith('/') ? target + 'index.html' : target));
   }
 }
-for (const file of ['backend/worker.mjs', 'backend/node-server.mjs', 'backend/wrangler.jsonc', 'backend/.env.example', 'website/models/STAFF-ASSET-LICENSE.txt']) await fs.access(path.join(root, file));
+for (const file of ['backend/worker.mjs', 'backend/node-server.mjs', 'backend/wrangler.jsonc', 'backend/.env.example', 'website/people/ROCKETBOX-LICENSE.txt']) await fs.access(path.join(root, file));
 const products = await fs.readFile(path.join(website, 'products/index.html'), 'utf8');
 assert.ok(products.includes('MUMU') && products.includes('STAFFY'), 'Required products included');
 assert.ok(!(await fs.readFile(path.join(website, 'testimonials/index.html'), 'utf8')).includes('Aerial Best'), 'Removed testimonial absent');

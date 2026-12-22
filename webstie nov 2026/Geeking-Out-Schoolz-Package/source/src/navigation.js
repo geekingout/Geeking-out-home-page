@@ -25,6 +25,12 @@ export const STAFFY_PLAN = {
 };
 const around = ({ x, z }, w, d) => ({ minX: x - w / 2, maxX: x + w / 2, minZ: z - d / 2, maxZ: z + d / 2 });
 
+/** Where people and robots stand still, so nobody walks through them. The ones who walk are kept clear of by `personRect`. */
+export const STANDING = {
+  greeter: { x: -.75, z: -.85 }, producer: { x: 4.8, z: -14.2 }, planner: { x: 4.75, z: -18.9 }, coderA: { x: -5, z: -17.2 }, coderB: { x: 2, z: -17.2 }, caller: { x: 6.75, z: 1.05 },
+};
+export const personRect = ({ x, z }, size = .3) => around({ x, z }, size, size);
+
 // Axis-aligned walking obstacles share dimensions with the visible architecture.
 export const obstacles = [
   { minX: STAFFY.x1, maxX: -6.85, minZ: -20.4, maxZ: 0.25 },
@@ -63,6 +69,7 @@ export const obstacles = [
   ...STAFFY_PLAN.tables.map(table => around(table, 2, 1.1)),
   ...[STAFFY_PLAN.guitar, STAFFY_PLAN.drums].map(stage => around(stage, 2, 1.1)),
   around(STAFFY_PLAN.booth, 1.1, 1.3),
+  ...Object.values(STANDING).map(spot => personRect(spot)),
   ...cityObstacles,
 ];
 

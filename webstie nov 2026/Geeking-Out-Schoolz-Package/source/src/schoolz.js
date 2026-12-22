@@ -149,7 +149,7 @@ export function createSchoolz(scene, { live, low = false } = {}) {
 
   batch.flush('Schoolz'); facade.flush('SchoolzFront');
   const lamp = low ? null : new THREE.PointLight('#fff8ee', 15, 15, 1.8); if (lamp) { lamp.position.set(cx, 3.2, -6.4); group.add(lamp); }
-  const host = character({ role: 'staff', variant: 'jay', height: 1.8 }); host.group.position.set(d.x + .72, 0, d.z - .95); group.add(host.group);
+  const host = character({ who: 'schoolz', habit: 'host', low, room: 'schoolz' }); host.group.position.set(d.x + .72, 0, d.z - .95); group.add(host.group);
   const fredoka = new FontFace('Fredoka', 'url(/fonts/fredoka-latin.woff2)', { weight: '300 700' }).load();
   const ready = lettered(fredoka.then(font => document.fonts.add(font)));
 

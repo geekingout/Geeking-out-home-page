@@ -2,15 +2,15 @@
 
 The full-viewport website is a persistent, real-time walkable 3D scene on every route, drawn directly while photographic surfaces and characters load. No static loading/fallback image is displayed. Company content opens in native dialog panels over the same scene. The current directory and company panels use original animated SVG technology icons. Earlier generated artwork in `public/images/studio/` is retained as archived assets; separate preview artwork supports social sharing. These images are not photographs of real premises.
 
-## Realistic adult people
+## People
 
-Original creator: Amazon.com, Inc. or its affiliates, Amazon Sumerian Hosts collection. Original source: https://github.com/aws-samples/amazon-sumerian-hosts . The actual character asset folder license is CC BY-SA 4.0, which is preserved in `public/models/SUMERIAN-ASSET-LICENSE.txt`. The locally optimized Cristine, Jay and Preston model files retain that license. Modification/source details are in `public/models/STAFF-ASSET-LICENSE.txt`. Attribution and license links also appear under Scene credits in every company panel footer. Site source code remains separately maintained.
+Twelve adults from Microsoft Rocketbox (https://github.com/microsoft/Microsoft-Rocketbox, MIT License, Copyright (c) 2020 Microsoft; the license is in `public/people/ROCKETBOX-LICENSE.txt`) and fourteen of its motion clips. `scripts/city-assets/pack-people.mjs` turns the original files (about 90 MB a person) into what is in `public/people/`: one mesh on 63 joints with the body and head pictures side by side, hair on cards of its own, a roughness map made from the original specular map, and small versions of the pictures for phones. The clips are trimmed to loops and shared by everyone of the same build. No generated faces and no likeness of an employee.
 
-Original photographic skin, hair, fabric textures, normal/roughness maps, facial/pose rigs and selected idle/blink clips are retained for the general staff. Walking uses Quaternius's CC0 Universal Animation Library `Walk_Loop`, retargeted to each Sumerian rig and played by actual travel distance, with planted-foot correction and idle blending. Source, adaptation details and licenses are in `public/models/WALK-MOTION-LICENSE.txt`. This is authored animation, not represented as motion capture. These human staff and pedestrians are fictional. The front desk is hosted by an original nonhuman AI companion.
+`src/characters.js` plays the clips and adds what makes them company: blinking, heads and eyes that turn to a visitor, a smile up close, a wave back. Steps are placed by distance walked, so feet never slide. Where they stand is `STANDING` in `src/navigation.js`, which walking reads too.
 
 ## Front-desk AI companion
 
-The counter assistant is original project-created geometry and materials in `src/counter-bot.js`. A compact peach shell, orange accents, simple open oval eyes, a soft smile and a small g/ brand mark match the existing entrance guide's visual family. It hovers above the counter and opens the same Claude concierge by click, tap or nearby keyboard access. It pauses with the world and uses no human model, portrait texture, external artwork or third-party character assets. The former personalized human appearance and its generated textures have been removed from the live site.
+Olivia, at the counter, is original project-created geometry in `src/robot.js` (`createHelper`): the same robot as the visitor's, all in brand orange with a cream name tag. She opens the same Claude concierge by click, tap or keyboard, looks at whoever stands in front of her, and uses no human model.
 
 ## Photographic surfaces and lighting
 
@@ -34,7 +34,9 @@ The project-workbench diagram, service glyphs, and personal-terminal graphics ar
 
 ## Hovering store guide
 
-The greeter is original project-created geometry and materials in `src/guide-bot.js`: a compact brand-orange housing, broad peach face with open oval eyes and a soft smile, peach side fins and a gentle hover. The prior dark visor, vents, copper trim and industrial housing were removed. It uses no external model, generated texture download, employee portrait, or name badge. Its motion freezes under reduced-motion preferences. Other staff and pedestrian model licenses above remain applicable.
+The greeter at the door is the same kit in orange and cream. Every robot is built in code from `src/robot-parts.js`: soft moulded shells, a bright open face with a smile, no dark visor, no lens for an eye and no sharp edge. Motion freezes under reduced motion.
+
+The visitor is a robot too (`src/robot.js`, `src/player.js`): its hands and body are seen in first person, and the whole of it from outside with V. The hands hang from the camera at a third of their size, so they never pass through a wall.
 
 ## Final neutral palette artwork revision
 
