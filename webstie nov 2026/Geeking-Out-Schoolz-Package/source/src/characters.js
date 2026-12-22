@@ -67,16 +67,20 @@ const HABITS = {
   stand: { f: ['fIdle', 'fRest'], m: ['mIdle', 'mRest'] }, host: { f: ['fIdle', 'fRest'], m: ['mRest', 'mIdle'], near: { f: 'fTalk', m: 'mTalk' } }, sit: { f: ['fSit'], m: ['mSit'] },
   talk: { f: ['fTalk'], m: ['mTalk'] }, call: { f: ['fTalk'], m: ['mCall'] }, walk: { f: ['fWalk'], m: ['mWalk'] }, stride: { f: ['fStride'], m: ['mWalk'] },
 };
+/** The arm that holds a phone keeps holding it, whatever the rest of the body does. */
+const PHONE_ARM = /_R_(Clavicle|UpperArm|Fore|Hand|Finger|UpArm)/, partOf = new Map();
+const part = (clip, arm) => { const key = `${clip.name}|${arm}`; if (!partOf.has(key)) partOf.set(key, new THREE.AnimationClip(clip.name, clip.duration, clip.tracks.filter(track => PHONE_ARM.test(track.name) === arm))); return partOf.get(key); };
 const up = new THREE.Vector3(0, 1, 0), side = new THREE.Vector3(), q1 = new THREE.Quaternion(), q2 = new THREE.Quaternion(), q3 = new THREE.Quaternion(), v1 = new THREE.Vector3(), v2 = new THREE.Vector3();
 const wrap = a => THREE.MathUtils.euclideanModulo(a + Math.PI, Math.PI * 2) - Math.PI;
 
 /**
- * `who`: one of the twelve in people.json. `habit`: what they do (see HABITS). `height` in meters, with shoes and hair.
+ * `who`: one of the twelve in people.json. `habit`: what they do (see HABITS). `roams`: they also walk about, and
+ * `act()` changes what they do when they get there. `height` in meters, with shoes and hair.
  * The group stands on y = 0 and faces +Z. `ready` resolves once they are dressed; until then nobody is there.
  */
-export function character({ who = 'producer', habit = 'stand', height, low = false, holds = null, room = null, seed = made.length } = {}) {
+export function character({ who = 'producer', habit = 'stand', height, low = false, holds = null, room = null, roams = false, seed = made.length } = {}) {
   const group = new THREE.Group(), body = new THREE.Group(); group.name = `Person_${who}`; group.add(body); group.userData.who = who;
-  let mixer = null, bones = null, actions = null, current = null, base = [], sex = 'f', info = null, stride = null, walked = seed * .37, last = null, clock = seed * 1.7, swap = 6 + seed % 5, wave = 0, waveIn = -1, smile = 0, gaze = 0, gazeUp = 0, turn = 0, nextBlink = 1 + seed % 4, near = false, skip = 0, nod = 0; const loose = [];
+  let mixer = null, bones = null, actions = null, current = null, base = [], sex = 'f', info = null, gait = null, stride = null, doing = habit, walked = seed * .37, last = null, clock = seed * 1.7, swap = 6 + seed % 5, wave = 0, waveIn = -1, smile = 0, gaze = 0, gazeUp = 0, turn = 0, nextBlink = 1 + seed % 4, near = false, skip = 0, nod = 0; const loose = [];
   const still = matchMedia?.('(prefers-reduced-motion: reduce)');
   const play = (name, fade = .5, once = false) => { const next = actions.get(name); if (!next || next === current) return; next.reset(); next.setLoop(once ? THREE.LoopOnce : THREE.LoopRepeat, Infinity); next.clampWhenFinished = once; next.enabled = true; next.setEffectiveWeight(1); if (current) current.crossFadeTo(next.play(), fade, false); else next.play(); current = next; };
   const rest = () => base[Math.floor(clock / 23) % base.length];
@@ -88,10 +92,10 @@ export function character({ who = 'producer', habit = 'stand', height, low = fal
     if (ends) { const cut = []; figure.traverse(o => { if (o.isSkinnedMesh && o.material === strands) cut.push(o); }); for (const mesh of cut) { const soft = mesh.clone(); soft.material = ends; soft.castShadow = false; soft.renderOrder = 1; soft.userData.skipMirror = true; loose.push(soft); mesh.parent.add(soft); soft.bind(mesh.skeleton, mesh.bindMatrix); } }
     figure.scale.setScalar(height ? height / info.height : 1); body.add(figure);
     bones = {}; figure.traverse(o => { if (o.isBone) bones[o.name.replace('Bip01_', '')] = o; }); for (const name of [...Object.keys(BLINK), ...Object.keys(SMILE)]) if (bones[name]) bones[name].userData.rest = bones[name].position.clone();
-    mixer = new THREE.AnimationMixer(figure); actions = new Map(); const wanted = HABITS[habit], names = new Set([...wanted[sex], ...(wanted.near ? [wanted.near[sex]] : []), ...(habit === 'sit' ? [] : [`${sex}Wave`]), ...(/walk|stride/.test(habit) ? [`${sex}Idle`] : [])]);
-    for (const name of names) if (moves.has(name)) actions.set(name, mixer.clipAction(moves.get(name)));
-    base = wanted[sex]; stride = clips[base[0]].stride ? { length: clips[base[0]].stride * figure.scale.x, seconds: clips[base[0]].seconds } : null;
-    play(base[0], 0); if (!stride) current.time = (seed * 2.31) % clips[base[0]].seconds; if (holds) hold(bones, holds); mixer.update(0); return api;
+    mixer = new THREE.AnimationMixer(figure); actions = new Map(); const wanted = HABITS[habit], walks = roams || /walk|stride/.test(habit), names = new Set([...wanted[sex], ...(wanted.near ? [wanted.near[sex]] : []), ...(habit === 'sit' && !roams ? [] : [`${sex}Wave`]), ...(walks ? [`${sex}Idle`] : []), ...(roams ? [`${sex}Walk`, `${sex}Rest`, `${sex}Talk`] : [])]), phone = holds === 'phone' && moves.has(`${sex}Call`);
+    for (const name of names) if (moves.has(name)) actions.set(name, mixer.clipAction(phone ? part(moves.get(name), false) : moves.get(name))); if (phone) mixer.clipAction(part(moves.get(`${sex}Call`), true)).play();
+    base = HABITS[doing][sex]; gait = walks ? /walk|stride/.test(habit) ? wanted[sex][0] : `${sex}Walk` : null; stride = gait ? { length: clips[gait].stride * figure.scale.x, seconds: clips[gait].seconds } : null;
+    play(base[0], 0); if (base[0] !== gait) current.time = (seed * 2.31) % clips[base[0]].seconds; if (holds) hold(bones, holds); mixer.update(0); return api;
   });
 
   // The mixer only writes a joint again when its clip has moved it, so what was added last frame is taken off first, or eyes and necks would creep round.
@@ -100,7 +104,7 @@ export function character({ who = 'producer', habit = 'stand', height, low = fal
   const nudge = (bone, yaw, pitch) => { if (!bone) return; bone.parent.getWorldQuaternion(q1); group.getWorldQuaternion(q3); side.set(1, 0, 0).applyQuaternion(q3); q2.setFromAxisAngle(up, yaw).multiply(q3.setFromAxisAngle(side, -pitch)); bone.quaternion.premultiply(q1.clone().invert().multiply(q2).multiply(q1)); bone.updateMatrixWorld(true); };
 
   const api = {
-    group, body, who, room, /** How far a joint has been turned away from its clip, for a check. */ strain: name => { const bone = bones?.[name]; return bone && clean.has(bone) ? bone.quaternion.angleTo(clean.get(bone)) : 0; }, ready, seated: habit === 'sit', get bones() { return bones; }, get waving() { return wave > 0 || waveIn >= 0; }, get near() { return near; },
+    group, body, who, room, /** How far a joint has been turned away from its clip, for a check. */ strain: name => { const bone = bones?.[name]; return bone && clean.has(bone) ? bone.quaternion.angleTo(clean.get(bone)) : 0; }, ready, get seated() { return doing === 'sit'; }, /** Something else to do, once they are standing still. */ act(next) { if (next === doing || !HABITS[next]) return; doing = next; if (sex && actions) base = HABITS[doing][sex]; swap = clock + 14; }, get bones() { return bones; }, get waving() { return wave > 0 || waveIn >= 0; }, get near() { return near; },
     /** Waves back, a moment after being greeted. */
     hello(delay = .35) { if (!mixer || wave > 0 || waveIn >= 0) return; waveIn = delay; },
     /** `pace`: meters a second for someone walking. `visitor`: who they may notice. */
@@ -108,12 +112,14 @@ export function character({ who = 'producer', habit = 'stand', height, low = fal
       const dt = last === null ? 0 : clamp(time - last, 0, .1); last = time; if (!mixer) return;
       const far = visitor ? Math.hypot(visitor.x - group.position.x, visitor.z - group.position.z) : 0; // rooms stand at the origin, so a place in one is a place in the world
       for (const mesh of loose) mesh.visible = far < 11; skip += dt; if (far > 26 && skip < .06) return; const step = skip; skip = 0; if (paused || still?.matches) return;
-      clock += step; if (waveIn >= 0 && (waveIn -= step) < 0) if (holds) nod = 1.5; /* hands full: a look and a nod */ else if (actions.has(`${sex}Wave`)) { wave = Math.min(3.2, actions.get(`${sex}Wave`).getClip().duration - .25); play(`${sex}Wave`, .3, true); }
-      if (wave > 0) { wave -= step; if (wave <= 0) play(stride && pace > .02 ? base[0] : stride ? `${sex}Idle` : rest(), .45); }
-      else if (stride) { play(pace > .02 ? base[0] : `${sex}Idle`, .35); }
-      else { near = far < 3.4; const habitNear = HABITS[habit].near?.[sex]; if (habitNear && near !== (current === actions.get(habitNear))) play(near ? habitNear : rest(), .7); else if (!near && clock > swap && base.length > 1) { swap = clock + 14; play(rest(), 1.1); } }
-      if (stride && pace > .02) { walked += pace * step; actions.get(base[0]).time = (walked / stride.length * stride.seconds) % stride.seconds; }
-      const running = stride && pace > .02 ? actions.get(base[0]) : null; if (running) running.timeScale = 0; advance(step); pose(step, far, visitor);
+      clock += step; if (waveIn >= 0 && (waveIn -= step) < 0) if (holds || doing === 'sit') nod = 1.5; /* hands full: a look and a nod */ else if (actions.has(`${sex}Wave`)) { wave = Math.min(3.2, actions.get(`${sex}Wave`).getClip().duration - .25); play(`${sex}Wave`, .3, true); }
+      if (wave > 0) { wave -= step; if (wave <= 0) play(stride && pace > .02 ? gait : base[0] === gait ? `${sex}Idle` : rest(), .45); }
+      else if (stride && pace > .02) play(gait, .35);
+      else if (base[0] === gait) play(`${sex}Idle`, .35);
+      else if (current === actions.get(gait) || !base.some(name => current === actions.get(name)) && current !== actions.get(HABITS[doing].near?.[sex])) play(rest(), doing === 'sit' ? .9 : .45);
+      else { near = far < 3.4; const habitNear = HABITS[doing].near?.[sex]; if (habitNear && near !== (current === actions.get(habitNear))) play(near ? habitNear : rest(), .7); else if (!near && clock > swap && base.length > 1) { swap = clock + 14; play(rest(), 1.1); } }
+      if (stride && pace > .02) { walked += pace * step; actions.get(gait).time = (walked / stride.length * stride.seconds) % stride.seconds; }
+      const running = stride && pace > .02 ? actions.get(gait) : null; if (running) running.timeScale = 0; advance(step); pose(step, far, visitor);
     },
   };
   function pose(dt, far, visitor) {

@@ -5,7 +5,10 @@ import { GRAPHITE, SHELL, STONE, assemble, ball, blinker, disc, markDecal, pillo
 /** Where the visitor sees from: this robot's eyes. A head shorter than most people, on purpose. */
 export const EYE_HEIGHT = 1.62;
 const HIP = .775, THIGH = .355, SHIN = .335, ANKLE = .085, SHOULDER = [.222, 1.235], UPPER = .262, FORE = .255;
+const NOZZLE = [.062, .045, -.135]; // on the chest, under the pack
 const clamp = THREE.MathUtils.clamp, lerp = THREE.MathUtils.lerp, TAU = Math.PI * 2;
+
+const sitAt = new THREE.Vector3(0, HIP, 0);
 
 function skeleton(armsOnly) {
   const bones = {}, bone = (name, parent, x, y, z) => { const b = new THREE.Bone(); b.name = `Robot_${name}`; b.position.set(x, y, z); if (parent) bones[parent].add(b); bones[name] = b; return b; };
@@ -76,6 +79,8 @@ function buildBody(add, low) {
   // A small orange pack with a carry handle.
   add(pillow(.118, .118, .055, .62, { ...fine, taper: .04 }), 'shell', { bone: 'chest', at: [0, chest + .212, -.128], tint: ORANGE });
   add(pillow(.07, .05, .012, .6, { around: 32, up: 16 }), 'shell', { bone: 'chest', at: [0, chest + .19, -.178], tint: SHELL });
+  // Under it, two nozzles: the pack is also what the robot flies with.
+  for (const s of [1, -1]) { add(turned([[.02, .03], [.026, .012], [.03, -.012], [.04, -.042], [.043, -.05]], { around: 24, along: 14 }), 'rubber', { bone: 'chest', at: [s * NOZZLE[0], chest + NOZZLE[1] + .05, NOZZLE[2]], tint: GRAPHITE }); add(ring(.0415, .0042, 24), 'glow', { bone: 'chest', at: [s * NOZZLE[0], chest + NOZZLE[1], NOZZLE[2]], turn: [Math.PI / 2, 0, 0] }); }
   add(stroke([[-.045, .335, -.135], [-.036, .362, -.14], [0, .37, -.142], [.036, .362, -.14], [.045, .335, -.135]].map(([x, y, z]) => [x, chest + y, z]), .008), 'rubber', { bone: 'chest', tint: GRAPHITE });
   for (const s of [1, -1]) { add(pillow(.054, .062, .066, .8, { around: 36, up: 22 }), 'shell', { bone: s > 0 ? 'upperL' : 'upperR', at: [s * (SHOULDER[0] + .008), SHOULDER[1] + .012, 0], tint: ORANGE, region: 'upper' }); }
   // Neck and head: the part that is not drawn while the visitor looks out of it.
@@ -103,6 +108,15 @@ function chestMark(bones) {
   const mesh = new THREE.Mesh(plate, new THREE.MeshStandardMaterial({ map, transparent: true, depthWrite: false, roughness: .4, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 })); mesh.material.name = 'Robot_mark'; mesh.name = 'Robot_mark'; mesh.position.set(0, .243, .0022); mesh.scale.z = 1; mesh.receiveShadow = true; mesh.renderOrder = 1; bones.chest.add(mesh); return mesh;
 }
 
+/** Two soft plumes under the pack. They are only light: nothing about them burns. */
+function plumes(bones) {
+  const glow = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, uniforms: { power: { value: 0 }, clock: { value: 0 } },
+    vertexShader: 'varying float vDown; varying vec3 vN; varying vec3 vV; uniform float power; uniform float clock; void main(){ vDown = -position.y; vec3 p = position; float w = sin( clock * 31. + vDown * 9. ) * .06 * vDown; p.xz *= 1. + w; p.y *= .35 + power * .9 + sin( clock * 47. ) * .05; vec4 mv = modelViewMatrix * vec4( p, 1. ); vN = normalize( normalMatrix * normal ); vV = normalize( -mv.xyz ); gl_Position = projectionMatrix * mv; }',
+    fragmentShader: 'varying float vDown; varying vec3 vN; varying vec3 vV; uniform float power; void main(){ float edge = pow( abs( dot( normalize( vN ), normalize( vV ) ) ), 1.6 ), fall = pow( max( 0., 1. - vDown ), 1.5 ); vec3 c = mix( vec3( 1., .36, .07 ), vec3( 1., .86, .62 ), fall * fall ); gl_FragColor = vec4( c * ( .5 + fall * 2.6 ) * edge * fall * smoothstep( 0., .25, power ), 1. ); }' });
+  glow.name = 'Robot_plume'; const cone = new THREE.LatheGeometry([[.0385, 0], [.047, -.12], [.044, -.34], [.028, -.66], [.004, -1]].map(([r, y]) => new THREE.Vector2(r, y)), 20), list = [1, -1].map(s => { const m = new THREE.Mesh(cone, glow); m.position.set(s * NOZZLE[0], NOZZLE[1] - .002, NOZZLE[2]); m.scale.y = .62; m.visible = false; m.frustumCulled = false; m.renderOrder = 4; m.name = 'Robot_plume'; m.userData.skipMirror = true; bones.chest.add(m); return m; });
+  return (power, dt) => { glow.uniforms.power.value = power; glow.uniforms.clock.value += dt; for (const m of list) m.visible = power > .02; };
+}
+
 /** Fingers curl from flat (0) to a loose fist (1); `point` keeps the first finger straight. */
 function curlHand(bones, side, s, curl, spread = 0, point = 0) {
   for (let i = 0; i < 3; i++) { const c = i === 0 ? curl * (1 - point) : curl + point * (1 - curl) * .9; bones[`finger${i}${side}`].rotation.set((i - 1) * -spread, 0, -s * (c * 1.35 + .06)); bones[`tip${i}${side}`].rotation.z = -s * (c * 1.5 + .05); }
@@ -115,8 +129,8 @@ export function createRobot({ low = false, name = 'Robot', paint = {}, whole = f
   const materials = robotMaterials(name), bones = skeleton(false), group = new THREE.Group(); group.name = name; group.userData.street = !whole; group.add(bones.root); group.updateMatrixWorld(true);
   const kit = assemble({ materials, bones, name }), put = (geometry, material, options) => kit.add(geometry, material, { ...options, ...(whole ? { region: '' } : {}), tint: paint[options.tint] || options.tint }); buildBody(put, low); for (const [side, s] of [['L', 1], ['R', -1]]) buildArm(put, side, s, s * SHOULDER[0], SHOULDER[1], false);
   // Seen from inside, the head and arms are not drawn, but the ground still shows the whole robot's shadow.
-  const meshes = kit.finish(group, { shadow: !whole }), mark = whole ? null : chestMark(bones), blink = blinker(whole ? name.length * .37 : .7);
-  let inside = false, phase = 0, stride = 0, clock = 0, lean = 0, bank = 0, wave = 0, gazeX = 0, gazeY = 0;
+  const meshes = kit.finish(group, { shadow: !whole }), mark = whole ? null : chestMark(bones), plume = whole ? null : plumes(bones), blink = blinker(whole ? name.length * .37 : .7);
+  let inside = false, phase = 0, stride = 0, clock = 0, lean = 0, bank = 0, wave = 0, gazeX = 0, gazeY = 0, jet = 0, tiltX = 0, tiltZ = 0; const to = (bone, w, x, y = 0, z = 0) => { const r = bones[bone].rotation; r.x = lerp(r.x, x, w); r.y = lerp(r.y, y, w); r.z = lerp(r.z, z, w); };
   const step = (side, s, p, reach, stance, along, across, amount) => {
     const planted = p < stance, t = planted ? p / stance : (p - stance) / (1 - stance), travel = planted ? .5 - t : -.5 + t * t * (3 - 2 * t), lift = planted ? 0 : Math.sin(Math.PI * t) ** 1.2 * (.075 + reach * .05) * amount;
     const z = travel * reach * along * amount, side3 = travel * reach * across * amount, pitch = (planted ? t < .12 ? -.22 * (1 - t / .12) : t > .72 ? .5 * (t - .72) / .28 : 0 : lerp(.5, -.22, t)) * amount * Math.sign(along || 1);
@@ -131,9 +145,11 @@ export function createRobot({ low = false, name = 'Robot', paint = {}, whole = f
     hello() { wave = 2.3; }, get waving() { return wave > 0; }, get stride() { return stride; },
     /**
      * dt seconds; `along`/`across` are the speed in the robot's own frame (m/s); look angles in radians, + is left and up.
-     * Feet are placed by distance walked, so they never skate.
+     * Feet are placed by distance walked, so they never skate. `sit` (0..1) puts the robot behind a wheel turned by
+     * `steer`; `fly` (0..1) hangs it from its pack, leaning into `along`/`across`, with `thrust` in the nozzles.
      */
-    update(dt, { along = 0, across = 0, turning = 0, lookYaw = 0, lookPitch = 0, still = false } = {}) {
+    update(dt, { along = 0, across = 0, turning = 0, lookYaw = 0, lookPitch = 0, still = false, sit = 0, steer = 0, fly = 0, thrust = 0 } = {}) {
+      const flownAlong = along, flownAcross = across; if (sit || fly) { along *= 1 - Math.max(sit, fly); across *= 1 - Math.max(sit, fly); }
       clock += dt; const speed = Math.hypot(along, across), run = clamp((speed - 3) / 2, 0, 1), cycle = lerp(1.28, 1.95, run) * lerp(.72, 1, clamp(speed / 2, 0, 1)), stance = lerp(.6, .42, run);
       stride += (clamp(speed / .9, 0, 1) - stride) * (1 - Math.exp(-dt * 11)); if (speed > .02) phase = (phase + speed * dt / cycle) % 1; if (stride < .004) phase = .08;
       const breath = still ? 0 : Math.sin(clock * 1.7), dirZ = speed > .02 ? along / speed : 1, dirX = speed > .02 ? across / speed : 0, beat = Math.cos(phase * TAU * 2);
@@ -151,6 +167,16 @@ export function createRobot({ low = false, name = 'Robot', paint = {}, whole = f
         fore.rotation.set(lerp(-.24 - stride * (.32 + run * .8) - Math.max(0, -swing) * .35, -.22, w), 0, lerp(0, s * (.62 + Math.sin(clock * 9.5) * .34), w)); hand.rotation.set(0, lerp(0, s * 1.35, w), lerp(-s * .05, s * Math.sin(clock * 9.5 - .7) * .16, w));
         curlHand(bones, side, s, lerp(.34 + run * .25, .02, w), w * .16);
       }
+      if (sit > .001) {
+        bones.pelvis.position.lerp(sitAt, sit); to('pelvis', sit, -.16); to('chest', sit, .1, lookYaw * .2 + steer * -.08, steer * -.06); for (const [side, s] of [['L', 1], ['R', -1]]) { to(`thigh${side}`, sit, -1.36, 0, s * .1); to(`shin${side}`, sit, 1.02); to(`foot${side}`, sit, .12);
+          const turn = steer * s * .26, w = side === 'R' ? sit * (1 - up) : sit; to(`upper${side}`, w, -.86 + turn, 0, s * -.1); to(`fore${side}`, w, -.72 - turn * .6, 0, s * -.12); to(`hand${side}`, w, .1, s * -.5, 0); if (w > .5) curlHand(bones, side, s, .82); }
+      }
+      if (plume) { jet += (thrust * fly - jet) * (1 - Math.exp(-dt * 9)); plume(jet, dt); }
+      if (fly > .001) {
+        const ease = 1 - Math.exp(-dt * 4.5), hang = Math.sin(clock * 2.1); tiltX += (clamp(flownAlong * .062, -.42, .92) - tiltX) * ease; tiltZ += (clamp(flownAcross * -.045, -.4, .4) - tiltZ) * ease; // arms a little out, legs trailing, the nose down with speed
+        bones.pelvis.position.y = lerp(bones.pelvis.position.y, HIP + hang * .018, fly); to('pelvis', fly, tiltX, 0, tiltZ); to('chest', fly, .04 - tiltX * .1, lookYaw * .2, 0); bones.head.rotation.x -= tiltX * .72 * fly;
+        for (const [side, s] of [['L', 1], ['R', -1]]) { const drift = Math.sin(clock * 1.9 + s) * .05, w = side === 'R' ? fly * (1 - up) : fly; to(`thigh${side}`, fly, -.16 + tiltX * .3 + drift + (s > 0 ? -.12 : .06), 0, s * .07); to(`shin${side}`, fly, .5 - tiltX * .32 + drift * .6); to(`foot${side}`, fly, .5); to(`upper${side}`, w, .22 + tiltX * .25 - drift, 0, s * (.42 + drift * .5)); to(`fore${side}`, w, -.42, 0, 0); }
+      } else { tiltX *= .9; tiltZ *= .9; }
       const open = still ? 1 : blink(clock); gazeX += (clamp(lookYaw * .02, -.012, .012) - gazeX) * Math.min(1, dt * 8); gazeY += (clamp(lookPitch * .02, -.008, .008) - gazeY) * Math.min(1, dt * 8);
       for (const side of ['L', 'R']) { const eye = bones[`eye${side}`]; eye.scale.y = open * (wave > 0 ? .8 : 1); eye.position.set((side === 'L' ? .078 : -.078) + gazeX, .205 + gazeY, .19); }
       return phase;
@@ -204,19 +230,21 @@ function nameTag(bones, name) {
  * the visitor, turn to face them, and wave when someone comes in or says hello.
  */
 export function createHelper({ name = '', low = false, facing = 0, turns = Math.PI, notice = 14 } = {}) {
+  let along = 0;
   const robot = createRobot({ low, name: name || 'Greeter', whole: true, detail: low ? .5 : .75, paint: { [SHELL]: ORANGE, [ORANGE]: name ? '#C24A10' : SHELL, [STONE]: '#C24A10' } }), group = robot.group; robot.materials.face.color.set(name ? '#FFD9BD' : PAPER); nameTag(robot.bones, name.toUpperCase()); group.rotation.y = facing;
   let last = null, met = false, waiting = -1; const reduced = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null, wrap = a => THREE.MathUtils.euclideanModulo(a + Math.PI, TAU) - Math.PI;
   return {
     group, robot, role: 'robot', ready: Promise.resolve(),
     hello(delay = .3) { if (!robot.waving && waiting < 0) waiting = delay; },
+    /** Which way to stand when nobody is near, for a robot on its rounds. */ set facing(value) { facing = value; },
     update(time, paused = false, pace = 0, visitor = null) {
       const dt = last === null ? 0 : clamp(time - last, 0, .1); last = time; if (paused || (dt === 0 && met !== false)) return; const still = Boolean(reduced?.matches);
-      let look = 0, pitch = 0, turning = 0; if (visitor) {
+      let look = 0, pitch = 0, turning = 0; along = pace; if (pace > .02) { const error = wrap(facing - group.rotation.y); turning = clamp(error * 6, -4, 4); group.rotation.y += turning * dt; if (visitor) { const there = wrap(Math.atan2(visitor.x - group.position.x, visitor.z - group.position.z) - group.rotation.y); if (Math.abs(there) < 1.5 && Math.hypot(visitor.x - group.position.x, visitor.z - group.position.z) < notice) look = clamp(there, -.95, .95); } } else if (visitor) {
         const dx = visitor.x - group.position.x, dz = visitor.z - group.position.z, away = Math.hypot(dx, dz), there = Math.atan2(dx, dz), seen = away < notice;
         const goal = seen && away > .45 ? facing + clamp(wrap(there - facing), -turns, turns) : facing, error = wrap(goal - group.rotation.y); if (Math.abs(error) > .1 || turning) turning = clamp(error * 3, -2, 2); group.rotation.y += still ? 0 : turning * dt;
         if (seen) { look = clamp(wrap(there - group.rotation.y), -.95, .95); pitch = clamp(Math.atan2(1.62 - group.position.y - 1.62, away), -.3, .3); } if (away < 5.5 && !met) { met = true; if (!still) waiting = .5; } if (away > 12) met = false;
       }
-      if (waiting >= 0 && (waiting -= dt) < 0) robot.hello(); robot.update(dt, { turning, lookYaw: look, lookPitch: pitch, still });
+      if (waiting >= 0 && (waiting -= dt) < 0) robot.hello(); robot.update(dt, { along, turning, lookYaw: look, lookPitch: pitch, still });
     },
   };
 }

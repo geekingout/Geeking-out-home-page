@@ -23,53 +23,70 @@ export const STAFFY_PLAN = {
   booth: { x: -15.2, z: -9.7 },
   guitar: { x: -15.57, z: -.95 }, drums: { x: -9.28, z: -.95 }, // on low stages behind the round windows
 };
-const around = ({ x, z }, w, d) => ({ minX: x - w / 2, maxX: x + w / 2, minZ: z - d / 2, maxZ: z + d / 2 });
+const around = ({ x, z }, w, d, top) => ({ minX: x - w / 2, maxX: x + w / 2, minZ: z - d / 2, maxZ: z + d / 2, ...(top === undefined ? {} : { top }) });
 
-/** Where people and robots stand still, so nobody walks through them. The ones who walk are kept clear of by `personRect`. */
+const D = STAFFY_PLAN.counter, B = SCHOOLZ_PLAN.counter;
+/** Everyone's day: the places they walk between, and what they do there. The first is where they are when the visitor arrives. */
+export const ROUTINES = {
+  greeter: [{ x: -.75, z: -.85, face: .12, stay: [14, 22] }, { x: 1.5, z: 1.7, face: 0, stay: [5, 9] }, { x: -2.7, z: 1.9, look: { x: -4.3, z: 0 }, stay: [4, 8] }, { x: .9, z: -3.4, face: .1, stay: [5, 9] }],
+  olivia: [{ x: -.2, z: -14.18, face: 0, stay: [9, 16] }, { x: 1.55, z: -14.18, face: 0, stay: [4, 8] }, { x: -1.7, z: -14.18, face: 0, stay: [4, 8] }],
+  producer: [{ x: 4.8, z: -14.2, face: Math.PI / 2, doing: 'call', stay: [5, 10] }, { x: 3.3, z: -8.1, face: -1.2, doing: 'call', stay: [4, 9] }, { x: 1.9, z: -11.6, face: .5, doing: 'call', stay: [4, 9] }, { x: 5.4, z: -12.6, face: -1.9, doing: 'call', stay: [4, 8] }],
+  planner: [{ x: 4.75, z: -18.9, look: { x: 3.7, z: -19.75 }, doing: 'talk', stay: [8, 14] }, { x: -2.6, z: -17.05, look: { x: -5, z: -17.6 }, doing: 'talk', stay: [6, 11] }, { x: 4.1, z: -17.1, look: { x: 2, z: -17.4 }, doing: 'talk', stay: [5, 10] }, { x: 3.9, z: -18.95, look: { x: 3.6, z: -19.75 }, doing: 'talk', stay: [6, 10] }],
+  coderA: [{ x: -5, z: -17.2, face: Math.PI, doing: 'sit', stay: [22, 40], beside: { x: -4.6, z: -16.7 } }, { x: -2.9, z: -18.9, face: 1.2, stay: [4, 8] }, { x: -3.2, z: -14.9, look: { x: -5, z: -15.1 }, stay: [5, 9] }],
+  coderB: [{ x: 2, z: -17.2, face: Math.PI, doing: 'sit', stay: [16, 34], beside: { x: 1.5, z: -16.7 } }, { x: 5.6, z: -18.7, look: { x: 4.4, z: -19.75 }, doing: 'talk', stay: [5, 9] }, { x: .1, z: -17, face: -1.3, stay: [3, 6] }],
+  schoolz: [{ x: B.x + .72, z: B.z - .95, face: 0, doing: 'host', stay: [7, 13] }, { x: 12.3, z: -9.5, face: 0, doing: 'host', stay: [6, 11] }, { x: 9.75, z: -4.75, look: { x: 9.75, z: -3.5 }, doing: 'host', stay: [5, 9] }, { x: 14.85, z: -4.75, look: { x: 14.85, z: -3.5 }, doing: 'host', stay: [5, 9] }],
+  staffy: [{ x: D.x - .62, z: D.z - .95, face: 0, doing: 'host', stay: [7, 13] }, { x: -12.4, z: -9.5, face: 0, doing: 'host', stay: [6, 11] }, { x: -14.975, z: -4.75, look: { x: -14.975, z: -3.5 }, doing: 'host', stay: [5, 9] }, { x: -9.875, z: -4.75, look: { x: -9.875, z: -3.5 }, doing: 'host', stay: [5, 9] }],
+  caller: [{ x: 6.75, z: 1.05, face: .35, doing: 'call', stay: [3, 7] }, { x: 3.9, z: 1.7, face: -.6, doing: 'call', stay: [3, 7] }, { x: 9.3, z: 1.5, face: .4, doing: 'call', stay: [3, 7] }, { x: 7.4, z: 4.2, face: 0, doing: 'call', stay: [3, 6] }],
+  // Out shopping: a look in each window, then in through each door.
+  shopper: [{ x: -9.4, z: 2.4, look: { x: -11, z: 0 }, stay: [3, 6] }, { x: -13.4, z: -4.9, look: { x: -14.9, z: -3.5 }, stay: [6, 10] }, { x: -4.4, z: 1.2, look: { x: -4.4, z: 0 }, stay: [4, 7] }, { x: -3.4, z: -6.1, look: { x: -5.4, z: -6.1 }, stay: [6, 10] }, { x: 14.9, z: 1.2, look: { x: 14.9, z: 0 }, stay: [4, 7] }, { x: 11.5, z: -5.2, look: { x: 9.7, z: -3.6 }, stay: [6, 10] }, { x: 19.2, z: 3.4, face: .8, stay: [3, 6] }],
+};
+/** Where people and robots start the day. They all move, so they are kept clear of by `personRect`, not by the map. */
 export const STANDING = {
   greeter: { x: -.75, z: -.85 }, producer: { x: 4.8, z: -14.2 }, planner: { x: 4.75, z: -18.9 }, coderA: { x: -5, z: -17.2 }, coderB: { x: 2, z: -17.2 }, caller: { x: 6.75, z: 1.05 },
 };
 export const personRect = ({ x, z }, size = .3) => around({ x, z }, size, size);
 
-// Axis-aligned walking obstacles share dimensions with the visible architecture.
+// Axis-aligned walking obstacles share dimensions with the visible architecture. `top` is for the camera, which
+// sees over a counter, in through the shop window and through the studio's glass (0); without one, an obstacle is a wall.
 export const obstacles = [
   { minX: STAFFY.x1, maxX: -6.85, minZ: -20.4, maxZ: 0.25 },
   { minX: 6.85, maxX: SCHOOLZ.x0, minZ: -20.4, maxZ: 0.25 },
   { minX: -7.35, maxX: 7.35, minZ: -20.4, maxZ: -19.65 },
-  { minX: -7.35, maxX: -1.65, minZ: -0.22, maxZ: 0.22 },
-  { minX: 1.65, maxX: 7.35, minZ: -0.22, maxZ: 0.22 },
-  { minX: -2.65, maxX: 2.65, minZ: -13.9, maxZ: -12.55 },
-  { minX: -6.7, maxX: -4.15, minZ: -7.5, maxZ: -4.55 },
-  { minX: -6.7, maxX: -4.15, minZ: -11.4, maxZ: -8.6 },
-  { minX: 4.15, maxX: 6.7, minZ: -7.5, maxZ: -4.55 },
-  { minX: 4.15, maxX: 6.7, minZ: -11.4, maxZ: -8.6 },
-  { minX: -4.6, maxX: -2.2, minZ: -3.75, maxZ: -2.3 },
-  { minX: 2.2, maxX: 4.6, minZ: -3.75, maxZ: -2.3 },
-  { minX: -7, maxX: -2.65, minZ: -16.15, maxZ: -15.85 },
-  { minX: -1.15, maxX: 7, minZ: -16.15, maxZ: -15.85 },
-  { minX: -6.3, maxX: -3.7, minZ: -18.8, maxZ: -17.6 },
-  { minX: .7, maxX: 3.3, minZ: -18.8, maxZ: -17.6 },
+  { minX: -7.35, maxX: -1.65, minZ: -0.22, maxZ: 0.22, top: .5 },
+  { minX: 1.65, maxX: 7.35, minZ: -0.22, maxZ: 0.22, top: .5 },
+  { minX: -2.65, maxX: 2.65, minZ: -13.9, maxZ: -12.55, top: 1.2 },
+  { minX: -6.7, maxX: -4.15, minZ: -7.5, maxZ: -4.55, top: 1.4 },
+  { minX: -6.7, maxX: -4.15, minZ: -11.4, maxZ: -8.6, top: 1.4 },
+  { minX: 4.15, maxX: 6.7, minZ: -7.5, maxZ: -4.55, top: 1.4 },
+  { minX: 4.15, maxX: 6.7, minZ: -11.4, maxZ: -8.6, top: 1.4 },
+  { minX: -4.6, maxX: -2.2, minZ: -3.75, maxZ: -2.3, top: 1.4 },
+  { minX: 2.2, maxX: 4.6, minZ: -3.75, maxZ: -2.3, top: 1.4 },
+  { minX: -7, maxX: -2.65, minZ: -16.15, maxZ: -15.85, top: 0 },
+  { minX: -1.15, maxX: 7, minZ: -16.15, maxZ: -15.85, top: 0 },
+  { minX: -6.3, maxX: -3.7, minZ: -18.8, maxZ: -17.6, top: 1.4 },
+  { minX: .7, maxX: 3.3, minZ: -18.8, maxZ: -17.6, top: 1.4 },
   ...ARCADE_NOOK.cabinetXs.map((x, index) => ({
     id: `arcade-cabinet-${index + 1}`,
     minX: x - ARCADE_NOOK.width / 2, maxX: x + ARCADE_NOOK.width / 2,
     minZ: ARCADE_NOOK.z - ARCADE_NOOK.depth / 2, maxZ: ARCADE_NOOK.z + ARCADE_NOOK.depth / 2,
   })),
+  // The two stools in the studio, whether or not anyone is sitting on them.
+  ...['coderA', 'coderB'].map(who => ({ ...around(STANDING[who], .16, .16), top: 0 })),
   // The Schoolz shop: its east wall, its front either side of the door, its furniture.
   { minX: SCHOOLZ.x1, maxX: 17.6, minZ: SCHOOLZ.back, maxZ: .25 },
   { minX: SCHOOLZ.x0, maxX: SCHOOLZ.doorX0, minZ: -.22, maxZ: .22 },
   { minX: SCHOOLZ.doorX1, maxX: SCHOOLZ.x1, minZ: -.22, maxZ: .22 },
-  around(SCHOOLZ_PLAN.counter, SCHOOLZ_PLAN.counter.width, SCHOOLZ_PLAN.counter.depth),
-  ...SCHOOLZ_PLAN.tables.map(table => around(table, 2, 1.1)),
+  around(SCHOOLZ_PLAN.counter, SCHOOLZ_PLAN.counter.width, SCHOOLZ_PLAN.counter.depth, 1.2),
+  ...SCHOOLZ_PLAN.tables.map(table => around(table, 2, 1.1, 1.4)),
   around(SCHOOLZ_PLAN.sunny, .9, .8),
   around(SCHOOLZ_PLAN.reading, 1.9, 1.5),
   // The Staffy shop: its front either side of the door, its furniture and its stages.
   { minX: STAFFY.x0, maxX: STAFFY.doorX0, minZ: -.22, maxZ: .22 },
   { minX: STAFFY.doorX1, maxX: STAFFY.x1, minZ: -.22, maxZ: .22 },
-  around(STAFFY_PLAN.counter, STAFFY_PLAN.counter.width, STAFFY_PLAN.counter.depth),
-  ...STAFFY_PLAN.tables.map(table => around(table, 2, 1.1)),
+  around(STAFFY_PLAN.counter, STAFFY_PLAN.counter.width, STAFFY_PLAN.counter.depth, 1.2),
+  ...STAFFY_PLAN.tables.map(table => around(table, 2, 1.1, 1.4)),
   ...[STAFFY_PLAN.guitar, STAFFY_PLAN.drums].map(stage => around(stage, 2, 1.1)),
   around(STAFFY_PLAN.booth, 1.1, 1.3),
-  ...Object.values(STANDING).map(spot => personRect(spot)),
   ...cityObstacles,
 ];
 
@@ -87,6 +104,12 @@ export function canStand(x, z, radius = PLAYER_RADIUS) {
   if (x < bounds.minX + radius || x > bounds.maxX - radius || z < bounds.minZ + radius || z > bounds.maxZ - radius) return false;
   const nearby = bins.get(Math.floor(x / BIN) * 1000 + Math.floor(z / BIN)) || NONE;
   return !nearby.some(o => x > o.minX - radius && x < o.maxX + radius && z > o.minZ - radius && z < o.maxZ + radius);
+}
+
+/** Would a camera at this height be inside a wall, or behind something taller than it? */
+export function hidesCamera(x, z, y, radius = .16) {
+  const nearby = bins.get(Math.floor(x / BIN) * 1000 + Math.floor(z / BIN)) || NONE;
+  return nearby.some(o => !(y > (o.top ?? Infinity) + .12) && x > o.minX - radius && x < o.maxX + radius && z > o.minZ - radius && z < o.maxZ + radius);
 }
 
 /** Where the visitor is: inside one of the shops, the studio at the back, or out on the street. */

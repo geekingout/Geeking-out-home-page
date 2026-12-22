@@ -91,23 +91,24 @@ export const parkedRect = ([x, lane, model]) => {
 };
 
 // ── Walking obstacles outside the three shops ─────────────────────────────────
-const rect = (x0, x1, z0, z1, id) => ({ minX: x0, maxX: x1, minZ: z0, maxZ: z1, ...(id ? { id } : {}) });
-const post = ([x, z], r = .22) => rect(x - r, x + r, z - r, z + r);
-const stoops = SOUTH.filter(lot => lot.stoop).map(lot => rect(lot.x1 - 3, lot.x1 - .7, STREET.southWall - 2, STREET.southWall));
+// `top` is how high the camera must be to see over; 0 for things too thin to hide a robot.
+const rect = (x0, x1, z0, z1, top) => ({ minX: x0, maxX: x1, minZ: z0, maxZ: z1, ...(top === undefined ? {} : { top }) });
+const post = ([x, z], r = .22) => rect(x - r, x + r, z - r, z + r, 0);
+const stoops = SOUTH.filter(lot => lot.stoop).map(lot => rect(lot.x1 - 3, lot.x1 - .7, STREET.southWall - 2, STREET.southWall, 1.6));
 // Sandwich boards outside the shops that would have one: [x, z, turn].
 export const BOARDS = [...NORTH.filter(lot => ['coffee', 'ramen', 'wine'].includes(lot.shop)).map(lot => [lot.x1 - 1.4, 1.5, .35]), ...SOUTH.filter(lot => ['pizza', 'flowers', 'bagels'].includes(lot.shop)).map(lot => [lot.x0 + 1.4, STREET.southWall - 1.3, Math.PI + .3])];
 export const cityObstacles = [
   ...SCHOOLZ_EXTRAS.pencils.map(({ x, z }) => post([x, z], .2)), ...SCHOOLZ_EXTRAS.lockers.map(({ x, z, w, d }) => rect(x - d / 2, x + d / 2, z - w / 2, z + w / 2)),
   ...STAFFY_EXTRAS.speakers.map(({ x, z }) => rect(x - .43, x + .43, z - .31, z + .31)), ...STAFFY_EXTRAS.shelves.map(({ x, z, w, d }) => rect(x - d / 2, x + d / 2, z - w / 2, z + w / 2)),
-  ...BOARDS.map(([x, z]) => rect(x - .32, x + .32, z - .28, z + .28)),
+  ...BOARDS.map(([x, z]) => rect(x - .32, x + .32, z - .28, z + .28, 1.1)),
   // The two street walls, block by block. The shops' own walls are in navigation.js.
   rect(-30, STAFFY.x0, FAR.minZ, 0), rect(STAFFY.x0, -7.35, FAR.minZ, STAFFY.back), rect(17.05, 30, FAR.minZ, 0), rect(48, 100, FAR.minZ, 0),
   rect(-7.35, 17.6, FAR.minZ, -20.4), rect(7.35, 17.6, -20.4, SCHOOLZ.back),
   rect(-30, 30, STREET.southWall, FAR.maxZ), rect(48, 100, STREET.southWall, FAR.maxZ),
   ...stoops,
   ...TREES.map(p => post(p, .7)), ...LAMPS.map(p => post(p, .16)), ...HYDRANTS.map(p => post(p, .2)), ...CANS.map(p => post(p, .33)),
-  ...BENCHES.map(([x, z]) => rect(x - 1, x + 1, z - .36, z + .36)), ...CAFE.map(([x, z]) => rect(x - .5, x + .5, z - .95, z + .95)),
-  ...PLANTERS.map(([x, z]) => rect(x - .48, x + .48, z - .25, z + .25)), ...BIKES.map(([x, z]) => rect(x - .95, x + .95, z - .25, z + .25)),
-  ...UTILITY.map(([x, z]) => post([x, z], .42)), ...PARKED.map(p => { const r = parkedRect(p); return rect(r.x0, r.x1, r.z0, r.z1); }),
+  ...BENCHES.map(([x, z]) => rect(x - 1, x + 1, z - .36, z + .36, .9)), ...CAFE.map(([x, z]) => rect(x - .5, x + .5, z - .95, z + .95, .9)),
+  ...PLANTERS.map(([x, z]) => rect(x - .48, x + .48, z - .25, z + .25, .9)), ...BIKES.map(([x, z]) => rect(x - .95, x + .95, z - .25, z + .25, 1.1)),
+  ...UTILITY.map(([x, z]) => post([x, z], .42)), ...PARKED.map(p => { const r = parkedRect(p); return rect(r.x0, r.x1, r.z0, r.z1, 1.7); }),
   rect(SUBWAY.x0, SUBWAY.x1, SUBWAY.z0, SUBWAY.z1), rect(FOOD_CART.x0, FOOD_CART.x1, FOOD_CART.z0, FOOD_CART.z1), rect(SHELTER.x0, SHELTER.x1, SHELTER.z0, SHELTER.z0 + .3),
 ];

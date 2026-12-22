@@ -29,7 +29,7 @@ export function createCity(scene, { low = false, shadowMaterial } = {}) {
   }
   setNight(0);
   return {
-    M, setNight, loads, people: people.list, get walkers() { return people.rects; }, traffic: vehicles.rects, lampHeads: streets.lampHeads, signals: streets.state,
-    update(time, paused, camera, me = camera?.position) { shared.time.value = time; const visitor = camera?.position; if (!paused) { streets.update(time, night); vehicles.update(time, camera); } people.update(time, paused, me); groundLight.update(visitor); },
+    M, setNight, loads, people: people.list, get walkers() { return people.rects; }, traffic: vehicles.rects, solids: buildings.solids, lampHeads: streets.lampHeads, signals: streets.state,
+    update(time, paused, camera, me = camera?.position, inWay = me ? [me] : []) { shared.time.value = time; const visitor = camera?.position; if (!paused) { streets.update(time, night); vehicles.update(time, camera, inWay); } people.update(time, paused, me); groundLight.update(visitor); },
   };
 }

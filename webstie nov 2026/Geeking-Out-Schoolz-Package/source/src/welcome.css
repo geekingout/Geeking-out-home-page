@@ -27,15 +27,27 @@
   .world-welcome-place{display:none}
   .world-welcome h2{font-size:31px}
   .world-welcome-line{font-size:14.5px}
-  .world-welcome-actions{margin-top:16px}
-  .world-welcome-actions>button{min-height:44px;padding:0 14px;font-size:13.5px}
+  .world-welcome-actions{margin-top:15px;gap:5px}
+  .world-welcome-actions>button{min-height:44px;padding:0 9px;gap:6px;font-size:12.5px}
+  .world-welcome-tour{padding-left:6px!important}
+  .world-welcome-walk{padding:0 12px!important}
   .world-welcome-foot{margin-top:14px;font-size:12px}
   #world-shell:has(.world-stage[data-welcome=true]) .go-sound{display:none}
 }
 @media(max-height:600px) and (min-width:651px){
-  .world-welcome{bottom:20px;padding:18px 22px 18px}
-  .world-welcome-line{display:none}
+  .world-welcome{left:14px;bottom:14px;width:min(400px,calc(100% - 40px));padding:18px 22px 18px}
+  .world-welcome-line,.world-welcome-kicker{display:none}
   .world-welcome h2{font-size:27.2px;margin-bottom:0}
   .world-welcome-actions{margin-top:14px}
 }
+/* A phone with its browser's bars showing: the card keeps to what matters, so the whole robot fits above it. */
+@media(max-width:650px) and (max-height:760px){
+  .world-welcome{padding:16px 16px 14px}
+  .world-welcome-kicker,.world-welcome-more{display:none}
+  .world-welcome h2{font-size:26px;margin-bottom:8px}
+  .world-welcome-line{font-size:14px;line-height:1.45}
+  .world-welcome-actions{margin-top:12px}
+  .world-welcome-foot{margin-top:10px}
+}
+@media(max-width:385px){.world-welcome .world-tour-play{display:none}.world-welcome-tour{padding-left:12px!important}}
 @media(prefers-reduced-motion:reduce){.world-welcome{transition:none}}

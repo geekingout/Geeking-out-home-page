@@ -6,7 +6,7 @@ The full-viewport website is a persistent, real-time walkable 3D scene on every 
 
 Twelve adults from Microsoft Rocketbox (https://github.com/microsoft/Microsoft-Rocketbox, MIT License, Copyright (c) 2020 Microsoft; the license is in `public/people/ROCKETBOX-LICENSE.txt`) and fourteen of its motion clips. `scripts/city-assets/pack-people.mjs` turns the original files (about 90 MB a person) into what is in `public/people/`: one mesh on 63 joints with the body and head pictures side by side, hair on cards of its own, a roughness map made from the original specular map, and small versions of the pictures for phones. The clips are trimmed to loops and shared by everyone of the same build. No generated faces and no likeness of an employee.
 
-`src/characters.js` plays the clips and adds what makes them company: blinking, heads and eyes that turn to a visitor, a smile up close, a wave back. Steps are placed by distance walked, so feet never slide. Where they stand is `STANDING` in `src/navigation.js`, which walking reads too.
+`src/characters.js` plays the clips and adds what makes them company: blinking, heads and eyes that turn to a visitor, a smile up close, a wave back. Steps are placed by distance walked, so feet never slide. The people in the shops have rounds to make: `ROUTINES` in `src/navigation.js` lists where each one goes and what they do there, and `src/routine.js` walks them. They wait for whoever is in their way and stay put while someone talks to them.
 
 ## Front-desk AI companion
 
@@ -36,7 +36,9 @@ The project-workbench diagram, service glyphs, and personal-terminal graphics ar
 
 The greeter at the door is the same kit in orange and cream. Every robot is built in code from `src/robot-parts.js`: soft moulded shells, a bright open face with a smile, no dark visor, no lens for an eye and no sharp edge. Motion freezes under reduced motion.
 
-The visitor is a robot too (`src/robot.js`, `src/player.js`): its hands and body are seen in first person, and the whole of it from outside with V. The hands hang from the camera at a third of their size, so they never pass through a wall.
+The visitor is a robot too (`src/robot.js`, `src/player.js`): the camera follows a few steps behind it, and V looks out of its eyes, where its hands show only to wave or press something. It turns round to wave when a visitor arrives. Its backpack is a jetpack; the flame is a small shader.
+
+The GO car (`src/city/go-car.js`) and everything on the roofs, with the landing pad on ours, are original project-created geometry. The motor, the horn, the car door and the jetpack are synthesized in `src/audio.js` like the rest of the sound.
 
 ## Final neutral palette artwork revision
 

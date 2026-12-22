@@ -1,10 +1,14 @@
 import * as THREE from 'three';
+import { createSolids } from '../solids.js';
 import { NORTH, SOUTH, AVENUES, STREET, DEPTH, FAR } from './plan.js';
 import { box } from './batch.js';
 import { roomGlass, WALLS } from './materials.js';
 import { canvasTexture, random } from '../textures.js';
+import { ORANGE, PAPER, drawMark, markWidth } from '../brand.js';
 
 const SHOP_HEIGHT = 4.4, FLOOR = 3.3;
+/** The middle of the landing pad on our own roof. */
+export const PAD = { x: 0, z: -8.4, radius: 3.1 };
 const BRICK_TINTS = ['#ffffff', '#f1e2d6', '#dccdc2', '#fff3e6', '#cfc2b8'];
 const CORNICES = ['#3c4a43', '#4d3b33', '#2f3237', '#8b8272', '#5b4a3c'];
 
@@ -205,18 +209,37 @@ export function createBuildings(scene, batch, M, { low = false } = {}) {
     return top;
   }
 
+  /** What the jetpack can land on and must not fly through. */
+  const solids = createSolids();
+  // Now that the visitor can fly, a roof is a place: gravel, seams, a low wall round the edge that one can step
+  // onto, and what New York keeps up there. Its own dice, so that the street below stays as it was.
+  let rolls = 4211; const roll = () => (rolls = rolls * 16807 % 2147483647) / 2147483647;
+  function dress(x0, x1, z0, z1, y, { units = 3, wood = false } = {}) {
+    const w = x1 - x0, d = z1 - z0, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, put = (sx, sy, sz, x, up, z, m, t, b = 0) => batch.add(box(sx, sy, sz, b), m, { matrix: at.makeTranslation(x, y + up + sy / 2, z), tint: t });
+    const round = (r, h, x, up, z, m, t, top = r) => batch.add(new CylinderSource(top, r, h, 14), m, { matrix: at.makeTranslation(x, y + up + h / 2, z), tint: t, worldUv: false }), solid = (x, z, sx, sz, h) => solids.add({ minX: x - sx / 2, maxX: x + sx / 2, minZ: z - sz / 2, maxZ: z + sz / 2, bottom: y - .1, top: y + h });
+    const gravel = ['#8d877c', '#7d7a74', '#968c7c'][Math.floor(roll() * 3)]; put(w, .1, d, cx, -.1, cz, M.curb, gravel);
+    for (let x = x0 + 2.4; x < x1 - .8; x += 2.4) put(.07, .012, d - .5, x, 0, cz, M.tar, '#5d5a55'); for (let i = 0; i < 2; i++) put(1.2 + roll() * 1.6, .014, 1 + roll() * 1.4, x0 + 1.8 + roll() * (w - 3.6), 0, z0 + 2 + roll() * (d - 4), M.tar, roll() < .5 ? '#6a665f' : '#a39d92');
+    const wall = roll() < .5 ? '#c9b3a2' : '#a99a8f'; for (const [sx, sz, x, z] of [[.3, d, x0 + .1, cz], [.3, d, x1 - .1, cz], [w, .3, cx, z0 + .1], [w, .3, cx, z1 - .1]]) { put(sx, .34, sz, x, 0, z, M.brickBrown, wall); put(sx + .1, .07, sz + .1, x, .34, z, M.stone, '#cdc6b8'); solid(x, z, sx, sz, .41); }
+    const taken = [], spot = (sx, sz) => { for (let i = 0; i < 24; i++) { const x = x0 + .9 + sx / 2 + roll() * Math.max(0, w - 1.8 - sx), z = z0 + .9 + sz / 2 + roll() * Math.max(0, d - 1.8 - sz); if (![...solids.all, ...taken].some(o => (o.bottom ?? 0) >= y - .6 && o.top > y + .5 && x > o.minX - sx / 2 - .3 && x < o.maxX + sx / 2 + .3 && z > o.minZ - sz / 2 - .3 && z < o.maxZ + sz / 2 + .3) && !(Math.hypot(x, z + 8.4) < 4.4)) return [x, z]; } return null; };
+    for (let i = 0; i < units; i++) { const p = spot(1.5, 1.2); if (!p) break; const [x, z] = p; put(1.5, .12, 1.2, x, 0, z, M.iron, '#ffffff'); put(1.4, .86, 1.1, x, .12, z, M.paint, '#c4c6c2', .03); for (let k = 0; k < 4; k++) put(1.42, .03, 1.12, x, .3 + k * .16, z, M.steel, '#8f9290'); round(.4, .07, x, .98, z, M.iron, '#ffffff'); round(.33, .03, x, 1.04, z, M.steel, '#777a7a'); solid(x, z, 1.5, 1.2, 1); }
+    const light = w > 7 && spot(2.1, 1.5); if (light) { const [x, z] = light; put(2.1, .34, 1.5, x, 0, z, M.paint, '#dcd8cd', .02); for (const s of [-1, 1]) put(.94, .05, 1.3, x + s * .5, .34, z, M.gloss, '#5d7f8e', .01); solid(x, z, 2.1, 1.5, .4); }
+    for (let i = 0; i < 3; i++) { const p = spot(.4, .4); if (!p) break; const [x, z] = p, h = .5 + roll() * .5; round(.1, h, x, 0, z, M.steel, '#a9aaa6'); round(.2, .14, x, h, z, M.steel, '#a9aaa6', .05); }
+    if (wood) { const p = spot(3.2, 2.6); if (p) { const [x, z] = p; for (let k = 0; k < 11; k++) put(3.2, .05, .2, x, .1, z - 1.2 + k * .24, M.paint, k % 2 ? '#a9825a' : '#9c7650'); for (const s of [-1, 1]) { put(.5, .3, 1.2, x + s * .9, .15, z, M.paint, s < 0 ? '#d9500f' : '#2f5d4c', .04); put(.12, .5, 1.2, x + s * 1.2, .35, z, M.paint, s < 0 ? '#d9500f' : '#2f5d4c', .04); } round(.07, .5, x, .15, z, M.iron, '#ffffff'); round(.36, .04, x, .62, z, M.paint, '#efe6d4'); solid(x, z, 2.6, 1.3, .8); } }
+  }
   function roof(x0, x1, z0, z1, top, detail) {
+    solids.add({ minX: x0 - .3, maxX: x1 + .3, minZ: z0 - .3, maxZ: z1 + .3, top: top - .45 });
     const w = x1 - x0, d = z1 - z0, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, plain = (sx, sy, sz, x, y, z, m, t, b = .02) => batch.add(box(sx, sy, sz, b), m, { matrix: at.makeTranslation(x, y, z), tint: t });
     plain(w, .1, d, cx, top - .5, cz, M.tar, '#8b867c', 0);
     if (!detail) return;
-    plain(2.4, 2.4, 2.8, cx + (random() - .5) * w * .3, top + .7, cz, M.brickBrown, '#d8c8bb');
+    const hut = cx + (random() - .5) * w * .3; plain(2.4, 2.4, 2.8, hut, top + .7, cz, M.brickBrown, '#d8c8bb'); solids.add({ minX: hut - 1.2, maxX: hut + 1.2, minZ: cz - 1.4, maxZ: cz + 1.4, bottom: top - .5, top: top + 1.9 });
     if (random() < .6) { // a water tower on its steel legs
-      const x = cx + (random() < .5 ? -1 : 1) * w * .24, z = cz + (random() - .5) * 4, y = top - .4, wood = '#6d5137';
+      const x = cx + (random() < .5 ? -1 : 1) * w * .24, z = cz + (random() - .5) * 4, y = top - .4, wood = '#6d5137'; solids.add({ minX: x - 1.25, maxX: x + 1.25, minZ: z - 1.25, maxZ: z + 1.25, bottom: top - .5, top: y + 6.4 });
       for (const a of [-1, 1]) for (const b of [-1, 1]) plain(.12, 3, .12, x + a * .95, y + 1.5, z + b * .95, M.iron, '#ffffff', 0); plain(2.4, .12, 2.4, x, y + 3, z, M.iron, '#ffffff', 0);
       batch.add(new CylinderSource(1.3, 1.38, 2.7, 22), M.paint, { matrix: at.makeTranslation(x, y + 4.4, z), tint: wood, worldUv: false }); batch.add(new CylinderSource(.05, 1.48, 1, 22), M.tar, { matrix: at.makeTranslation(x, y + 6.25, z), tint: '#7c6a57', worldUv: false });
       for (const h of [3.4, 4.1, 4.9, 5.5]) batch.add(new CylinderSource(1.4, 1.4, .06, 22), M.iron, { matrix: at.makeTranslation(x, y + h, z), worldUv: false });
     }
-    for (let i = 0; i < 3; i++) { const x = x0 + 1 + random() * (w - 2), z = cz + (random() - .5) * d * .7; plain(.9, .8, .7, x, top - .05, z, M.steel, '#c7c9c6'); }
+    for (let i = 0; i < 3; i++) { random(); random(); }
+    dress(x0, x1, z0, z1, top - .45, { units: 2 + Math.floor(roll() * 2), wood: roll() < .4 });
   }
   class CylinderSource { constructor(a, b, h, s) { const g = new THREE.CylinderGeometry(a, b, h, s); return { position: g.attributes.position.array, normal: g.attributes.normal.array, uv: g.attributes.uv.array, index: g.index.array }; } }
 
@@ -237,7 +260,7 @@ export function createBuildings(scene, batch, M, { low = false } = {}) {
       if (lot.escape && detail) fireEscape(f, width * .5, lot.floors, base);
       // The mass behind the front keeps the sun and the sky out.
       const cx = (lot.x0 + lot.x1) / 2, cz = (z0 + z1) / 2, m = new THREE.Matrix4().makeTranslation(cx, (top - .6) / 2, cz), pad = 1.2;
-      batch.add(box(lot.x1 - lot.x0 - (horizontal ? .02 : pad), top - .6, z1 - z0 - (horizontal ? pad : .02), 0), M.tar, { matrix: m, tint: '#5f574f' });
+      batch.add(box(lot.x1 - lot.x0 - (horizontal ? .02 : pad), top - .6, z1 - z0 - (horizontal ? pad : .02), 0), M.brickBrown, { matrix: m, tint: '#a3978d' });
     }
     for (const side of lot.sides || []) {
       const s = front(side, lot.x0, lot.x1, z0, z1), sideWidth = horizontal ? z1 - z0 : lot.x1 - lot.x0;
@@ -260,7 +283,13 @@ export function createBuildings(scene, batch, M, { low = false } = {}) {
   fireEscape(front('+z', -7.25, 7.25, -20.4, 0), 12.4, 3, 4.82); // clear of the raised sign
   lotBuilding({ x0: 7.25, x1: 17.25, floors: 4, brick: 'brickTan', trim: 'stone', cornice: '#8b8272', tint: '#fff3e6' }, '+z', -DEPTH, 0, { solid: false, base: 4.82 });
   lotBuilding({ x0: -17.6, x1: -7.25, floors: 3, brick: 'brickPale', trim: 'stone', cornice: '#e4ddcc', tint: '#fff8ea' }, '+z', -DEPTH, 0, { solid: false, base: 4.88 });
-  for (const [x0, x1, back, top] of [[-17.6, -7.25, -DEPTH, 15.6], [-7.25, 7.25, -20.4, 15.6], [7.25, 17.25, -DEPTH, 18.9]]) batch.add(box(x1 - x0, top - 4.82, -back - 1, 0), M.tar, { matrix: new THREE.Matrix4().makeTranslation((x0 + x1) / 2, (top + 4.82) / 2, (back - 1) / 2), tint: '#5f574f' });
+  for (const [x0, x1, back, top] of [[-17.6, -7.25, -DEPTH, 15.6], [-7.25, 7.25, -20.4, 15.6], [7.25, 17.25, -DEPTH, 18.9]]) solids.add({ minX: x0, maxX: x1, minZ: back, maxZ: 0, top, eaves: 4.7 }), batch.add(box(x1 - x0, top - 4.82, -back - 1, 0), M.brickBrown, { matrix: new THREE.Matrix4().makeTranslation((x0 + x1) / 2, (top + 4.82) / 2, (back - 1) / 2), tint: '#a3978d' });
+  // Our own roof is where a robot comes home to: a painted landing pad with a ring of lights.
+  { const y = 15.62, pad = canvasTexture(1024, 1024, c => { const ring = (r, color, line) => { c.beginPath(); c.arc(512, 512, r, 0, Math.PI * 2); c.strokeStyle = color; c.lineWidth = line; c.stroke(); }; c.fillStyle = '#2b211a'; c.beginPath(); c.arc(512, 512, 506, 0, Math.PI * 2); c.fill(); ring(474, ORANGE, 40); ring(424, PAPER, 9); drawMark(c, 512 - markWidth(270) / 2, 512 - 135, 270, { g: PAPER, o: ORANGE }); });
+    const paint = new THREE.MeshStandardMaterial({ map: pad, roughness: .78, emissiveMap: pad, emissive: '#ffffff', emissiveIntensity: 0, polygonOffset: true, polygonOffsetFactor: -2 }); paint.name = 'City_pad'; signs.push({ material: paint, day: 0, night: .35 });
+    const disc = new THREE.Mesh(new THREE.CircleGeometry(3.1, 64).rotateX(-Math.PI / 2), paint); disc.position.set(PAD.x, y + .02, PAD.z); disc.receiveShadow = true; disc.name = 'Landing_pad'; scene.add(disc);
+    for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; batch.add(new CylinderSource(.07, .1, .1, 10), M.lampGlow, { matrix: at.makeTranslation(PAD.x + Math.cos(a) * 3.3, y + .06, PAD.z + Math.sin(a) * 3.3), worldUv: false }); }
+    dress(-17.6, -7.25, -DEPTH, 0, 15.62, { units: 2, wood: true }); dress(-7.25, 7.25, -20.4, 0, 15.62, { units: 3 }); dress(7.25, 17.25, -DEPTH, 0, 18.92, { units: 2, wood: true }); }
 
   // ── Up and down the avenues ────────────────────────────────────────────────
   const names = Object.keys(SHOPS), bricks = ['brickRed', 'brickTan', 'brickBrown', 'brickPale', 'brickDark', 'limestone'];
@@ -291,5 +320,5 @@ export function createBuildings(scene, batch, M, { low = false } = {}) {
     }
     return meshes;
   }
-  return { finish, signs, glow, spill, front, lettering, neonSign, gooseneck, paneMaterials };
+  return { finish, solids, signs, glow, spill, front, lettering, neonSign, gooseneck, paneMaterials };
 }

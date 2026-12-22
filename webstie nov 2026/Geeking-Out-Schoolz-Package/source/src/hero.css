@@ -156,21 +156,40 @@
   .world-joystick[data-active=true] .world-joystick-knob{transition:none}
 }
 
-/* Being the robot (walk-scene.js): the mouse can do the looking, and the robot can be seen from behind. */
-.world-play-start{position:absolute;z-index:5;left:50%;bottom:132px;transform:translateX(8px);display:none;align-items:center;gap:9px;min-height:44px;padding:0 18px 0 11px;border:1px solid #fbf6ec40;border-radius:999px;background:#2b211ae6;color:#fbf6ec;font:700 14px/1 Manrope,Arial,sans-serif;letter-spacing:.01em;box-shadow:0 8px 26px #140e0a47;cursor:pointer;white-space:nowrap}
-.world-play-start svg,.world-view svg{color:#ff9a5c;flex:none}
-.world-play-start:hover,.world-play-start:focus-visible{background:#f26a1b;color:#2b211a}
-.world-play-start:hover svg,.world-play-start:focus-visible svg{color:#2b211a}
-.world-play-start:focus-visible{outline:3px solid #fbf6ec;outline-offset:3px}
-.world-stage[data-can-play=true][data-rendered=true]:not([data-playing=true],[data-touring=true],[data-welcome=true],[data-suspended=true],[data-failed=true]) .world-play-start{display:inline-flex}
-.world-stage[data-can-play=true]:not([data-playing=true],[data-touring=true]) .world-tour-start{transform:translateX(calc(-100% - 8px))}
+/* The ways to get about (walk-scene.js): one row with the tour on a desktop, a thumb's reach from the joystick on a phone. */
+.world-actions{position:absolute;z-index:5;left:50%;bottom:126px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;pointer-events:none}
+.world-actions>*{pointer-events:auto}
+.world-actions .world-tour-start{position:static;transform:none}
+.world-ride,.world-play-start{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 17px 0 12px;border:1px solid #fbf6ec40;border-radius:999px;background:#2b211ae6;color:#fbf6ec;font:700 14px/1 Manrope,Arial,sans-serif;letter-spacing:.01em;box-shadow:0 8px 26px #140e0a47;cursor:pointer;white-space:nowrap;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.world-ride svg,.world-play-start svg,.world-view svg{color:#ff9a5c;flex:none}
+.world-ride:hover,.world-play-start:hover,.world-ride:focus-visible,.world-play-start:focus-visible{background:#f26a1b;color:#2b211a}
+.world-ride:hover svg,.world-play-start:hover svg,.world-ride:focus-visible svg,.world-play-start:focus-visible svg{color:#2b211a}
+.world-ride:focus-visible,.world-play-start:focus-visible{outline:3px solid #fbf6ec;outline-offset:3px}
+.world-ride[hidden],.world-play-start{display:none}
+.world-stage[data-can-play=true]:not([data-playing=true]) .world-play-start{display:inline-flex}
+.world-stage:is([data-way=drive],[data-way=fly],[data-way=roof]) .world-tour-start,.world-stage[data-way=drive] .world-actions .world-play-start{display:none!important}
+.world-lift{display:none}
+.world-stage[data-way=fly] .world-lift{position:absolute;z-index:6;left:22px;bottom:77px;display:grid;gap:10px}
+.world-lift button{display:grid;place-content:center;width:64px;height:64px;border:1px solid #f5eee273;border-radius:50%;background:#211812b8;color:#fbf6ec;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 4px 18px #0000005c;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.world-lift button:active{background:#f26a1b;color:#2b211a}
+.world-lift button:focus-visible{outline:3px solid #f26a1b;outline-offset:3px}
+/* At the wheel or in the air the shop's own buttons make room. */
+#world-shell:has(.world-stage:is([data-way=drive],[data-way=fly])) .game-edge-nav,.world-stage[data-way=fly] .world-reset{display:none}
+.world-stage:not([data-rendered=true]) :is(.world-actions,.world-lift),.world-stage:is([data-welcome=true],[data-touring=true],[data-suspended=true],[data-failed=true]) :is(.world-actions,.world-lift),:root[data-world-panel] :is(.world-actions,.world-lift){display:none!important}
+.world-car-tag{border-color:#f26a1b;cursor:pointer}
+.world-car-tag kbd{padding:4px 7px;border:1px solid #f5eee259;border-radius:4px;color:#ffb28c;font:600 11px Manrope,Arial,sans-serif}
+.world-car-tag:hover kbd,.world-car-tag:focus-visible kbd{color:#2b211a;border-color:#2b211a66}
+@media(pointer:coarse){.world-car-tag kbd{display:none}}
 .world-view{position:absolute;z-index:5;left:22px;top:92px;display:flex;align-items:center;gap:9px;min-height:42px;padding:0 14px 0 9px;border:1px solid #fbf6ec40;border-radius:999px;background:#2b211ad9;backdrop-filter:blur(8px);color:#f5eee2;font:600 12.5px/1 Manrope,Arial,sans-serif;cursor:pointer}
 .world-view:hover{background:#3e3026}.world-view[aria-pressed=true]{background:#fbf6ec;color:#2b211a}.world-view[aria-pressed=true] svg{color:#d9500f}
 .world-view:focus-visible{outline:3px solid #f26a1b;outline-offset:4px}
-.world-stage:not([data-rendered=true]) .world-view,.world-stage[data-welcome=true] .world-view,.world-stage[data-touring=true] .world-view,.world-stage[data-suspended=true] .world-view,.world-stage[data-failed=true] .world-view,.world-stage[data-playing=true] :is(.world-view,.world-reset,.world-tour-start,.world-movement),.hero:not(.is-exploring) .world-view,:root[data-world-panel] :is(.world-view,.world-play-start){display:none!important}
-.world-instructions-playing,.world-stage[data-playing=true] .world-instructions-desktop{display:none}
-.world-stage[data-playing=true] .world-instructions-playing{display:inline}
-.world-instructions-playing>span{padding:0 11px;color:#ece2d0}
+.world-stage:not([data-rendered=true]) .world-view,.world-stage[data-welcome=true] .world-view,.world-stage[data-touring=true] .world-view,.world-stage[data-suspended=true] .world-view,.world-stage[data-failed=true] .world-view,.world-stage[data-playing=true] :is(.world-view,.world-reset,.world-tour-start,.world-movement),.world-view[hidden],:root[data-world-panel] .world-view{display:none!important}
+/* One line of keys at a time: for walking, for walking with the mouse, for the car or for the pack. */
+.world-instructions-playing,.world-instructions-drive,.world-instructions-fly,.world-stage:is([data-playing=true],[data-way=drive],[data-way=fly]) .world-instructions-desktop,.world-instructions-mobile b{display:none}
+.world-stage[data-playing=true]:not([data-way=drive],[data-way=fly]) .world-instructions-playing,.world-stage[data-way=drive] .world-instructions-drive,.world-stage[data-way=fly] .world-instructions-fly{display:inline}
+.world-instructions-mobile b{font-weight:500}
+.world-stage:not([data-way=drive],[data-way=fly]) .world-instructions-mobile [data-hint=walk],.world-stage[data-way=drive] .world-instructions-mobile [data-hint=drive],.world-stage[data-way=fly] .world-instructions-mobile [data-hint=fly]{display:block}
+:is(.world-instructions-playing,.world-instructions-drive,.world-instructions-fly)>span{padding:0 11px;color:#ece2d0}
 .world-stage[data-playing=true] .world-canvas canvas{cursor:none}
 .world-stage[data-playing=true] .world-canvas canvas:focus-visible{outline:none}
 /* A small round mark where the robot is looking. It opens up over something to use or someone to greet. */
@@ -180,6 +199,17 @@
 .world-reticle[data-on] i{background:#f26a1b;transform:scale(1.5);box-shadow:0 0 0 3px #fbf6ecd9,0 2px 9px #140e0a80}
 .world-reticle span{position:absolute;left:18px;top:-15px;padding:8px 12px;border-radius:999px;background:#fbf6ec;color:#2b211a;font:700 13px/1 Manrope,Arial,sans-serif;white-space:nowrap;box-shadow:0 4px 16px #140e0a59;opacity:0;transform:translateX(-5px);transition:opacity .16s ease,transform .16s ease}
 .world-reticle[data-on] span{opacity:1;transform:none}
-@media(max-width:900px){.world-play-start{font-size:13px}}
-@media(max-width:650px){.world-view{left:14px;top:84px;width:44px;min-height:44px;padding:0;justify-content:center}.world-view .world-view-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.world-play-start{bottom:auto;top:84px}}
+@media(max-width:1100px){.world-actions{gap:7px;bottom:194px}.world-ride,.world-play-start{font-size:13px;padding:0 13px 0 9px}}
+@media(max-height:550px) and (min-width:651px){.world-actions{bottom:57px}.world-stage[data-way=fly] .world-lift{bottom:57px}}
+/* A tablet has a joystick, not keys. */
+@media(pointer:coarse) and (min-width:651px){:is(.world-instructions-desktop,.world-instructions-drive,.world-instructions-fly){display:none!important}.world-instructions-mobile{display:block!important}}
+@media(max-width:650px){
+  .world-view{left:14px;top:84px;width:44px;min-height:44px;padding:0;justify-content:center}.world-view .world-view-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .world-actions{left:auto;right:17px;bottom:204px;transform:none;width:120px;flex-direction:column-reverse;gap:9px}
+  .world-actions .world-tour-start{position:fixed;left:50%;top:84px;bottom:auto;transform:translateX(-50%)}
+  .world-actions .world-play-start{display:none!important}
+  .world-ride{justify-content:center;min-width:104px;min-height:46px;padding:0 15px 0 10px;background:#211812c9;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+  :is(.world-instructions-drive,.world-instructions-fly){display:none!important}
+  .world-stage[data-way=fly] .world-lift{left:17px;bottom:82px}
+}
 @media(prefers-reduced-motion:reduce){.world-reticle i,.world-reticle span{transition:none}}

@@ -6,7 +6,9 @@ import { INK, CREAM, PAPER, PANEL, ORANGE, LABEL, MUTED, DISPLAY, TEXT, MONO, dr
 import { character, personOnRay } from './characters.js';
 import { createHelper } from './robot.js';
 import { SERVICES, PRODUCTS, TEAM, QUOTES } from './content.ts';
-import { STANDING, ARCADE_NOOK } from './navigation.js';
+import { STANDING, ROUTINES, ARCADE_NOOK, findPath, personRect, zoneAt } from './navigation.js';
+import { createRoutine } from './routine.js';
+import { createGoCar } from './city/go-car.js';
 import { createSchoolz } from './schoolz.js';
 import { createStaffy } from './staffy.js';
 import { createCity } from './city/index.js';
@@ -86,7 +88,7 @@ export function createWorld(scene) {
     const shade=new THREE.Mesh(pendantShade,M.metal);shade.position.set(x,3.43,z);shade.castShadow=true;scene.add(shade);
     cyl(.405,.405,.018,x,3.307,z,M.light,scene,32);
   }
-  function addCharacter(x,z,options={},rotation=0){const c=character({low:mobile,room:'store',...options});c.group.position.set(x,0,z);c.group.rotation.y=rotation;scene.add(c.group);characters.push(c);shadow(x,z,.9,.8);return c}
+  function addCharacter(x,z,options={},rotation=0){const c=character({low:mobile,room:'store',...options});c.group.position.set(x,0,z);c.group.rotation.y=rotation;scene.add(c.group);characters.push(c);return c}
 
   // Warm oak floors, brick walls, exposed structure and a legible central aisle.
   const floor=box(14,.12,20,0,-.03,-10,M.floor,scene,false);
@@ -357,16 +359,16 @@ export function createWorld(scene) {
   }
   box(.055,3.9,.07,-2.65,1.95,-16,M.metal);box(.055,3.9,.07,-1.15,1.95,-16,M.metal);
 
-  for(const x of [-5,2]){table(x,-18.2,2.5,1.15,.68);live.add(monitor(x,.77,-18.35,'code',0,1.1,.65).screen,live.code());laptop(x+.8,.76,-18.3,'loomino',-.3);plant(x-.9,-18.3,.35,.76);const seat=x<0?STANDING.coderA:STANDING.coderB;stool(seat.x,seat.z,.47);addCharacter(seat.x,seat.z,{who:x<0?'coderF':'coderM',habit:'sit'},Math.PI)}
+  for(const x of [-5,2]){table(x,-18.2,2.5,1.15,.68);live.add(monitor(x,.77,-18.35,'code',0,1.1,.65).screen,live.code());laptop(x+.8,.76,-18.3,'loomino',-.3);plant(x-.9,-18.3,.35,.76);const seat=x<0?STANDING.coderA:STANDING.coderB;stool(seat.x,seat.z,.47);addCharacter(seat.x,seat.z,{who:x<0?'coderF':'coderM',habit:'sit',roams:true},Math.PI)}
   box(3.5,1.75,.08,3.8,2.1,-19.75,M.paper);
   const board=labelTexture('PLAN    BUILD    REVIEW    SHIP',{width:1024,height:512,size:47,background:CREAM,color:INK});
   const c=board.image.getContext('2d');
   c.fillStyle=CREAM;c.fillRect(0,0,1024,512);c.fillStyle=INK;c.font=`400 40px ${DISPLAY}`;c.textAlign='center';['PLAN','BUILD','REVIEW','SHIP'].forEach((t,i)=>{c.fillText(t,128+i*256,75);c.fillStyle='#D8CBB6';c.fillRect(254+i*256,100,2,350);for(let j=0;j<(i%2?2:3);j++){c.fillStyle=[ORANGE,'#F7C59E',PANEL][j%3];c.fillRect(42+i*256,130+j*96,166,73);c.fillStyle=INK;c.fillRect(62+i*256,151+j*96,112,4);c.fillRect(62+i*256,165+j*96,80,4)}c.fillStyle=INK});board.needsUpdate=true;
   const boardMesh=new THREE.Mesh(new THREE.PlaneGeometry(3.45,1.72),new THREE.MeshBasicMaterial({map:board}));boardMesh.position.set(3.8,2.1,-19.70);scene.add(boardMesh);
   // At the planning board, talking it through; and someone on a call by the glass.
-  addCharacter(STANDING.planner.x,STANDING.planner.z,{who:'planner',habit:'talk'},-2.35);
-  addCharacter(STANDING.producer.x,STANDING.producer.z,{who:'producer',habit:'call',holds:'phone'},Math.PI/2);
-  const greeter=createHelper({low:mobile,facing:.12});greeter.group.position.set(STANDING.greeter.x,0,STANDING.greeter.z);scene.add(greeter.group);characters.push(greeter);shadow(STANDING.greeter.x,STANDING.greeter.z,.9,.8);
+  addCharacter(STANDING.planner.x,STANDING.planner.z,{who:'planner',habit:'talk',roams:true},-2.35);
+  addCharacter(STANDING.producer.x,STANDING.producer.z,{who:'producer',habit:'call',holds:'phone',roams:true},Math.PI/2);
+  const greeter=createHelper({low:mobile,facing:.12});greeter.group.position.set(STANDING.greeter.x,0,STANDING.greeter.z);scene.add(greeter.group);characters.push(greeter);
 
   for(const [x,z,s] of [[-6.3,-1.1,1.2],[6.3,-1.1,1.2],[-6.3,-13.3,1.3],[6.25,-14.7,1.3],[-6.3,-19,1.1],[.1,-19,1.1]])plant(x,z,s);
   // Peg shelving and books add workshop texture without loading external assets.
@@ -386,21 +388,48 @@ export function createWorld(scene) {
   for(const shop of neighbors){characters.push(...shop.characters);stationLinks.push(...shop.stations)}
   const city=createCity(scene,{low:mobile,shadowMaterial:shadowMat});
   const people=[...characters,...city.people].filter(person=>person.who),robots=characters.filter(person=>person.role==='robot');
+  const goCar=createGoCar(scene,{low:mobile});
+  // Everyone has somewhere to be. Olivia keeps to her side of the desk; the rest find their own way round the furniture.
+  const by=who=>people.find(person=>person.who===who),movers=[['greeter',greeter,1.05],['olivia',counterGuide,.8],['producer',by('producer'),.85],['planner',by('planner'),1],['coderA',by('coderF'),1],['coderB',by('coderM'),.95],['schoolz',by('schoolz'),1],['staffy',by('staffy'),.95],['caller',by('walkerC'),.8],['shopper',by('walkerB'),1.02]].filter(([,person])=>person).map(([name,person,pace],i)=>{
+    const olivia=name==='olivia',foot=olivia?null:new THREE.Mesh(new THREE.PlaneGeometry(.9,.65).rotateX(-Math.PI/2),shadowMat);if(foot){foot.position.y=.013;foot.userData.street=true;scene.add(foot)}
+    return {name,person,foot,here:null,wait:0,routine:createRoutine({stops:ROUTINES[name],pace,seed:i*5+2,findPath:olivia?(from,to)=>[{x:to.x,z:to.z}]:findPath})};
+  });
+  function rounds(dt,paused,visitor,moved){
+    for(const mover of movers){
+      const {person,routine,foot}=mover,away=visitor?Math.hypot(visitor.x-routine.x,visitor.z-routine.z):99;
+      if(!paused&&dt){
+        const inWay=movers.filter(other=>other!==mover&&Math.abs(other.routine.x-routine.x)<2&&Math.abs(other.routine.z-routine.z)<2).map(other=>other.routine);if(away<2.5)inWay.push(visitor);
+        // Someone who is being greeted, or spoken to at a robot's distance, stays to hear it out for a while.
+        mover.wait=away<2.1&&!routine.walking?mover.wait+dt:Math.max(0,mover.wait-dt*.5);routine.update(dt,{inWay,hold:Boolean(person.waving||person.robot?.waving)||(mover.wait>0&&mover.wait<14&&away<2.1)});
+      }
+      const place=person.group.position;place.x=routine.x;place.z=routine.z;if(foot)foot.position.set(routine.x,.013,routine.z);
+      if(person.role==='robot')person.facing=routine.heading;else{person.group.rotation.y=routine.heading;if(!routine.walking)person.act(routine.doing)}
+      const area=zoneAt(place.x,place.z),room=area==='sidewalk'?null:area==='studio'?'store':area;if(mover.here!==room){mover.here=room;if(person.who){person.room=room;moved?.(person)}}
+      person.pace=paused?0:routine.speed;
+    }
+  }
+  rounds(0,true,null);let clock=null;
 
   return {
     // Light is captured once inside each shop and shared by everything that stands in it.
     rooms:[{name:'store',gain:1.2,position:new THREE.Vector3(0,2.2,-7.5),collect(add){for(const [key,mat] of Object.entries(M))if(!['glass','light'].includes(key))add(mat);const visit=object=>{if(object.userData.street||object.userData.room)return;const mat=object.material;if(object.isMesh&&mat&&!Array.isArray(mat)&&mat.isMeshStandardMaterial&&!mat.name.startsWith('City_')&&(!mat.transparent||mat.name.startsWith('Person_')))add(mat);object.children.forEach(visit)};visit(scene)}},...neighbors.map(shop=>shop.room)],
-    loads:[...city.loads,...neighbors.map(shop=>shop.ready)],setNight(value){city.setNight(value);for(const shop of neighbors)shop.setNight(value)},
-    city, floor, greeter, counterGuide, stationLinks, arcadeTargets, people,
+    loads:[...city.loads,...neighbors.map(shop=>shop.ready)],setNight(value){city.setNight(value);goCar.setNight(value);for(const shop of neighbors)shop.setNight(value)},
+    city, floor, greeter, counterGuide, stationLinks, arcadeTargets, people, goCar, movers,
+    /** The room taken up by everyone on their feet, except out of Olivia's reach behind the desk. */
+    get crowd(){return [...city.walkers,...movers.filter(mover=>mover.name!=='olivia'&&(mover.person===greeter||mover.person.bones)).map(mover=>personRect(mover.routine,.28))]},
+    /** Called when someone has walked from one room's light into another's. */
+    onRoom:null,
     /** Whoever the visitor is looking at, close enough to greet. */
     personOn:(ray,visitor)=>personOnRay(people,ray,visitor),
     /** The visitor waved: everyone near waves back, the nearest first. */
     hello(visitor){const near=[...people,...robots].map(person=>[person,Math.hypot(person.group.position.x-visitor.x,person.group.position.z-visitor.z)]).filter(([person,away])=>away<6.5&&!person.seated).sort((a,b)=>a[1]-b[1]).slice(0,4);near.forEach(([person],i)=>person.hello(.35+i*.28));return near.length},
     get screenTargets(){return live.targets},
-    update(time,paused,visitor,camera){
-      characters.forEach(person=>person.update(time,paused,0,visitor));
-      live.update(time,paused,visitor);
-      for(const shop of neighbors)shop.update(time,paused);city.update(time,paused,camera,visitor);
+    /** `visitor`: where they stand, or null while they are high above everyone. `inWay`: what the traffic must stop for. */
+    update(time,paused,visitor,camera,inWay){
+      const dt=clock===null?0:Math.min(.1,Math.max(0,time-clock));clock=time;rounds(dt,paused,visitor,this.onRoom);
+      characters.forEach(person=>person.update(time,paused,person.pace||0,visitor));
+      live.update(time,paused,visitor||camera?.position);
+      for(const shop of neighbors)shop.update(time,paused);city.update(time,paused,camera,visitor,inWay);
     },
     setDemoPhase(phase){
       const old=automationScreen.material.map;automationScreen.material.map=screenTexture('automation',phase);old.dispose();

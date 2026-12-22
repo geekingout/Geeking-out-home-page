@@ -183,7 +183,7 @@ export function createStaffy(scene, { live, low = false } = {}) {
 
   batch.flush('Staffy'); facade.flush('StaffyFront');
   const lamp = low ? null : new THREE.PointLight('#fff4e2', 15, 15, 1.8); if (lamp) { lamp.position.set(cx, 3.2, -6.4); group.add(lamp); }
-  const host = character({ who: 'staffy', habit: 'host', low, room: 'staffy' }); host.group.position.set(d.x - .62, 0, d.z - .95); group.add(host.group);
+  const host = character({ who: 'staffy', habit: 'host', roams: true, low, room: 'staffy' }); host.group.position.set(d.x - .62, 0, d.z - .95); group.add(host.group);
   const ready = lettered(fontSheet().then(() => Promise.all([800, 600].map(weight => document.fonts.load(`${weight} 40px Archivo`)))));
 
   const V = (x, y, z) => new THREE.Vector3(x, y, z), site = { href: SITE, external: true, zone: 'staffy' };
