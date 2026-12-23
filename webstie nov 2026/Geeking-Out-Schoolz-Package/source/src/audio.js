@@ -7,7 +7,7 @@
 
    Public API — other modules talk to this one only through events:
      document.dispatchEvent(new CustomEvent('store-sfx',{detail:{name:'chime'|'step'|'click'|'blip'|'door'|'honk'|'thud'|'whoosh',pitch?:number}}))
-     document.dispatchEvent(new CustomEvent('store-motor',{detail:{kind:'drive'|'fly'|'walk',level:0..1}}))   the car's hum, or the jetpack
+     document.dispatchEvent(new CustomEvent('store-motor',{detail:{kind:'drive'|'bike'|'fly'|'walk',level:0..1}}))   the car's hum, the bike's whine, or the jetpack
      document.dispatchEvent(new CustomEvent('store-area',{detail:{area:'sidewalk'|'store'|'studio'}}))
    `pitch` is a frequency ratio (1 = the effect's own pitch, 2 = an octave
    up); for `blip` a value above 20 is read as Hz. `initAudio()` binds the
@@ -35,6 +35,7 @@ const AREAS={
   studio:{amb:.05,music:.85,wall:11000},
   schoolz:{amb:.1,music:.9,wall:13000},
   staffy:{amb:.1,music:1,wall:15000},
+  cafe:{amb:.12,music:.9,wall:15000},
 };
 
 // ── Harmony (D major, extended voicings) ─────────────────────────────────
@@ -499,8 +500,8 @@ function setMotor({kind,level=0}={}){
     const hum=ctx.createGain(),air=ctx.createGain(),low=ctx.createOscillator(),high=ctx.createOscillator(),tone=filterNode('lowpass',700,.6),band=filterNode('bandpass',520,.55),wind=ctx.createBufferSource(),buffer=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate),data=buffer.getChannelData(0);
     for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1;wind.buffer=buffer;wind.loop=true;hum.gain.value=air.gain.value=0;low.type='triangle';high.type='sine';low.connect(tone);high.connect(tone);tone.connect(hum).connect(nodes.sfxBus);wind.connect(band).connect(air).connect(nodes.sfxBus);low.start();high.start();wind.start();motor={hum,air,low,high,band};
   }
-  const t=ctx.currentTime,to=(param,value)=>param.setTargetAtTime(value,t,.12),drive=kind==='drive'?loud:0,fly=kind==='fly'?loud:0;
-  to(motor.hum.gain,drive*.05);to(motor.air.gain,fly*.075+drive*.012);if(drive){to(motor.low.frequency,58+drive*120);to(motor.high.frequency,174+drive*430);to(motor.band.frequency,380+drive*500)}if(fly)to(motor.band.frequency,300+fly*520);
+  const t=ctx.currentTime,to=(param,value)=>param.setTargetAtTime(value,t,.12),drive=kind==='drive'?loud:0,bike=kind==='bike'?loud:0,fly=kind==='fly'?loud:0;
+  to(motor.hum.gain,drive*.05+bike*.046);to(motor.air.gain,fly*.075+drive*.012+bike*.03);if(drive){to(motor.low.frequency,58+drive*120);to(motor.high.frequency,174+drive*430);to(motor.band.frequency,380+drive*500)}if(bike){to(motor.low.frequency,84+bike*200);to(motor.high.frequency,336+bike*820);to(motor.band.frequency,520+bike*1300)}if(fly)to(motor.band.frequency,300+fly*520);
 }
 const SFX_GAP={door:120,honk:260,thud:180,whoosh:300,chime:300,step:90,click:40,blip:20};
 const lastSfx={};

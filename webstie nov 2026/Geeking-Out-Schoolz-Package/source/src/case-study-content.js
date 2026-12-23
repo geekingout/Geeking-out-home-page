@@ -517,13 +517,13 @@ export const CASE_STUDIES = [
     product: {
       name: '3D STUDIO', domain: 'geekingout.net/studio', category: 'Interactive 3D',
       outcome: 'Our website as a street you can walk, drive and fly over, built in the browser',
-      desc: 'The 3D studio is our website as a place. Walk up a block of Gohattan, our corner of New York, and into our storefront, and every station opens a page of the site: services, products, the team, the arcade, and Olivia at the door. On either side are two of our own products: Schoolz, for schools, and Staffy, for musicians. There’s a car to drive and a jetpack to fly. It runs in the browser, on a desktop or a phone.',
+      desc: 'The 3D studio is our website as a place. Walk up a block of Gohattan, our corner of New York, and into our storefront, and every station opens a page of the site: services, products, the team, the arcade, and Olivia at the door. On either side are two of our own products: Schoolz, for schools, and Staffy, for musicians, and on the corner is our cafe. There’s a car to drive, a jetpack to fly and a motorcycle to find. It runs in the browser, on a desktop or a phone.',
       links: [{ label: 'Walk in', href: '/studio/', internal: true }, { label: 'Take the guided tour', href: '/studio/?tour=1', internal: true }],
     },
     shot: { desktop: '/images/products/studio-desktop.webp', desktopSize: [1280, 800], mobile: '/images/products/studio-mobile.webp', mobileSize: [780, 1688], alt: 'The 3D studio by day: a visitor’s robot on the sidewalk in Gohattan, between the orange GO car and the Geeking Out storefront' },
     h1: 'Our website is a street you can walk down.',
-    lead: 'Most agency websites say they can build things. Ours lets you walk into one. The 3D studio is two blocks of a New York we call Gohattan: our storefront, with Schoolz on one side and Staffy on the other, traffic, passers-by and a sky that follows your clock. Every door and screen opens a real page of this site.',
-    glance: [['Our role', 'Design, 3D, engineering and copy'], ['Runs on', 'Any current browser, desktop or phone'], ['Built with', 'three.js, WebGL 2 and our own shaders'], ['Latest update', 'December 2026: a car to drive, a jetpack, and people with places to be']],
+    lead: 'Most agency websites say they can build things. Ours lets you walk into one. The 3D studio is six blocks of a New York we call Gohattan: our storefront with Schoolz and Staffy on either side, a cafe on the corner, a park, traffic, passers-by and a sky that follows your clock. Every door and screen opens a real page of this site.',
+    glance: [['Our role', 'Design, 3D, engineering and copy'], ['Runs on', 'Any current browser, desktop or phone'], ['Built with', 'three.js, WebGL 2 and our own shaders'], ['Latest update', 'December 2026: a second street, a park, our cafe on the corner and a motorcycle to find']],
     challenge: {
       title: 'A website people remember, that still works as a website',
       text: [
@@ -532,14 +532,14 @@ export const CASE_STUDIES = [
       ],
     },
     built: {
-      title: 'Two blocks, built for the browser', intro: 'What a visitor finds, from the sidewalk in.',
+      title: 'Six blocks, built for the browser', intro: 'What a visitor finds, from the sidewalk in.',
       items: [
-        ['map', 'Two blocks of Gohattan', 'Streets, sidewalks, avenues and a skyline around our storefront, with the name on the street signs, the banners and the subway. The buildings, shopfronts, signals and cars are our own models, and every shop name except ours, Schoolz and Staffy is invented.'],
-        ['school', 'Schoolz, next door', 'The shop to our right is Schoolz, our platform for schools, built as its own logo: an orange schoolhouse with arched windows. Inside, its screens show the website, the app and Sunny drafting an alert a person applies.'],
-        ['music', 'Staffy, on the other side', 'Staffy, our shared studio for musicians, is built as its own logo too: a cassette whose two reels are the shop’s round windows, slowly turning. Inside are the app, listening posts, a recording corner and a wall of tapes.'],
+        ['map', 'Six blocks of Gohattan', 'Two streets, three avenues, a park with a fountain and a skyline around our storefront, with the name on the street signs, the banners and the subway. The buildings, shopfronts, signals and cars are our own models, and every shop name except ours, Schoolz and Staffy is invented.'],
+        ['school', 'Schoolz and Staffy, next door', 'Each of our products next door is a shop built as its own logo. Schoolz, our platform for schools, is an orange schoolhouse with arched windows. Staffy, our shared studio for musicians, is a cassette whose two reels are the shop’s round windows, slowly turning. The screens inside show the real products.'],
+        ['chat', 'A cafe on the corner', 'The Geeking Out cafe has striped awnings, a giant paper cup turning over the corner and Joe, a robot in an apron, at the machine. Its counter opens our contact page. So does the best question we know: what do you want to build?'],
         ['users', 'A street that’s alive', 'Cars stop at red lights and for you. Passers-by stop rather than walk into you, look your way and wave back. The people in the shops have rounds of their own: they sit down, get up, take calls and cross the room. Olivia greets you at the door.'],
         ['agent', 'You’re one of our robots', 'Visitors play a small, friendly robot, seen from a few steps behind, the way city games do it. It turns round and waves when you arrive, and one button looks out through its eyes. We built it in code, with a bright face and no sharp edges.'],
-        ['gauge', 'A car and a jetpack', 'An open-top GO car waits at the curb, and comes to you when you’re far from it. It keeps to the roads and stops for people. The robot’s backpack is a jetpack: up over the block, onto any roof, and down on the landing pad painted on ours.'],
+        ['gauge', 'A car, a jetpack and a secret', 'An open-top GO car waits at the curb, and comes to you when you’re far from it. The robot’s backpack is a jetpack: up over the block, onto any roof, and down on the landing pad painted on ours. And somewhere in the city there’s a motorcycle. A poster in the cafe says where to start looking.'],
         ['clock', 'Day or night, by your clock', 'The studio opens in daylight between New York’s sunrise and sunset for the month, and after dark otherwise, with lit windows, street lamps and a rain-wet road. One button switches it.'],
         ['game', 'Controls for everyone', 'The mouse and WASD like any city game, arrow keys, a click or tap to walk somewhere, a thumb joystick on phones, or a guided tour that walks you from stop to stop. A welcome card offers all three to first-time visitors.'],
         ['layout', 'Every station is a page', 'Open a station and its page arrives with a step into the store, not a box over it. Each one is also a regular page of this website, for search engines, screen readers and anyone who would rather read.'],

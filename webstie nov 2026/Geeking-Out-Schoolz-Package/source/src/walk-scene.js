@@ -3,7 +3,7 @@ import { createWorld } from './world.js';
 import { preloadCharacters } from './characters.js';
 import { preloadRealMaterials, applyRealMaterials } from './real-materials.js';
 import { canStand, slideMove, findPath, zoneAt, ARCADE_NOOK } from './navigation.js';
-import { GO_CAR, newCar, driveStep, parkNear, besideCar, carRect } from './drive.js';
+import { GO_BIKE, GO_CAR, newCar, driveStep, parkNear, besideCar, carRect } from './drive.js';
 import { flyStep, roofStep, takeOff } from './flight.js';
 import { PAD } from './city/buildings.js';
 import { installLook } from './city/look.js';
@@ -45,7 +45,7 @@ export async function mountWalkScene(stage){
     renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
     renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
     renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.CustomToneMapping;
-    const canvas=renderer.domElement;canvas.tabIndex=0;canvas.setAttribute('aria-label','Walk through the city as our robot, with the keyboard. Up or W walks forward, Down or S walks back, A and D walk left and right, and the Left and Right arrows turn the view. Enter opens nearby station content. E drives the orange car when you are beside it. Space takes off with the jetpack. F waves hello. V looks out of the robot’s eyes. Tab selects controls. Escape opens the menu. Home returns to the entrance.');
+    const canvas=renderer.domElement;canvas.tabIndex=0;canvas.setAttribute('aria-label','Walk through the city as our robot, with the keyboard. Up or W walks forward, Down or S walks back, A and D walk left and right, and the Left and Right arrows turn the view. Enter opens nearby station content. E drives the orange car, or whatever else you find to ride, when you are beside it. Space takes off with the jetpack. F waves hello. V looks out of the robot’s eyes. Tab selects controls. Escape opens the menu. Home returns to the entrance.');
     host.append(canvas);
     scene=new THREE.Scene();
     camera=new THREE.PerspectiveCamera(mobile.matches?64:54,1,.08,420);
@@ -76,7 +76,7 @@ let started=false,lowered=0,aside=0,wide=1,measured=0; // started: the visitor h
     const indoor=new THREE.PointLight('#ffd79c',65,28,2);indoor.position.set(0,3.3,-8);scene.add(indoor);
     const studio=new THREE.PointLight('#fff0c6',35,15,2);studio.position.set(0,3.4,-18);scene.add(studio);
     // A phone gets no extra lamp for the shops either side: the back room's, which can't be seen from them, goes with the visitor.
-    const NEXT_DOOR={schoolz:['#fff8ee',12.3],staffy:['#fff4e2',-12.425]},nextDoorAt=x=>x>6.6?'schoolz':x<-6.6?'staffy':null;
+    const NEXT_DOOR={schoolz:['#fff8ee',12.3],staffy:['#fff4e2',-12.425],cafe:['#ffe9cf',-23.6]},nextDoorAt=x=>x>6.6?'schoolz':x<-17.6?'cafe':x<-6.6?'staffy':null;
     let lampNextDoor=null;
     const lampFor=nextDoor=>{if(!mobile.matches)return;lampNextDoor=nextDoor;if(nextDoor){const [color,x]=NEXT_DOOR[nextDoor];studio.color.set(color);studio.position.set(x,3.2,-6.4);studio.intensity=15}else{studio.color.set('#fff0c6');studio.position.set(0,3.4,-18);studio.intensity=document.documentElement.dataset.siteTheme!=='dark'?22:34}};
     // Day or dark: the sky, the sun and the lamps change at once; the light they throw into
@@ -102,7 +102,7 @@ let started=false,lowered=0,aside=0,wide=1,measured=0; // started: the visitor h
     for(const person of world.people)progressiveLoads.push(person.ready.then(joined).catch(error=>console.warn('Someone could not come in today.',error)));
     for(const load of world.loads)progressiveLoads.push(load.then(arrived).catch(error=>console.warn('Some of the street could not load.',error)));
     // Materials inside a shop are lit by that shop, not by the sky.
-    picture.interiors.push(...world.rooms);picture.enterRoom=room=>lampFor(room?NEXT_DOOR[room.name]?room.name:null:nextDoorAt(me.x));
+    picture.interiors.push(...world.rooms);picture.lookFrom=place=>world.city.hide.lookFrom(place);picture.show=object=>world.city.hide.show(object);picture.enterRoom=room=>lampFor(room?NEXT_DOOR[room.name]?room.name:null:nextDoorAt(me.x));
     on(document,'site-theme-change',applyTheme);progressiveLoads.push(applyTheme());
     const stationNav=stage.querySelector('.world-station-links');
     const stationCue=stage.querySelector('.world-station-cue');
@@ -198,13 +198,18 @@ let started=false,lowered=0,aside=0,wide=1,measured=0; // started: the visitor h
       }
     }
 
-    // The car says what it is for when someone comes near it.
-    const car=newCar(),carTag=document.createElement('button');carTag.type='button';carTag.className='world-station-link world-car-tag';carTag.innerHTML='<span>Drive the GO car</span><kbd>E</kbd>';carTag.hidden=true;stationNav?.append(carTag);
-    let nearCar=false,carTagShown=false;const carAt=new THREE.Vector3();
+    // The car and the bike say what they are for when someone comes near. The bike is hidden, and says nothing until it is found;
+    // from then on it comes when it is called, like the car.
+    const FOUND='geeking-out-found-bike',car=newCar(),bike=newCar(null,GO_BIKE),garage=[{it:car,name:'car',say:'Drive the GO car',height:1.75},{it:bike,name:'bike',say:'Ride the GO bike',height:1.5}];
+    let found=false,ride=car;try{found=localStorage.getItem(FOUND)==='1'}catch{} // ride: the one in use, or used last
+    const carTag=document.createElement('button');carTag.type='button';carTag.className='world-station-link world-car-tag';carTag.innerHTML='<span></span><kbd>E</kbd>';carTag.hidden=true;stationNav?.append(carTag);
+    let nearCar=null,carTagShown=null;const carAt=new THREE.Vector3(),fromMe=({it})=>Math.hypot(me.x-it.x,me.z-it.z);
     function updateCarTag(walking){
-      const away=Math.hypot(me.x-car.x,me.z-car.z);nearCar=walking&&placeOf()==='sidewalk'&&away<3.3&&!nearestStation;carAt.set(car.x,1.75,car.z).project(camera);
-      const show=started&&walking&&away<7&&carAt.z<1&&Math.abs(carAt.x)<.86&&carAt.y>-.7&&carAt.y<.84;if(carTagShown!==show){carTag.hidden=!show;carTagShown=show}if(!show)return;
-      const x=THREE.MathUtils.clamp((carAt.x*.5+.5)*stage.clientWidth,95,stage.clientWidth-95);let y=(.5-carAt.y*.5)*stage.clientHeight;if(onRobot(x,y+20,170,40))y=box.top-30;y=Math.max(labelTop(),y);carTag.style.left=`${x.toFixed(1)}px`;carTag.style.top=`${y.toFixed(1)}px`;
+      const one=fromMe(garage[0])<=fromMe(garage[1])?garage[0]:garage[1],away=fromMe(one);nearCar=walking&&placeOf()==='sidewalk'&&away<3.3&&!nearestStation?one:null;
+      if(!found&&one.it===bike&&walking&&away<6.5&&started&&Math.abs(me.z-bike.z)<4){found=true;garage[1].say='You found it! Ride the GO bike';try{localStorage.setItem(FOUND,'1')}catch{}stage.dataset.found='bike';sfx('chime',{pitch:1.35});player.hello();goBy('walk')}
+      carAt.set(one.it.x,one.height,one.it.z).project(camera);
+      const show=started&&walking&&away<7&&(one.it===car||found)&&carAt.z<1&&Math.abs(carAt.x)<.86&&carAt.y>-.7&&carAt.y<.84?one.say:null;if(carTagShown!==show){carTag.hidden=!show;if(show)carTag.firstChild.textContent=show;carTagShown=show}if(!show)return;
+      const half=show.length>20?145:95,x=THREE.MathUtils.clamp((carAt.x*.5+.5)*stage.clientWidth,half,stage.clientWidth-half);let y=(.5-carAt.y*.5)*stage.clientHeight;if(onRobot(x,y+20,half*2-20,40))y=box.top-30;y=Math.max(labelTop(),y);carTag.style.left=`${x.toFixed(1)}px`;carTag.style.top=`${y.toFixed(1)}px`;
     }
 
     // Lens: baseFov follows the layout; zoom narrows it for the push-in before a panel opens.
@@ -232,7 +237,7 @@ let started=false,lowered=0,aside=0,wide=1,measured=0; // started: the visitor h
     const ro=new ResizeObserver(resize);ro.observe(stage);cleanup.push(()=>ro.disconnect());resize();
     const observer=new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;if(!visible)clearInput();lastTime=0},{threshold:.03});observer.observe(stage);cleanup.push(()=>observer.disconnect());
     const focus=()=>{if(suspended())return;keyboardReleased=false;canvas.focus({preventScroll:true})};
-    const resetView=()=>{if(suspended())return;clearInput();endTour();cancelAuto();stopPlaying();onFoot();Object.assign(car,newCar());toEntrance();needsFrame=true;hero.classList.remove('is-exploring');updateStationLinks();focus()};
+    const resetView=()=>{if(suspended())return;clearInput();endTour();cancelAuto();stopPlaying();onFoot();Object.assign(car,newCar());Object.assign(bike,newCar(null,GO_BIKE));toEntrance();needsFrame=true;hero.classList.remove('is-exploring');updateStationLinks();focus()};
     on(document,'world-overlay-change',event=>{
       stage.dataset.suspended=String(Boolean(event.detail?.open));if(suspended())stopPlaying();
       clearInput();lastTime=0;lastDraw=0;needsFrame=true;
@@ -275,11 +280,11 @@ let started=false,lowered=0,aside=0,wide=1,measured=0; // started: the visitor h
       return world.personOn?.(sceneRay.ray,me)||null;
     };
     const greetAt=(clientX,clientY)=>{const person=personAt(clientX,clientY);if(!person)return false;sayHello();return true};
-    const carUnder=(clientX,clientY)=>{const bounds=canvas.getBoundingClientRect();scenePointer.set((clientX-bounds.left)/bounds.width*2-1,-(clientY-bounds.top)/bounds.height*2+1);camera.updateMatrixWorld();sceneRay.setFromCamera(scenePointer,camera);carBox.setFromCenterAndSize(carAt.set(car.x,.6,car.z),carSize);return sceneRay.ray.intersectsBox(carBox)&&Math.hypot(car.x-me.x,car.z-me.z)<16},carBox=new THREE.Box3(),carSize=new THREE.Vector3(3,1.5,3);
+    const carUnder=(clientX,clientY)=>{const bounds=canvas.getBoundingClientRect();scenePointer.set((clientX-bounds.left)/bounds.width*2-1,-(clientY-bounds.top)/bounds.height*2+1);camera.updateMatrixWorld();sceneRay.setFromCamera(scenePointer,camera);return garage.find(one=>{const {it}=one,long=it.spec.length*.75;return fromMe(one)<16&&(it===car||found)&&sceneRay.ray.intersectsBox(carBox.setFromCenterAndSize(carAt.set(it.x,.6,it.z),carSize.set(long,1.5,long)))})},carBox=new THREE.Box3(),carSize=new THREE.Vector3();
     const openTargetAt=(clientX,clientY)=>{
       if(player.way!=='walk')return;
       const target=targetAt(clientX,clientY);if(target)return openTarget(target);
-      if(carUnder(clientX,clientY))return goDrive();
+      const wheels=carUnder(clientX,clientY);if(wheels)return goDrive(wheels.it);
       if(greetAt(clientX,clientY))return;
       return walkToPoint(clientX,clientY);
     };
@@ -367,6 +372,7 @@ let started=false,lowered=0,aside=0,wide=1,measured=0; // started: the visitor h
       studio:{at:{x:-.6,z:-18.55},look:{x:3.8,y:1.5,z:-18.95}},
       schoolz:{at:{x:12.3,z:-4.9},look:{x:12.3,y:1.75,z:-12}},
       staffy:{at:{x:-12.425,z:-4.9},look:{x:-12.425,y:1.75,z:-12}},
+      cafe:{at:{x:-22.5,z:-4.4},look:{x:-22.3,y:1.7,z:-9}},
     };
     const tourEsc=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     const tour={active:false,index:0};
@@ -438,47 +444,47 @@ let started=false,lowered=0,aside=0,wide=1,measured=0; // started: the visitor h
     if(viewButton)on(viewButton,'click',()=>{explore();toggleOutside();focus()});
     // ── Driving and flying ────────────────────────────────────────────────────
     // On foot, at the wheel, in the air or up on a roof: `player.way` says which, and the buttons follow it.
-    const body={x:0,y:0,z:0,vx:0,vy:0,vz:0,air:0},rideButtons=[...stage.querySelectorAll('[data-world-ride]')];let landing=false,leaving=false,emptyFor=0,motor=0,lookedAt=0;
-    const sky={get solids(){return world.city.solids},ground:groundAt,open:(x,z)=>canStand(x,z,.34)&&!moversAt(x,z)},moversAt=(x,z)=>[...world.city.traffic,carRect(car)].some(o=>x>o.minX-.4&&x<o.maxX+.4&&z>o.minZ-.4&&z<o.maxZ+.4);
-    const inTheWay=()=>[...world.city.traffic,...world.crowd,...(player.way==='drive'?[]:[carRect(car)])];
+    const body={x:0,y:0,z:0,vx:0,vy:0,vz:0,air:0},rideButtons=[...stage.querySelectorAll('[data-world-ride]')],outLabels=stage.querySelectorAll('[data-world-out]');let landing=false,leaving=false,motor=0,lookedAt=0;
+    const sky={get solids(){return world.city.solids},ground:groundAt,open:(x,z)=>canStand(x,z,.34)&&!moversAt(x,z)},moversAt=(x,z)=>[...world.city.traffic,...garage.map(({it})=>carRect(it))].some(o=>x>o.minX-.4&&x<o.maxX+.4&&z>o.minZ-.4&&z<o.maxZ+.4);
+    const left=()=>garage.filter(({it})=>player.way!=='drive'||it!==ride).map(({it})=>it),inTheWay=()=>[...world.city.traffic,...world.crowd,...left().map(carRect)];
     function goBy(way){
-      player.travel(way);stage.dataset.way=way;facing=null;lowered=0;started=true;const shown={walk:['drive','fly'],roof:['fly'],drive:['out','horn'],fly:['land']}[way];for(const button of rideButtons)button.hidden=!shown.includes(button.dataset.worldRide);
+      player.travel(way,ride===bike);stage.dataset.way=way;stage.dataset.ride=ride===bike?'bike':'car';for(const label of outLabels){const say=ride===bike?'et off':'et out';label.textContent=(label.tagName==='I'?'g':'G')+say}facing=null;lowered=0;started=true;const shown={walk:['drive',...(found?['bike']:[]),'fly'],roof:['fly'],drive:['out','horn'],fly:['land']}[way];for(const button of rideButtons)button.hidden=!shown.includes(button.dataset.worldRide);
       if(viewButton)viewButton.hidden=way==='drive'||way==='fly';if(stage.dataset.eyes==='true'&&player.mode==='chase')toggleOutside(true);needsFrame=true;
     }
-    function getIn(){cancelAuto();clearInput();leaving=false;car.v=0;car.steer=0;goBy('drive');me.set(car.x,0,car.z);targetPitch=-.13;sfx('door')}
-    function getOut(){const spot=besideCar(car,(x,z)=>canStand(x,z,.3)&&!world.city.traffic.some(o=>x>o.minX-.5&&x<o.maxX+.5&&z>o.minZ-.5&&z<o.maxZ+.5));if(!spot)return false;leaving=false;car.v=0;car.steer=0;car.brake=0;emptyFor=0;me.set(spot.x,0,spot.z);goBy('walk');clearInput();sfx('door');return true}
+    function getIn(){cancelAuto();clearInput();leaving=false;if(ride===bike)garage[1].say='Ride the GO bike';ride.v=0;ride.steer=0;goBy('drive');me.set(ride.x,0,ride.z);targetPitch=-.13;sfx('door')}
+    function getOut(){const spot=besideCar(ride,(x,z)=>canStand(x,z,.3)&&!world.city.traffic.some(o=>x>o.minX-.5&&x<o.maxX+.5&&z>o.minZ-.5&&z<o.maxZ+.5));if(!spot)return false;leaving=false;ride.v=0;ride.steer=0;ride.brake=0;ride.empty=0;me.set(spot.x,0,spot.z);goBy('walk');clearInput();sfx('door');return true}
     /** Back on two feet at once, wherever the visitor was: for the tour, and for going back to the entrance. */
     function onFoot(){if(player.way==='walk')return;if(player.way!=='drive'||!getOut()){let spot=null;for(let ring=0;ring<30&&!spot;ring+=.5)for(let a=0;a<16&&!spot;a++){const x=me.x+Math.cos(a/8*Math.PI)*ring,z=me.z+Math.sin(a/8*Math.PI)*ring;if(canStand(x,z,.34)&&zoneAt(x,z)==='sidewalk')spot={x,z}}spot||={x:0,z:3};me.set(spot.x,0,spot.z);goBy('walk')}player.snap(yaw,pitch)}
-    /** Walks to the car and gets in; from far off, the car comes to the nearest curb first. */
-    function goDrive(){
-      if(suspended()||player.way!=='walk')return;endTour();explore();started=true;if(Math.hypot(car.x-me.x,car.z-me.z)<2.7&&placeOf()==='sidewalk')return getIn();
-      const door=()=>besideCar(car,(x,z)=>canStand(x,z,.36));if(Math.hypot(car.x-me.x,car.z-me.z)>17)Object.assign(car,newCar(parkNear(me,[...world.city.traffic,...world.crowd])));
+    /** Walks to the car or the bike and gets on; from far off, it comes to the nearest curb first. */
+    function goDrive(which=car){
+      if(suspended()||player.way!=='walk')return;ride=which;endTour();explore();started=true;const away=Math.hypot(ride.x-me.x,ride.z-me.z);if(away<2.7&&placeOf()==='sidewalk')return getIn();
+      const door=()=>besideCar(ride,(x,z)=>canStand(x,z,.36));if(away>17)Object.assign(ride,newCar(parkNear(me,[...world.city.traffic,...world.crowd,...garage.filter(({it})=>it!==ride).map(({it})=>carRect(it))],ride.spec),ride.spec));
       const spot=door();if(!spot||!walkTo(spot,{done:getIn,showMarker:false}))getIn();
     }
     function goFly(){
       if(suspended()||player.way==='drive'||player.way==='fly')return;endTour();explore();started=true;const from=placeOf();
-      if(from!=='sidewalk'){const door=from==='schoolz'?12.3:from==='staffy'?-12.425:0;walkTo({x:door,z:3.2},{done:goFly,showMarker:false});return} // outdoors first
+      if(from!=='sidewalk'){const door=from==='schoolz'?12.3:from==='staffy'?-12.425:from==='cafe'?-21.1:0;walkTo({x:door,z:3.2},{done:goFly,showMarker:false});return} // outdoors first
       cancelAuto();Object.assign(body,{x:me.x,z:me.z,y:player.way==='roof'?me.y:groundAt(me.x,me.z),vx:0,vz:0});takeOff(body);landing=false;goBy('fly');sfx('whoosh');
     }
-    const RIDES={drive:goDrive,fly:goFly,out:()=>{leaving=true},horn:()=>sfx('honk'),land:()=>{landing=true}};
-    for(const button of rideButtons)on(button,'click',()=>{RIDES[button.dataset.worldRide]();focus()});on(carTag,'click',()=>{goDrive();focus()});
+    const RIDES={drive:()=>goDrive(car),bike:()=>goDrive(bike),fly:goFly,out:()=>{leaving=true},horn:()=>sfx('honk'),land:()=>{landing=true}};
+    for(const button of rideButtons)on(button,'click',()=>{RIDES[button.dataset.worldRide]();focus()});on(carTag,'click',()=>{if(nearCar)goDrive(nearCar.it);else goDrive(fromMe(garage[1])<fromMe(garage[0])?bike:car);focus()});
     for(const button of stage.querySelectorAll('[data-world-lift]')){const way=`pad${button.dataset.worldLift}`;on(button,'pointerdown',event=>{if(suspended())return;event.preventDefault();landing=false;capturePointer(button,event.pointerId);lift.add(way)});for(const type of ['pointerup','pointercancel','lostpointercapture'])on(button,type,event=>{lift.delete(way);releasePointer(event.pointerId)});on(button,'keydown',event=>{if(event.key===' '||event.key==='Enter'){event.preventDefault();landing=false;lift.add(way)}});for(const type of ['keyup','blur'])on(button,type,()=>lift.delete(way))}
     /** One frame of driving. The camera comes round behind the car unless the visitor has just looked elsewhere. */
     function driveOn(axes,dt,time){
-      const throttle=leaving?0:axes.forward,steer=axes.side-axes.turn;driveStep(car,{throttle,steer,hold:leaving||lift.has('up')},dt,[...world.city.traffic,...world.crowd]);
-      if(car.hit>1.5)sfx('thud',{pitch:car.hit>6?.8:1.1});me.x=car.x;me.z=car.z;if(leaving&&Math.abs(car.v)<.3&&!getOut()){leaving=false;return}
-      if(time-lookedAt>1100){const behind=car.heading-Math.PI/2;yaw=targetYaw=yaw+angleDelta(behind,yaw)*(1-Math.exp(-dt*(2.2+Math.abs(car.v)*.12)));if(Math.abs(car.v)>1)targetPitch+=(-.13-targetPitch)*(1-Math.exp(-dt*1.5))}
+      const throttle=leaving?0:axes.forward,steer=axes.side-axes.turn;driveStep(ride,{throttle,steer,hold:leaving||lift.has('up')},dt,[...world.city.traffic,...world.crowd,...left().map(carRect)]);
+      if(ride.hit>1.5)sfx('thud',{pitch:ride.hit>6?.8:1.1});me.x=ride.x;me.z=ride.z;if(leaving&&Math.abs(ride.v)<.3&&!getOut()){leaving=false;return}
+      if(time-lookedAt>1100){const behind=ride.heading-Math.PI/2;yaw=targetYaw=yaw+angleDelta(behind,yaw)*(1-Math.exp(-dt*(2.2+Math.abs(ride.v)*.12)));if(Math.abs(ride.v)>1)targetPitch+=(-.13-targetPitch)*(1-Math.exp(-dt*1.5))}
     }
     /** One frame in the air. */
     function flyOn(axes,dt){
       const rise=landing?-1:Number(lift.has('up')||lift.has('pad1'))-Number(lift.has('down')||lift.has('pad-1'));if(rise>0)landing=false;const height=body.y,down=flyStep(body,{forward:axes.forward,side:axes.side,lift:rise,fast:running},yaw,dt,sky);me.set(body.x,body.y,body.z);
       if(down){landing=false;const roof=body.y>1;goBy(roof?'roof':'walk');if(!roof)me.y=0;sfx('step');if(roof&&Math.hypot(me.x-PAD.x,me.z-PAD.z)<PAD.radius){sfx('chime',{pitch:1.2});player.hello()}}return dt?(body.y-height)/dt:0;
     }
-    // A car left standing where others drive goes back to its place once nobody is by it.
-    function minTheCar(dt){
-      if(player.way==='drive'||Math.hypot(car.x-GO_CAR.home.x,car.z-GO_CAR.home.z)<3){emptyFor=0;return}const away=Math.hypot(car.x-me.x,car.z-me.z);emptyFor=away>9||player.way!=='walk'?emptyFor+dt:0;if(emptyFor>14)Object.assign(car,newCar());
+    // Whatever is left standing where others drive goes back to its place once nobody is by it.
+    function minTheCars(dt){
+      for(const {it} of garage){const {home}=it.spec;if((player.way==='drive'&&it===ride)||Math.hypot(it.x-home.x,it.z-home.z)<3){it.empty=0;continue}const away=Math.hypot(it.x-me.x,it.z-me.z);it.empty=away>9||player.way!=='walk'?(it.empty||0)+dt:0;if(it.empty>14)Object.assign(it,newCar(null,it.spec),{empty:0})}
     }
-    function hum(level){if(Math.abs(level-motor)<.02&&(level||!motor))return;motor=level;document.dispatchEvent(new CustomEvent('store-motor',{detail:{kind:player.way,level}}))}
+    function hum(level){if(Math.abs(level-motor)<.02&&(level||!motor))return;motor=level;document.dispatchEvent(new CustomEvent('store-motor',{detail:{kind:player.way==='drive'&&ride===bike?'bike':player.way,level}}))}
     // What the visitor is looking at: something to use, or someone to wave at. Asked a few times a second.
     let aim=null,aimAt=0,aimKey='';
     function takeAim(time){
@@ -529,7 +535,7 @@ let started=false,lowered=0,aside=0,wide=1,measured=0; // started: the visitor h
       if(letter==='c'&&way==='fly'){event.preventDefault();landing=false;lift.add('down');return}
       if(letter==='h'&&way==='drive'&&!event.repeat){event.preventDefault();sfx('honk');return}
       if((event.key==='Enter'||letter==='e')&&way!=='walk'){if(event.repeat||way==='roof')return;event.preventDefault();RIDES[way==='drive'?'out':'land']();return}
-      if((event.key==='Enter'||letter==='e')&&nearCar&&!event.repeat){event.preventDefault();goDrive();return}
+      if((event.key==='Enter'||letter==='e')&&nearCar&&!event.repeat){event.preventDefault();goDrive(nearCar.it);return}
       if((event.key==='Enter'||letter==='e')&&nearestStation){event.preventDefault();openTarget(nearestStation);return}
       if(letter==='f'&&!event.repeat){event.preventDefault();sayHello();return}
       if(letter==='v'&&!event.repeat){event.preventDefault();toggleOutside();return}
@@ -585,7 +591,7 @@ let started=false,lowered=0,aside=0,wide=1,measured=0; // started: the visitor h
         if(!paused&&!busy&&(auto.path.length||auto.look))followAuto(dt);
       }
       if(!started&&time-measured>400){measured=time;({lowered,aside}=opening())}
-      if(!paused)minTheCar(dt);world.goCar.show(car,dt);
+      if(!paused)minTheCars(dt);const onBike=player.way==='drive'&&ride===bike;world.goCar.show(car,dt);world.goBike.show(bike,dt,groundAt(bike.x,bike.z),onBike);
       if(focusAnim){
         const t=Math.min(1,(performance.now()-focusAnim.start)/focusAnim.dur),e=t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
         yaw=targetYaw=focusAnim.fromYaw+(focusAnim.toYaw-focusAnim.fromYaw)*e;
@@ -599,25 +605,25 @@ let started=false,lowered=0,aside=0,wide=1,measured=0; // started: the visitor h
       const looking=onFeet&&chasing()&&(auto.look||tour.active||playing||nearestStation&&!busy),shoulder=looking?(camera.aspect<.8?.7:.85):started?0:aside;
       // A short phone screen has the joystick and buttons over its lower half: the robot walks a little higher up.
       const higher=started&&stage.clientWidth<650&&stage.clientHeight<760?.42:stage.clientHeight<480?.2:0;
-      player.update(dt,{yaw,pitch,running:hurried,paused,face:facing,shoulder,lowered:lowered||higher,seat:world.goCar.seat,steer:car.steer/.62,lift:climbing/6});
+      player.update(dt,{yaw,pitch,running:hurried,paused,face:facing,shoulder,lowered:lowered||higher,seat:onBike?world.goBike.seat:world.goCar.seat,steer:ride.steer/ride.spec.lock,lift:climbing/6});
       if(started&&wide!==1)wide=Math.abs(wide-1)<.002?1:1+(wide-1)*Math.exp(-dt*2.2);const lens=baseFov*zoom*player.lens*wide;if(Math.abs(camera.fov-lens)>.001){camera.fov=lens;camera.updateProjectionMatrix()}
       if(marker.visible)marker.scale.setScalar(1+Math.sin(time*.006)*.08);
-      if(onFeet)stride+=walked;hum(paused?0:player.way==='drive'?.25+Math.abs(car.v)/GO_CAR.top*.75:player.way==='fly'?.55+Math.max(0,climbing)*.07:0);if(stride>(hurried?.95:.64)){stride=0;sfx('step')}
+      if(onFeet)stride+=walked;hum(paused?0:player.way==='drive'?.25+Math.abs(ride.v)/ride.spec.top*.75:player.way==='fly'?.55+Math.max(0,climbing)*.07:0);if(stride>(hurried?.95:.64)){stride=0;sfx('step')}
       const area=placeOf(),nowInside=area!=='sidewalk';if(nowInside!==wasInside){if(nowInside)sfx('chime');wasInside=nowInside}
       updateStationLinks();takeAim(time);
-      if(!paused&&!reduced.matches)worldTime+=dt;const aloft=me.y>3;world.update(worldTime,paused||reduced.matches,aloft?null:me,camera,[...(aloft?[]:[player.way==='drive'?{x:car.x,z:car.z,long:1.7,wide:.2}:{x:me.x,z:me.z}]),...(player.way==='drive'?[]:[{x:car.x,z:car.z,long:1.7,wide:.2}])]);
+      if(!paused&&!reduced.matches)worldTime+=dt;const aloft=me.y>3;world.update(worldTime,paused||reduced.matches,aloft?null:me,camera,[...(aloft?[]:[player.way==='drive'?{x:ride.x,z:ride.z,long:1.7,wide:.2}:{x:me.x,z:me.z}]),...left().map(it=>({x:it.x,z:it.z,long:1.7,wide:.2}))]);
       for(const person of [...world.people,world.greeter])if(person===world.greeter)person.group.visible=!inTheShot(person.group.position);else if(person.bones){const shown=!inTheShot(person.group.position);if(!shown){person.group.visible=false;person.cut=true}else if(person.cut){person.group.visible=true;person.cut=false}} // nobody stands between the camera and the robot
       if(mobile.matches){const beside=nextDoorAt(me.x);if(beside!==lampNextDoor)lampFor(beside)}
-      picture.adapt=area==='store'||area==='studio'?1.26:1;needsFrame=picture.render(dt,moving);
+      world.city.hide.look(camera.position);picture.adapt=area==='store'||area==='studio'?1.26:1;needsFrame=picture.render(dt,moving);
       if(stage.dataset.rendered!=='true'&&picture.presentable){stage.dataset.rendered='true';if(tourQueued){tourQueued=false;setTimeout(startTour,400)}}
       if(stage.dataset.area!==area){stage.dataset.area=area;document.dispatchEvent(new CustomEvent('store-area',{detail:{area}}))}
     }
     // Development only (Vite drops it from the build): photograph a pose, read the cost of a frame.
     if(import.meta.env.DEV)window.__studio={THREE,scene,camera,renderer,world,picture,
-      player,car,body,goBy,goDrive,goFly,getIn,getOut,auto,meet(){onFoot();toEntrance();needsFrame=true},play:setPlaying,look(nextYaw,nextPitch=pitch){yaw=targetYaw=nextYaw;pitch=targetPitch=nextPitch;lookedAt=performance.now();needsFrame=true},go(x,z,nextYaw,nextPitch=-.08){onFoot();explore();started=true;facing=nextYaw;me.set(x,0,z);yaw=targetYaw=nextYaw;pitch=targetPitch=nextPitch;player.snap(yaw,pitch);needsFrame=true},
+      player,car,bike,body,goBy,goDrive,goFly,getIn,getOut,auto,meet(){onFoot();toEntrance();needsFrame=true},play:setPlaying,look(nextYaw,nextPitch=pitch){yaw=targetYaw=nextYaw;pitch=targetPitch=nextPitch;lookedAt=performance.now();needsFrame=true},go(x,z,nextYaw,nextPitch=-.08){onFoot();explore();started=true;facing=nextYaw;me.set(x,0,z);yaw=targetYaw=nextYaw;pitch=targetPitch=nextPitch;player.snap(yaw,pitch);needsFrame=true},
       pose(x,z,nextYaw,nextPitch=0,y=EYES,bare=false){me.set(x,0,z);player.settle(y,bare); /* bare: an empty street, for photographs */ yaw=targetYaw=nextYaw;pitch=targetPitch=nextPitch;started=true;player.update(0,{yaw,pitch});player.update(.5,{yaw,pitch});needsFrame=true},
       stats(){const auto=renderer.info.autoReset;renderer.info.autoReset=false;renderer.info.reset();const start=performance.now();for(let i=0;i<10;i++)picture.render(.016,false);const pixel=new Uint8Array(4),gl=renderer.getContext();gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,pixel);const ms=(performance.now()-start)/10;const {calls,triangles}=renderer.info.render;renderer.info.autoReset=auto;return {ms:+ms.toFixed(2),calls:Math.round(calls/10),triangles:Math.round(triangles/10),textures:renderer.info.memory.textures,geometries:renderer.info.memory.geometries}}};
-    world.goCar.show(car);stage.dataset.way='walk';let stride=0,wasInside=zoneAt(me.x,me.z)!=='sidewalk';
+    world.goCar.show(car);world.goBike.show(bike,0,0);stage.dataset.way='walk';if(found)for(const button of rideButtons)if(button.dataset.worldRide==='bike')button.hidden=false;let stride=0,wasInside=zoneAt(me.x,me.z)!=='sidewalk';
     picture.admit();
     frame=requestAnimationFrame(render);
     const dispose=()=>{if(disposed)return;disposed=true;cancelAnimationFrame(frame);clearInput();cleanup.forEach(fn=>fn());scene.traverse(object=>{object.geometry?.dispose();const materials=Array.isArray(object.material)?object.material:[object.material];for(const material of materials){if(!material)continue;for(const value of Object.values(material))if(value?.isTexture)value.dispose();material.dispose()}});picture?.dispose();renderer.dispose()};

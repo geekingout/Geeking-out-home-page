@@ -40,7 +40,7 @@ export function joystickAxes(dx, dy, reach, deadzone = .15) {
 
 /** Brisk rather than lifelike (a real stroll is ~1.4 m/s): visitors are here to reach the stations. */
 export const WALK_SPEED = 2.75;
-/** Holding Shift: two blocks is a long way at a walk. */
+/** Holding Shift: the city is a long way at a walk. */
 export const RUN_SPEED = 5.2;
 export const TURN_SPEED = 1.7;
 /** How fast the camera comes round behind someone walking sideways. Walking toward it, it stays put. */

@@ -275,4 +275,5 @@ export const TOUR = [
     { id: 'studio', title: 'The studio', line: 'Where projects get planned, built, reviewed and shipped. From the first idea to launch, and every improvement that follows.', cta: 'Start a project', href: '/contact/' },
     { id: 'schoolz', title: 'Next door: Schoolz', line: 'Our platform for schools: a website, a branded mobile app, and a CMS your office staff can actually run. One platform, fully managed for you.', cta: 'Visit schoolz.me', href: 'https://schoolz.me/' },
     { id: 'staffy', title: 'On the other side: Staffy', line: 'Our shared studio for musicians. Share your recording, invite musicians, and build the song together. Need a spark? AI can help.', cta: 'Visit staffy.io', href: 'https://staffy.io/' },
+    { id: 'cafe', title: 'On the corner: our cafe', line: 'Joe has the coffee on. Tell us what you want to build, and look at the poster by the till before you go. Somebody hid a motorcycle around here.', cta: 'Start a project', href: '/contact/' },
 ];

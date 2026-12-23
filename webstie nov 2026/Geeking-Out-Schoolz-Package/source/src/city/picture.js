@@ -42,7 +42,7 @@ export function createPicture({ renderer, scene, camera, low, composed }) {
   // Each face is drawn like the picture itself (half float, 4 samples) and then copied into the cube, so
   // the graphics driver can reuse what it already built for the picture.
   const faceTarget = new THREE.WebGLRenderTarget(probeSize, probeSize, { type: THREE.HalfFloatType, samples: 4 }), copy = new FullScreenQuad(new THREE.ShaderMaterial({ uniforms: { face: { value: faceTarget.texture } }, vertexShader: 'varying vec2 at; void main(){ at = uv; gl_Position = vec4( position.xy, 0., 1. ); }', fragmentShader: 'varying vec2 at; uniform sampler2D face; void main(){ gl_FragColor = texture2D( face, at ); }', depthTest: false, depthWrite: false }));
-  function drawFace(index) { const target = renderer.getRenderTarget(); renderer.setRenderTarget(faceTarget); renderer.clear(); renderer.render(scene, probe.children[index]); renderer.setRenderTarget(cube, index); copy.render(renderer); renderer.setRenderTarget(target); }
+  function drawFace(index) { api.lookFrom?.(probe.position); const target = renderer.getRenderTarget(); renderer.setRenderTarget(faceTarget); renderer.clear(); renderer.render(scene, probe.children[index]); renderer.setRenderTarget(cube, index); copy.render(renderer); renderer.setRenderTarget(target); }
   const captured = new Map(); // name → render target
   const passers = new Set(), lightPasser = material => { if (!captured.has('street')) return; material.envMap = scene.environment; material.envMapIntensity = look.environment * (look.night > 0 ? 3 : 1.25); };
   function capture(name, position) {
@@ -63,7 +63,7 @@ export function createPicture({ renderer, scene, camera, low, composed }) {
   // so new things join a few materials per frame, streets and facades first, at the pace the machine shows
   // it can take. Once the driver has them cached everything is in within a few frames.
   const waiting = [], known = new WeakSet([sky.mesh]), probed = [], pixel = new Uint8Array(4); let batchSize = 3, coreLeft = 0;
-  const CORE = /^City_(asphalt|sidewalk|curb|brick|stone|paint|room|shopRoom)|^Store_(black|steel|charcoal)|^(Schoolz|Staffy)_front$/, NEXT = /^(City|Store|Schoolz|Staffy)_(?!coupe)/;
+  const CORE = /^City_(asphalt|sidewalk|curb|brick|stone|paint|room|shopRoom)|^Store_(black|steel|charcoal)|^(Schoolz|Staffy|Cafe)_front$/, NEXT = /^(City|Store|Schoolz|Staffy|Cafe)_(?!coupe)/;
   const rank = name => CORE.test(name) ? 2 : NEXT.test(name) ? 1 : 0;
   /** Takes in whatever was added to the scene since the last call. */
   function admit() {
@@ -79,7 +79,7 @@ export function createPicture({ renderer, scene, camera, low, composed }) {
   function letIn() {
     const built = entry => performance.now() > patience || renderer.properties.get(entry.material).currentProgram?.isReady() !== false; let room = batchSize;
     for (let i = 0; i < waiting.length && room > 0;) { const entry = waiting[i]; if (!built(entry)) { i++; continue; } waiting.splice(i, 1); room--; if (entry.core && coreLeft) coreLeft--;
-      entry.objects.forEach(([object, mask], k) => { object.layers.mask = mask; if (!k && object.frustumCulled) { object.frustumCulled = false; probed.push(object); } }); } // one of each is drawn even if it is out of view, or it would stall the first time the visitor turns
+      entry.objects.forEach(([object, mask], k) => { object.layers.mask = mask; if (!k) { api.show?.(object); if (object.frustumCulled) { object.frustumCulled = false; probed.push(object); } } }); } // one of each is drawn even if it is out of view or behind a building, or it would stall the first time the visitor turns
     return batchSize - room;
   }
   // The very first capture is spread out, one cube face a frame: drawing a material for the first time is

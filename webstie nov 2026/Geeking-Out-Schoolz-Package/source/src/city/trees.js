@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { TREES } from './plan.js';
+import { TREES, PARK } from './plan.js';
 import { shared, standIn } from './materials.js';
 import { random } from '../textures.js';
 
@@ -57,11 +57,11 @@ export function createTrees(scene, batch, M, { low = false } = {}) {
     return { wood: pack(wood), leaf: pack(leaf, { sway, shade }) };
   }
 
-  const kinds = Array.from({ length: low ? 2 : 4 }, grow), lists = kinds.map(() => []), tint = new THREE.Color();
+  const planted = [], kinds = Array.from({ length: low ? 2 : 4 }, grow), lists = kinds.map(() => []), tint = new THREE.Color();
   TREES.forEach(([x, z], i) => { const s = .86 + random() * .3; lists[i % kinds.length].push(new THREE.Matrix4().compose(new THREE.Vector3(x, .02, z), new THREE.Quaternion().setFromAxisAngle(up, random() * 6.283), new THREE.Vector3(s, s * (.94 + random() * .14), s))); });
   // Trees are grouped by stretch of street as well as kind, so the ones behind the visitor cost nothing.
-  kinds.forEach((kind, k) => { const near = new Map(); for (const m of lists[k]) { const cell = Math.floor(m.elements[12] / 40); if (!near.has(cell)) near.set(cell, []); near.get(cell).push(m); } for (const list of near.values()) for (const [geometry, material] of [[kind.wood, bark], [kind.leaf, leaves]]) { const mesh = new THREE.InstancedMesh(geometry, material, list.length); list.forEach((m, i) => { mesh.setMatrixAt(i, m); if (material === leaves) mesh.setColorAt(i, tint.setHSL(.24 + random() * .05, .25 + random() * .15, .82 + random() * .1)); }); mesh.castShadow = mesh.receiveShadow = true; mesh.name = material.name; mesh.computeBoundingSphere(); scene.add(mesh); } });
+  kinds.forEach((kind, k) => { const near = new Map(); for (const m of lists[k]) { const cell = `${Math.floor(m.elements[12] / 40)}|${Math.floor(m.elements[14] / 45)}`; if (!near.has(cell)) near.set(cell, []); near.get(cell).push(m); } for (const list of near.values()) for (const [geometry, material] of [[kind.wood, bark], [kind.leaf, leaves]]) { const mesh = new THREE.InstancedMesh(geometry, material, list.length); list.forEach((m, i) => { mesh.setMatrixAt(i, m); if (material === leaves) mesh.setColorAt(i, tint.setHSL(.24 + random() * .05, .25 + random() * .15, .82 + random() * .1)); }); mesh.castShadow = mesh.receiveShadow = true; mesh.name = material.name; mesh.computeBoundingSphere(); scene.add(mesh); planted.push(mesh); } });
 
   // Pits: soil, a cobble edge and a low iron guard.
-  return { ready, pits(box) { const m = new THREE.Matrix4(), put = (w, h, d, x, y, z, material, tintColor = '#ffffff', bevel = 0) => batch.add(box(w, h, d, bevel), material, { matrix: m.makeTranslation(x, y, z), tint: tintColor }); for (const [x, z] of TREES) { put(1.3, .05, 1.3, x, .005, z, M.tar, '#4a3a2c'); for (const s of [-1, 1]) { put(1.5, .09, .1, x, .03, z + s * .7, M.granite, '#b8b3aa', .015); put(.1, .09, 1.5, x + s * .7, .03, z, M.granite, '#b8b3aa', .015); if (low) continue; put(1.4, .028, .028, x, .5, z + s * .66, M.iron); put(.028, .028, 1.4, x + s * .66, .5, z, M.iron); for (let i = -3; i <= 3; i++) { put(.016, .48, .016, x + i * .22, .25, z + s * .66, M.iron); put(.016, .48, .016, x + s * .66, .25, z + i * .22, M.iron); } } } } };
+  return { ready, planted, pits(box) { const m = new THREE.Matrix4(), put = (w, h, d, x, y, z, material, tintColor = '#ffffff', bevel = 0) => batch.add(box(w, h, d, bevel), material, { matrix: m.makeTranslation(x, y, z), tint: tintColor }); for (const [x, z] of TREES.filter(([x, z]) => !(x > PARK.x0 && x < PARK.x1 && z > PARK.z0))) { put(1.3, .05, 1.3, x, .005, z, M.tar, '#4a3a2c'); for (const s of [-1, 1]) { put(1.5, .09, .1, x, .03, z + s * .7, M.granite, '#b8b3aa', .015); put(.1, .09, 1.5, x + s * .7, .03, z, M.granite, '#b8b3aa', .015); if (low) continue; put(1.4, .028, .028, x, .5, z + s * .66, M.iron); put(.028, .028, 1.4, x + s * .66, .5, z, M.iron); for (let i = -3; i <= 3; i++) { put(.016, .48, .016, x + i * .22, .25, z + s * .66, M.iron); put(.016, .48, .016, x + s * .66, .25, z + i * .22, M.iron); } } } } };
 }

@@ -14,6 +14,12 @@ export function canvasTexture(width, height, paint) {
   return texture;
 }
 
+/** A soft dark rectangle: the shade under a vehicle. Worked out dot by dot, because Safari's canvas has no blur and drew it with hard edges. */
+export function shadeTexture(width = 128, height = 64, { x = 17, y = 14, soft = 9 } = {}) {
+  const edge = (at, from, to) => 1 / (1 + Math.exp(-1.7 * (at - from) / soft)) - 1 / (1 + Math.exp(-1.7 * (at - to) / soft));
+  return canvasTexture(width, height, c => { const image = c.createImageData(width, height); for (let j = 0; j < height; j++) for (let i = 0; i < width; i++) image.data[(j * width + i) * 4 + 3] = 255 * edge(i + .5, x, width - x) * edge(j + .5, y, height - y) * Math.min(1, i / 6, j / 6, (width - 1 - i) / 6, (height - 1 - j) / 6); c.putImageData(image, 0, 0); });
+}
+
 // Every surface carries aligned height / roughness channels; no network assets are needed.
 function surfaceCanvas(size) {
   const canvas=document.createElement('canvas');canvas.width=canvas.height=size;

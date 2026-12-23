@@ -1,6 +1,6 @@
 import { OPEN } from './city/plan.js';
 
-// The jetpack: up, down and anywhere over the two blocks. Walls stop it, roofs can be landed on.
+// The jetpack: up, down and anywhere over the city. Walls stop it, roofs can be landed on.
 // `ground(x, z)` is the street's height and `open(x, z)` says whether one can stand there; both come from walking.
 export const CEILING = 46, FLY_SPEED = 8.5, FLY_FAST = 15, CLIMB = 6;
 /** Below this, benches, lamp posts and parked cars count. */

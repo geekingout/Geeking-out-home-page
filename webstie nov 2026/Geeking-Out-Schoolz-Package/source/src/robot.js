@@ -146,9 +146,9 @@ export function createRobot({ low = false, name = 'Robot', paint = {}, whole = f
     /**
      * dt seconds; `along`/`across` are the speed in the robot's own frame (m/s); look angles in radians, + is left and up.
      * Feet are placed by distance walked, so they never skate. `sit` (0..1) puts the robot behind a wheel turned by
-     * `steer`; `fly` (0..1) hangs it from its pack, leaning into `along`/`across`, with `thrust` in the nozzles.
+     * `steer`, or with `astride` onto a motorcycle, hands on the bars; `fly` (0..1) hangs it from its pack, leaning into `along`/`across`, with `thrust` in the nozzles.
      */
-    update(dt, { along = 0, across = 0, turning = 0, lookYaw = 0, lookPitch = 0, still = false, sit = 0, steer = 0, fly = 0, thrust = 0 } = {}) {
+    update(dt, { along = 0, across = 0, turning = 0, lookYaw = 0, lookPitch = 0, still = false, sit = 0, astride = 0, steer = 0, fly = 0, thrust = 0 } = {}) {
       const flownAlong = along, flownAcross = across; if (sit || fly) { along *= 1 - Math.max(sit, fly); across *= 1 - Math.max(sit, fly); }
       clock += dt; const speed = Math.hypot(along, across), run = clamp((speed - 3) / 2, 0, 1), cycle = lerp(1.28, 1.95, run) * lerp(.72, 1, clamp(speed / 2, 0, 1)), stance = lerp(.6, .42, run);
       stride += (clamp(speed / .9, 0, 1) - stride) * (1 - Math.exp(-dt * 11)); if (speed > .02) phase = (phase + speed * dt / cycle) % 1; if (stride < .004) phase = .08;
@@ -168,8 +168,10 @@ export function createRobot({ low = false, name = 'Robot', paint = {}, whole = f
         curlHand(bones, side, s, lerp(.34 + run * .25, .02, w), w * .16);
       }
       if (sit > .001) {
-        bones.pelvis.position.lerp(sitAt, sit); to('pelvis', sit, -.16); to('chest', sit, .1, lookYaw * .2 + steer * -.08, steer * -.06); for (const [side, s] of [['L', 1], ['R', -1]]) { to(`thigh${side}`, sit, -1.36, 0, s * .1); to(`shin${side}`, sit, 1.02); to(`foot${side}`, sit, .12);
-          const turn = steer * s * .26, w = side === 'R' ? sit * (1 - up) : sit; to(`upper${side}`, w, -.86 + turn, 0, s * -.1); to(`fore${side}`, w, -.72 - turn * .6, 0, s * -.12); to(`hand${side}`, w, .1, s * -.5, 0); if (w > .5) curlHand(bones, side, s, .82); }
+        // The angles for the bike were worked out so that palms meet the grips and soles the pegs of city/go-bike.js.
+        const on = (car, bike) => lerp(car, bike, astride); bones.pelvis.position.lerp(sitAt, sit); to('pelvis', sit, on(-.16, .16)); to('chest', sit, on(.1, .3), lookYaw * .2 + steer * -.08, steer * on(-.06, .1)); bones.head.rotation.x -= astride * sit * .4;
+        for (const [side, s] of [['L', 1], ['R', -1]]) { to(`thigh${side}`, sit, on(-1.36, -1.17), 0, s * on(.1, .307)); to(`shin${side}`, sit, on(1.02, 1.721)); to(`foot${side}`, sit, on(.12, -.62));
+          const turn = steer * s * on(.26, -.13), w = side === 'R' ? sit * (1 - up) : sit; to(`upper${side}`, w, on(-.86, -.946) + turn, on(0, s * -.049), s * on(-.1, .297)); to(`fore${side}`, w, on(-.72, -.869) - turn * .6, 0, s * on(-.12, 0)); to(`hand${side}`, w, on(.1, .28), s * on(-.5, -.2), 0); if (w > .5) curlHand(bones, side, s, on(.82, .95)); }
       }
       if (plume) { jet += (thrust * fly - jet) * (1 - Math.exp(-dt * 9)); plume(jet, dt); }
       if (fly > .001) {
@@ -225,13 +227,20 @@ function nameTag(bones, name) {
   const map = new THREE.CanvasTexture(canvas); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 8; const print = new THREE.Mesh(new THREE.PlaneGeometry(w * .96, h * .96), new THREE.MeshStandardMaterial({ map, transparent: true, depthWrite: false, roughness: .5, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 })); print.material.name = 'Helper_print'; print.name = 'Helper_print'; print.position.z = .0066; print.renderOrder = 1; tag.add(print);
 }
 
+/** An ink apron round the hips, with the mark on it, for whoever works behind a counter. */
+function tieApron(bones) {
+  const cloth = new THREE.MeshStandardMaterial({ color: INK, roughness: .95, side: THREE.DoubleSide }); cloth.name = 'Helper_apron'; const wide = 2.5, skirt = new THREE.Mesh(new THREE.CylinderGeometry(.176, .236, .4, 36, 1, true, -wide / 2, wide), cloth), belt = new THREE.Mesh(new THREE.CylinderGeometry(.178, .178, .035, 44, 1, true), cloth); skirt.name = belt.name = 'Helper_apron'; skirt.position.set(0, -.14, .01); belt.position.set(0, .05, .01); skirt.castShadow = skirt.receiveShadow = true; bones.pelvis.add(skirt, belt);
+  if (typeof document === 'undefined') return; const canvas = document.createElement('canvas'); canvas.width = 496; canvas.height = 240; drawMark(canvas.getContext('2d'), 0, 0, 240, { g: PAPER }); const map = new THREE.CanvasTexture(canvas); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 8;
+  const print = new THREE.Mesh(new THREE.CylinderGeometry(.2, .212, .08, 16, 1, true, -.4, .8), new THREE.MeshStandardMaterial({ map, transparent: true, depthWrite: false, roughness: .9 })); print.material.name = print.name = 'Helper_print'; print.position.set(0, -.12, .013); print.renderOrder = 1; bones.pelvis.add(print);
+}
+
 /**
  * Geeking Out's own robots, in brand orange: one at the door, and Olivia at the desk. They look at
  * the visitor, turn to face them, and wave when someone comes in or says hello.
  */
-export function createHelper({ name = '', low = false, facing = 0, turns = Math.PI, notice = 14 } = {}) {
+export function createHelper({ name = '', low = false, facing = 0, turns = Math.PI, notice = 14, apron = false } = {}) {
   let along = 0;
-  const robot = createRobot({ low, name: name || 'Greeter', whole: true, detail: low ? .5 : .75, paint: { [SHELL]: ORANGE, [ORANGE]: name ? '#C24A10' : SHELL, [STONE]: '#C24A10' } }), group = robot.group; robot.materials.face.color.set(name ? '#FFD9BD' : PAPER); nameTag(robot.bones, name.toUpperCase()); group.rotation.y = facing;
+  const robot = createRobot({ low, name: name || 'Greeter', whole: true, detail: low ? .5 : .75, paint: { [SHELL]: ORANGE, [ORANGE]: name ? '#C24A10' : SHELL, [STONE]: '#C24A10' } }), group = robot.group; robot.materials.face.color.set(name ? '#FFD9BD' : PAPER); nameTag(robot.bones, name.toUpperCase()); if (apron) tieApron(robot.bones); group.rotation.y = facing;
   let last = null, met = false, waiting = -1; const reduced = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null, wrap = a => THREE.MathUtils.euclideanModulo(a + Math.PI, TAU) - Math.PI;
   return {
     group, robot, role: 'robot', ready: Promise.resolve(),

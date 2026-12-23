@@ -4,10 +4,10 @@ import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { ROUTINES, canStand, destinations, findPath, slideMove, personRect } from '../src/navigation.js';
 
 const home = new URL('../public/people/', import.meta.url), { people, clips } = JSON.parse(readFileSync(new URL('people.json', home)));
-const source = ['../src/world.js', '../src/schoolz.js', '../src/staffy.js', '../src/city/people.js'].map(file => readFileSync(new URL(file, import.meta.url), 'utf8')).join('\n');
+const source = ['../src/world.js', '../src/schoolz.js', '../src/staffy.js', '../src/cafe.js', '../src/city/people.js'].map(file => readFileSync(new URL(file, import.meta.url), 'utf8')).join('\n');
 
 test('everyone who is asked for has their files, at a size a phone can carry', () => {
-  const asked = [...new Set([...source.matchAll(/who:\s*(?:x<0\?)?'(\w+)'(?::'(\w+)')?|\[\['(\w+)', '(?:stride|walk|call|stand)'|, \['(\w+)', '(?:walk|stride|stand|call)'/g)].flatMap(m => m.slice(1)).filter(Boolean))].sort();
+  const asked = [...new Set([...source.matchAll(/who:\s*(?:x<0\?)?'(\w+)'(?::'(\w+)')?|\[\['(\w+)', '(?:stride|walk|call|stand)'|, \['(\w+)', '(?:walk|stride|stand|call)'|sitter\('(\w+)'/g)].flatMap(m => m.slice(1)).filter(Boolean))].sort();
   assert.deepEqual(asked, Object.keys(people).sort());
   for (const [who, { hair }] of Object.entries(people)) {
     const files = [`${who}.glb`, ...['color', 'normal', ...(hair ? ['hair'] : [])].flatMap(name => [`${who}-${name}.webp`, `${who}-${name}-low.webp`]), `${who}-surface.webp`];
