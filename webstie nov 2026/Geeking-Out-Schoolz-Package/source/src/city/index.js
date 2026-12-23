@@ -8,18 +8,22 @@ import { createTrees } from './trees.js';
 import { createVehicles } from './vehicles.js';
 import { createPeople } from './people.js';
 import { loadProps } from './props.js';
+import { createPark } from './park.js';
+import { createYard } from './yard.js';
+import { createHide } from './hide.js';
 
-/** Two walkable blocks around the shops, plus the avenues and skyline that frame them. */
+/** Four walkable blocks around the shops, plus the avenues and skyline that frame them. */
 export function createCity(scene, { low = false, shadowMaterial } = {}) {
   const { M, ready } = createMaterials({ low });
   const batch = createBatch(scene);
   const streets = createStreets(scene, batch, M, { low });
   const buildings = createBuildings(scene, batch, M, { low });
   const trees = createTrees(scene, batch, M, { low }); trees.pits(box);
-  batch.flush('City'); buildings.finish();
-  const vehicles = createVehicles(scene, { low, signals: streets.state }), people = createPeople(scene, { low, shadowMaterial });
+  createPark(scene, batch, M, { low, solids: buildings.solids }); createYard(scene, batch, M, { low, buildings });
+  const hide = createHide(); hide.add(batch.flush('City')); hide.add(buildings.finish()); hide.add(trees.planted);
+  const vehicles = createVehicles(scene, { low, signals: streets.state, hide }), people = createPeople(scene, { low, shadowMaterial });
   const groundLight = createGroundLight(scene, { lamps: streets.lampHeads, spill: buildings.spill, sconces: buildings.glow, low });
-  const loads = [ready, trees.ready, vehicles.ready, loadProps(scene, { low })];
+  const loads = [ready, trees.ready, vehicles.ready, loadProps(scene, { low }).then(stood => hide.add(stood))];
   let night = 0;
   function setNight(value) {
     night = shared.night.value = value;
@@ -29,7 +33,7 @@ export function createCity(scene, { low = false, shadowMaterial } = {}) {
   }
   setNight(0);
   return {
-    M, setNight, loads, people: people.list, get walkers() { return people.rects; }, traffic: vehicles.rects, solids: buildings.solids, lampHeads: streets.lampHeads, signals: streets.state,
+    M, setNight, loads, people: people.list, get walkers() { return people.rects; }, traffic: vehicles.rects, solids: buildings.solids, lampHeads: streets.lampHeads, signals: streets.state, hide,
     update(time, paused, camera, me = camera?.position, inWay = me ? [me] : []) { shared.time.value = time; const visitor = camera?.position; if (!paused) { streets.update(time, night); vehicles.update(time, camera, inWay); } people.update(time, paused, me); groundLight.update(visitor); },
   };
 }

@@ -1,20 +1,16 @@
 import * as THREE from 'three';
 import { character } from '../characters.js';
-import { ROUTINES, personRect } from '../navigation.js';
+import { ROUTINES, STROLLS, personRect } from '../navigation.js';
+import { YARD } from './plan.js';
 
-/** Passers-by on the four sidewalks, on long loops at a constant pace so a stride never slides. */
+/** Passers-by on the sidewalks of both streets and in the park, on long loops at a constant pace so a stride never slides. */
 export function createPeople(scene, { low = false, shadowMaterial } = {}) {
-  const loop = (x0, x1, z, radius) => distance => {
-    const straight = x1 - x0, arc = Math.PI * radius, total = straight * 2 + arc * 2; let d = THREE.MathUtils.euclideanModulo(distance, total);
-    if (d < straight) return { x: x0 + d, z, heading: Math.PI / 2 }; d -= straight;
-    if (d < arc) { const a = -Math.PI / 2 + d / radius; return { x: x1 + Math.cos(a) * radius, z: z + radius + Math.sin(a) * radius, heading: Math.atan2(-Math.sin(a), Math.cos(a)) }; } d -= arc;
-    if (d < straight) return { x: x1 - d, z: z + radius * 2, heading: -Math.PI / 2 }; d -= straight;
-    const a = Math.PI / 2 + d / radius; return { x: x0 + Math.cos(a) * radius, z: z + radius + Math.sin(a) * radius, heading: Math.atan2(-Math.sin(a), Math.cos(a)) };
-  };
   // Two people on one loop keep the same pace, or the faster one would one day walk through the slower.
-  // [who, habit, loop, offset, pace]
-  const north = loop(-27, 27, 3.55, .42), south = loop(-27, 20, 20.55, .4), northEast = loop(51, 97, 3.4, .5), southEast = loop(56, 78, 20.6, .36);
-  const cast = [['walkerA', 'stride', north, 13, 1.08], ['walkerD', 'walk', south, 30, 1.04], ['walkerE', 'walk', south, 74, 1.04], ['courier', 'walk', northEast, 22, 1.02]].slice(0, low ? 2 : 4);
+  // [who, habit, loop, offset, pace, on a phone too]
+  const { north, south, northEast, north85, south85, fountain } = STROLLS;
+  const cast = [['walkerA', 'stride', north, 13, 1.08, true], ['walkerD', 'walk', south, 30, 1.04, true], ['planner', 'walk', south, 74, 1.04], ['courier', 'walk', northEast, 22, 1.02], ['producer', 'walk', north85, 34, 1.05, true], ['schoolz', 'walk', north85, 88, 1.05], ['coderF', 'walk', south85, 40, 1.03], ['coderM', 'walk', fountain, 6, 1, true]].filter(([, , , , , phone]) => !low || phone);
+  /** Between the avenues a whole row of houses stands between one street and the other. */
+  const behind = (visitor, z) => Math.abs(visitor.x) < 29 && (visitor.z < YARD.z0) !== (z < YARD.z0);
   const shade = (x, z) => { const foot = new THREE.Mesh(new THREE.PlaneGeometry(.9, .65).rotateX(-Math.PI / 2), shadowMaterial); foot.position.set(x, .013, z); foot.userData.street = true; scene.add(foot); return foot; };
   const place = (person, { x, z, heading }) => { person.group.userData.street = true; person.group.position.set(x, 0, z); person.group.rotation.y = heading; scene.add(person.group); return person; };
   const walkers = cast.map(([who, habit, path, offset, pace], i) => { const at = path(offset), person = place(character({ who, habit, low, seed: i * 3 + 1 }), at); return { person, path, offset, pace, foot: shade(at.x, at.z), walked: 0 }; });
@@ -33,7 +29,7 @@ export function createPeople(scene, { low = false, shadowMaterial } = {}) {
         const ahead = dx * Math.sin(h) + dz * Math.cos(h), beside = Math.abs(dx * Math.cos(h) - dz * Math.sin(h)), blocked = person.waving || (visitor && ahead > 0 && ahead < 1.5 && beside < .58);
         if (!paused && !blocked) walker.walked += dt * walker.pace; const at = walker.path(walker.offset + walker.walked);
         person.group.position.set(at.x, 0, at.z); person.group.rotation.y = at.heading; walker.foot.position.set(at.x, .013, at.z);
-        person.group.visible = walker.foot.visible = walker.near = !(far > 62); if (person.group.visible) person.update(time, paused, paused || blocked ? 0 : walker.pace, visitor);
+        person.group.visible = walker.foot.visible = walker.near = !visitor || (far < 62 && !behind(visitor, at.z)); if (person.group.visible) person.update(time, paused, paused || blocked ? 0 : walker.pace, visitor);
       }
       for (const person of errands) { person.group.visible = !visitor || Math.hypot(visitor.x - person.group.position.x, visitor.z - person.group.position.z) < 62; if (person.group.visible) person.update(time, paused, person.pace || 0, visitor); }
     },

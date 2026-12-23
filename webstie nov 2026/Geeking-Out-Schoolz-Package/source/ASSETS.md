@@ -38,7 +38,7 @@ The greeter at the door is the same kit in orange and cream. Every robot is buil
 
 The visitor is a robot too (`src/robot.js`, `src/player.js`): the camera follows a few steps behind it, and V looks out of its eyes, where its hands show only to wave or press something. It turns round to wave when a visitor arrives. Its backpack is a jetpack; the flame is a small shader.
 
-The GO car (`src/city/go-car.js`) and everything on the roofs, with the landing pad on ours, are original project-created geometry. The motor, the horn, the car door and the jetpack are synthesized in `src/audio.js` like the rest of the sound.
+The GO car (`src/city/go-car.js`), the GO bike (`src/city/go-bike.js`, hidden in the yard behind East 85th Street) and everything on the roofs, with the landing pad on ours, are original project-created geometry. The motor, the horn, the car door and the jetpack are synthesized in `src/audio.js` like the rest of the sound.
 
 ## Final neutral palette artwork revision
 
@@ -62,9 +62,13 @@ The two physical cabinets, button controls, marquee and Breakout/Invaders screen
 
 ## The city (2026-12-21)
 
-Two walkable blocks around the store, in `src/city/`: `plan.js` is the map (streets, lots, trees, parked cars, and the obstacles `src/navigation.js` walks around), `buildings.js`, `streets.js`, `trees.js`, `props.js`, `vehicles.js` and `people.js` draw it, and `look.js` + `picture.js` hold the light, sky, haze, colour grade and post-processing. Buildings, shopfronts, signals, sedans, SUVs and taxis are project-created geometry; the shop names are invented.
+Six blocks around the store (two streets, three avenues, a park and a yard at the end of an alley), in `src/city/`: `plan.js` is the map (streets, lots, trees, parked cars, and the obstacles `src/navigation.js` walks around), `buildings.js`, `streets.js`, `trees.js`, `props.js`, `vehicles.js`, `park.js`, `yard.js` and `people.js` draw it, `hide.js` skips what stands behind a row of houses, and `look.js` + `picture.js` hold the light, sky, haze, colour grade and post-processing. Buildings, shopfronts, signals, sedans, SUVs and taxis are project-created geometry; the shop names are invented.
 
 Third-party pieces and their licences are listed in `public/city/CITY-ASSET-LICENSE.txt`: Poly Haven surfaces, skies and street furniture (CC0) and one concept car (CC BY 4.0, Eric Chadwick, Darmstadt Graphics Group; logos removed). The car is also credited under Scene credits in every panel footer; keep that line while the car is in the scene. The scripts that packed the originals are in `scripts/city-assets/`.
+
+## The cafe on the corner (2026-12-23)
+
+`src/cafe.js` is project-created: the front, the room, the giant cup, the menu, Joe the barista (the same robot kit with an apron) and the lost-motorcycle poster (`src/lost-poster.js`). No outside artwork or models were added for it, for the new streets, or for the motorcycle.
 
 ## The Schoolz shop next door (2026-12-21)
 

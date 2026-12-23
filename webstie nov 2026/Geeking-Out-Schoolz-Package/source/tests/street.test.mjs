@@ -1,11 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createSolids } from '../src/solids.js';
-import { GO_CAR, newCar, driveStep, parkNear, besideCar, carRect, roomFor } from '../src/drive.js';
+import { GO_BIKE, GO_CAR, newCar, driveStep, parkNear, besideCar, carRect, roomFor } from '../src/drive.js';
 import { takeOff, flyStep, roofStep, CEILING } from '../src/flight.js';
 import { createRoutine } from '../src/routine.js';
-import { OPEN } from '../src/city/plan.js';
-import { canStand, zoneAt } from '../src/navigation.js';
+import { ALLEY, E85, OPEN, YARD } from '../src/city/plan.js';
+import { STROLLS, canStand, destinations, findPath, zoneAt } from '../src/navigation.js';
 
 const drive = (car, ways, seconds, others) => { for (let t = 0; t < seconds; t += 1 / 60) driveStep(car, ways, 1 / 60, others); return car; };
 const pavement = (x, z) => canStand(x, z, .3);
@@ -31,6 +31,36 @@ test('one gets out onto the sidewalk, and a car that is called stops on a road w
   const door = besideCar(newCar(), pavement); assert.ok(door); assert.equal(zoneAt(door.x, door.z), 'sidewalk'); assert.ok(door.z < GO_CAR.home.z, 'on the curb side');
   for (const at of [{ x: 0, z: 4 }, { x: -20, z: 5 }, { x: 24, z: 5 }, { x: 2, z: 18 }]) { const spot = parkNear(at); assert.ok(spot, JSON.stringify(at)); assert.ok(roomFor(spot.x, spot.z, spot.heading)); assert.ok(Math.hypot(spot.x - at.x, spot.z - at.z) < 22); const car = newCar(spot); assert.ok(besideCar(car, pavement), 'and its door opens'); }
   const box = carRect(newCar()); assert.ok(Math.abs(box.maxX - box.minX - GO_CAR.length) < .01);
+});
+
+/** Steers for one place after another, the way a visitor would. */
+const rideTo = (bike, places, seconds) => { let next = 0; for (let t = 0; t < seconds && next < places.length; t += 1 / 60) { const [x, z] = places[next], want = Math.atan2(bike.z - z, x - bike.x), off = Math.atan2(Math.sin(want - bike.heading), Math.cos(want - bike.heading)); driveStep(bike, { throttle: bike.v < 3.5 ? 1 : 0, steer: Math.max(-1, Math.min(1, -off * 2)) }, 1 / 60); assert.ok(roomFor(bike.x, bike.z, bike.heading, [], null, GO_BIKE), `at ${bike.x}, ${bike.z}`); if (Math.hypot(bike.x - x, bike.z - z) < 1.6) next++; } return next === places.length; };
+
+test('the bike is hidden: a walk away, out of sight from the street, and it can be reached and got onto', () => {
+  const bike = newCar(null, GO_BIKE); assert.ok(bike.x > YARD.x0 && bike.x < YARD.x1 && bike.z > YARD.z0 && bike.z < YARD.z1); assert.ok(roomFor(bike.x, bike.z, bike.heading, [], null, GO_BIKE));
+  assert.ok(bike.x < ALLEY.x0 - 3, 'round the corner from the alley'); const beside = besideCar(bike, pavement); assert.ok(beside); assert.ok(findPath({ x: .2, z: 5.3 }, beside).length, 'there is a way to it on foot');
+  const box = carRect(bike); assert.ok(Math.abs(box.maxX - box.minX - GO_BIKE.length) < .01);
+});
+
+test('the bike rides out of the yard, down the alley, into the road and back in; the car stays out', () => {
+  const bike = newCar(null, GO_BIKE); assert.ok(rideTo(bike, [[13.4, 41.4], [14.2, 48], [14.1, 62], [14.2, 70], [6, 72.5]], 40), `stopped at ${bike.x}, ${bike.z}`); assert.ok(bike.z > E85.northCurb);
+  Object.assign(bike, { x: 14.1, z: 71, heading: Math.PI / 2, v: 0, steer: 0 }); assert.ok(rideTo(bike, [[14.1, 60], [14, 48]], 20), 'and back up the alley'); assert.ok(!roomFor(14.1, 56, Math.PI / 2), 'no room for a car there');
+});
+
+test('no amount of careless riding leaves the roads, the alley and the yard', () => {
+  for (let seed = 1; seed <= 6; seed++) {
+    const bike = newCar(seed % 2 ? null : { x: 14.1, z: 71, heading: 0 }, GO_BIKE); let roll = seed * 6151, steer = 0, throttle = 1, fastest = 0; const next = () => (roll = roll * 16807 % 2147483647) / 2147483647;
+    for (let i = 0; i < 60 * 40; i++) { if (i % 45 === 0) { steer = next() * 2 - 1; throttle = next() < .8 ? 1 : -1; } driveStep(bike, { steer, throttle }, 1 / 60); fastest = Math.max(fastest, bike.v); assert.ok(roomFor(bike.x, bike.z, bike.heading, [], null, GO_BIKE), `seed ${seed}, step ${i}: ${bike.x}, ${bike.z}`); } assert.ok(fastest <= GO_BIKE.top);
+  }
+});
+
+test('on 85th Street and by the park too, a ride that is called stops in the road, never across the alley', () => {
+  for (const spec of [GO_CAR, GO_BIKE]) for (const at of [{ x: 0, z: 63 }, { x: 14, z: 63 }, { x: 14, z: 56 }, { x: 0, z: 82 }, { x: -20, z: 81 }, { x: 60, z: 63 }]) { const spot = parkNear(at, [], spec); assert.ok(roomFor(spot.x, spot.z, spot.heading, [], null, spec), JSON.stringify(at)); assert.ok(Math.hypot(spot.x - at.x, spot.z - at.z) < 22, JSON.stringify(at)); assert.ok(!(spot.x > ALLEY.x0 && spot.x < ALLEY.x1 && spot.z < E85.northCurb + 2)); assert.ok(besideCar(newCar(spot, spec), pavement)); }
+});
+
+test('passers-by never walk through what stands on the sidewalk, and everywhere worth a visit can be walked to', () => {
+  for (const [name, way] of Object.entries(STROLLS)) for (let d = 0; d < 200; d += .4) { const { x, z } = way(d); assert.ok(canStand(x, z, .24), `${name} at ${x.toFixed(1)}, ${z.toFixed(1)}`); }
+  for (const place of ['cafe', 'cafeDoor', 'park', 'yard']) assert.ok(findPath({ x: .2, z: 5.3 }, destinations[place]).length, place);
 });
 
 test('flying goes up, over a building, down onto its roof and off again, and never through a wall', () => {

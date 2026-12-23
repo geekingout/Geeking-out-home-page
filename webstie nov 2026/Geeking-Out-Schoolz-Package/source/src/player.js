@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { EYE_HEIGHT, createHands, createRobot } from './robot.js';
 import { hidesCamera, zoneAt } from './navigation.js';
-import { AVENUES, STREET } from './city/plan.js';
+import { AVENUES, STREET, STREETS } from './city/plan.js';
 
 /**
  * The visitor is a robot. This module owns its body and the camera, which follows a few steps behind it, on foot,
@@ -11,11 +11,11 @@ import { AVENUES, STREET } from './city/plan.js';
 const { clamp, lerp, damp } = THREE.MathUtils, TAU = Math.PI * 2, turnTo = (a, b) => THREE.MathUtils.euclideanModulo(b - a + Math.PI, TAU) - Math.PI;
 const EASE = t => t * t * t * (t * (t * 6 - 15) + 10);
 /** Behind a robot that is…: how far back, and how far up it the camera aims. */
-const FOLLOW = { walk: [4.3, 1.24], room: [3.3, 1.3], drive: [7.2, 1.25], fly: [5.6, 1.05] };
+const FOLLOW = { walk: [4.3, 1.24], room: [3.3, 1.3], drive: [7.2, 1.25], bike: [5.3, 1.3], fly: [5.6, 1.05] };
 
 /** Height of the ground: the roads lie a step below the sidewalks. */
 export function groundAt(x, z) {
-  const onAvenue = AVENUES.some(a => x > a.x0 + a.walk && x < a.x1 - a.walk), onStreet = z > STREET.northCurb && z < STREET.southCurb;
+  const onAvenue = AVENUES.some(a => x > a.x0 + a.walk && x < a.x1 - a.walk), onStreet = STREETS.some(s => z > s.northCurb && z < s.southCurb);
   return (onStreet && (x > AVENUES[0].x0 + AVENUES[0].walk)) || onAvenue ? STREET.roadY : 0;
 }
 
@@ -24,14 +24,14 @@ export function createPlayer({ scene, camera, picture, low, reduced, solids }) {
   hands.holder.visible = false; let bare = false; scene.add(robot.group, camera); camera.add(hands.holder);
   // `way`: how the robot is getting about: walk, roof, drive or fly.
   let mode = 'chase', way = 'walk', from = null, ground = 0, bodyYaw = 0, bodyPitch = 0, kick = 0, zone = null, lit = null, wasYaw = 0, wasPitch = 0, turnX = 0, turnY = 0, height = EYE_HEIGHT, aspect = 1.6, press = 0;
-  let reach = FOLLOW.walk[0], back = FOLLOW.walk[0], aim = FOLLOW.walk[1], aside = 0, sit = 0, fly = 0, low0 = 0, greeting = -1, speed = 0;
+  let reach = FOLLOW.walk[0], back = FOLLOW.walk[0], aim = FOLLOW.walk[1], aside = 0, sit = 0, astride = 0, fly = 0, low0 = 0, greeting = -1, speed = 0;
   const position = new THREE.Vector3(), quaternion = new THREE.Quaternion(), euler = new THREE.Euler(0, 0, 0, 'YXZ'), last = { x: 0, y: 0, z: 0 }, pivot = new THREE.Vector3(), ray = new THREE.Vector3(), seatAt = new THREE.Vector3(), probe = new THREE.Vector3();
 
   const walled = (x, y, z) => solids.hides(x, z, y) || (y < 4.4 && hidesCamera(x, z, y));
   /** Where the camera wants to be. `side` is how far it stands to the robot's right. */
   function place(dt, yaw, pitch) {
     if (mode === 'eyes') { position.set(at.x, ground + height, at.z); quaternion.setFromEuler(euler.set(pitch, yaw, 0)); return; }
-    const inside = way === 'walk' && zoneAt(at.x, at.z) !== 'sidewalk', [wantBack, wantAim] = FOLLOW[way === 'roof' ? 'walk' : inside ? 'room' : way], jump = !dt, sin = Math.sin(yaw), cos = Math.cos(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+    const inside = way === 'walk' && zoneAt(at.x, at.z) !== 'sidewalk', [wantBack, wantAim] = FOLLOW[way === 'roof' ? 'walk' : inside ? 'room' : way === 'drive' && astride ? 'bike' : way], jump = !dt, sin = Math.sin(yaw), cos = Math.cos(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
     back = jump ? wantBack : damp(back, wantBack, 3, dt); aim = jump ? wantAim : damp(aim, wantAim, 3, dt); pivot.set(at.x, ground + aim - low0, at.z); ray.set(sin * cp + cos * aside / back, -sp, cos * cp - sin * aside / back);
     // Pulled in at once when something would stand between them, let out again gently.
     let clear = .5; for (let d = .5; d <= back + .001; d += .12) { probe.copy(pivot).addScaledVector(ray, d); if (walled(probe.x, probe.y, probe.z)) break; clear = d; } reach = jump || clear < reach ? clear : damp(reach, clear, 3.2, dt);
@@ -44,8 +44,8 @@ export function createPlayer({ scene, camera, picture, low, reduced, solids }) {
     robot, hands, at, get mode() { return mode; }, get way() { return way; }, get facing() { return bodyYaw; }, get speed() { return speed; }, get moving() { return Boolean(from) || robot.waving || greeting >= 0 || way === 'drive' || way === 'fly' || Math.abs(back - reach) > .02; },
     /** See out of the robot's eyes, or step back out behind it. */
     outside(on = mode !== 'chase') { return change(on || way === 'drive' || way === 'fly' ? 'chase' : 'eyes'); },
-    /** A new way of getting about. The camera glides from wherever it is. */
-    travel(next) { if (way === next) return; way = next; if (next === 'drive' || next === 'fly') change('chase'); if (!reduced() && next !== 'roof') from ||= { position: camera.position.clone(), quaternion: camera.quaternion.clone(), t: 0, for: .7 }; },
+    /** A new way of getting about. The camera glides from wherever it is. `bike`: at the bars, not behind a wheel. */
+    travel(next, bike = false) { astride = Number(bike); if (way === next) return; way = next; if (next === 'drive' || next === 'fly') change('chase'); if (!reduced() && next !== 'roof') from ||= { position: camera.position.clone(), quaternion: camera.quaternion.clone(), t: 0, for: .7 }; },
     /** The start: the robot in front of the store, turning round for a moment to say hello. */
     greet(facing) { mode = 'chase'; way = 'walk'; from = null; bodyYaw = facing; greeting = reduced() ? -1 : 0; sit = fly = 0; last.x = at.x; last.z = at.z; },
     enter() { greeting = -1; },
@@ -77,7 +77,7 @@ export function createPlayer({ scene, camera, picture, low, reduced, solids }) {
         }
         bodyYaw += turn; shuffle = dt > 0 && moved < 1e-4 && way !== 'fly' ? clamp(turn / dt * .16, -.7, .7) : 0; const off = turnTo(bodyYaw, yaw); lookYaw = Math.abs(off) < 2 ? clamp(off, -.9, .9) : 0; if (greeting >= 0 && Math.abs(off) > 2) lookPitch = .1; if (way === 'drive') lookYaw = clamp(-steer * .5, -.4, .4); if (mode === 'chase') lookPitch = clamp(lookPitch + .1, -.3, .35);
         bodyPitch = damp(bodyPitch, lookPitch, 9, dt); const sin = Math.sin(bodyYaw), cos = Math.cos(bodyYaw);
-        const phase = robot.update(dt, { along: -(vx * sin + vz * cos), across: -(vx * cos - vz * sin) + shuffle, turning, lookYaw, lookPitch: bodyPitch, still, sit, steer, fly, thrust: way === 'fly' ? .55 + Math.max(0, lift) * .4 + Math.min(.3, speed * .025) : 0 });
+        const phase = robot.update(dt, { along: -(vx * sin + vz * cos), across: -(vx * cos - vz * sin) + shuffle, turning, lookYaw, lookPitch: bodyPitch, still, sit, astride, steer, fly, thrust: way === 'fly' ? .55 + Math.max(0, lift) * .4 + Math.min(.3, speed * .025) : 0 });
         const quick = running ? 1 : 0; kick = damp(kick, still ? 0 : way === 'fly' ? clamp((speed - 7) / 8, 0, 1) * 1.6 : way === 'drive' ? clamp((speed - 6) / 9, 0, 1) * 1.7 : quick * robot.stride, 4, dt); press = Math.max(0, press - dt);
         // Looking out of the eyes the hands stay down, out of the way, except to wave or to press something.
         hands.update(dt, { phase: 0, stride: 0, run: 0, reaching: press > 0, turnX, turnY, visible: mode === 'eyes' && !bare && (robot.waving || press > 0) && !from, still });

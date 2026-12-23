@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { createSolids } from '../solids.js';
-import { NORTH, SOUTH, AVENUES, STREET, DEPTH, FAR } from './plan.js';
+import { NORTH, SOUTH, NORTH_85, SOUTH_85, AVENUES, STREET, E85, DEPTH, FAR, PARK, YARD, SHEDS } from './plan.js';
 import { box } from './batch.js';
 import { roomGlass, WALLS } from './materials.js';
 import { canvasTexture, random } from '../textures.js';
@@ -14,7 +14,6 @@ const CORNICES = ['#3c4a43', '#4d3b33', '#2f3237', '#8b8272', '#5b4a3c'];
 
 // Neighborhood shops: made-up, generic names only — nothing here is a real business.
 export const SHOPS = {
-  coffee: { name: 'CORNER COFFEE', paint: '#26382f', ink: '#f2e3c4', awning: ['#26382f', '#ece4d2'], hue: .08, stock: 3, lit: 1 },
   books: { name: 'BOOKS & THINGS', paint: '#5a2320', ink: '#f0d9ae', awning: ['#5a2320'], hue: .02, stock: 0 },
   market: { name: 'FRESH MARKET', paint: '#1f4d33', ink: '#fbf3dc', awning: ['#2f7a4b', '#f3efe2'], hue: .3, stock: 1, crates: true },
   pharmacy: { name: 'PHARMACY', paint: '#e8e4da', ink: '#b3262b', hue: .55, stock: 1, neon: ['+', '#4cff9d'] },
@@ -28,6 +27,16 @@ export const SHOPS = {
   bagels: { name: 'BAGELS', paint: '#d8a53c', ink: '#2a211a', awning: ['#2a2622'], hue: .1, stock: 3, neon: ['HOT', '#ffb13d'] },
   hardware: { name: 'HARDWARE', paint: '#b5551f', ink: '#fdf2da', awning: ['#33322f'], hue: .07, stock: 1 },
   cinema: { name: 'CINEMA', paint: '#7f1f2a', ink: '#ffe6b0', hue: .0, stock: 2, marquee: true },
+  diner: { name: 'DINER', paint: '#2f6f73', ink: '#fff1d6', hue: .55, stock: 3, neon: ['OPEN LATE', '#ff5f7a'] },
+  records: { name: 'RECORDS', paint: '#2a2430', ink: '#f3c14b', hue: .75, stock: 2, neon: ['VINYL', '#ffb13d'] },
+  cycles: { name: 'BIKE REPAIR', paint: '#1f4f52', ink: '#f5ead2', awning: ['#1f4f52', '#e9e2d0'], hue: .5, stock: 1 },
+  bakery: { name: 'BAKERY', paint: '#efe3cd', ink: '#6b2f1d', awning: ['#b9573b', '#f7eedd'], hue: .08, stock: 3 },
+  toys: { name: 'TOYS & GAMES', paint: '#2c5aa0', ink: '#ffe08a', awning: ['#d8432f', '#f7f1e4'], hue: .6, stock: 1 },
+  deli: { name: 'DELI & GROCERY', paint: '#27543a', ink: '#fff4d8', awning: ['#e0a92e'], hue: .12, stock: 3, neon: ['SANDWICHES', '#6dff9a'], crates: true },
+  icecream: { name: 'ICE CREAM', paint: '#e9b7b4', ink: '#5a2230', awning: ['#e58d8b', '#fdf5ec'], hue: .95, stock: 3 },
+  library: { name: 'PUBLIC LIBRARY', paint: '#8f8776', ink: '#2b2a26', hue: .02, stock: 0, stone: true, solo: true },
+  plants: { name: 'HOUSE PLANTS', paint: '#3e5a3c', ink: '#f4ecd6', hue: .3, stock: 2, flowers: true },
+  music: { name: 'MUSIC SCHOOL', paint: '#43294a', ink: '#f3dfae', awning: ['#43294a'], hue: .8, stock: 2 },
 };
 
 /** The room shader reads what a shop sells off its color seed: 0 books, 1 boxes, 2 pictures over boxes, 3 a menu board. This is the seed nearest the shop's own hue that says so. */
@@ -53,7 +62,7 @@ export function createBuildings(scene, batch, M, { low = false } = {}) {
     };
     const pane = (kind, w, h, x, y, z, room, seed) => {
       const m = new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion(), new THREE.Vector3(w, h, 1)).premultiply(matrix);
-      const key = `${kind}|${Math.floor(m.elements[12] / 60)}`; if (!panes.has(key)) panes.set(key, []);
+      const key = `${kind}|${Math.floor(m.elements[12] / 52)}|${Math.floor(m.elements[14] / 39)}`; if (!panes.has(key)) panes.set(key, []);
       panes.get(key).push({ m, room, seed: seed || [random(), random(), random(), random()] });
     };
     const plane = (w, h, x, y, z, material, rotationX = 0) => {
@@ -131,7 +140,7 @@ export function createBuildings(scene, batch, M, { low = false } = {}) {
     if (shop.pole) { const c = new THREE.CylinderGeometry(.075, .075, .15, 14, 1, true); for (let i = 0; i < 6; i++) f.shape(c, .2, 1.75 + i * .15, .32, M.gloss, ['#c4282d', '#f4f4f2', '#2a4c94'][i % 3]); const cap = new THREE.SphereGeometry(.1, 14, 10); f.shape(cap, .2, 2.7, .32, M.steel); f.shape(cap, .2, 1.65, .32, M.steel); }
     if (shop.lanterns) { const l = new THREE.SphereGeometry(.17, 14, 10); for (let i = 0; i < 5; i++) { const x = width * (.16 + i * .17); f.shape(l, x, 3.0, .45, M.lampGlow, '#ffffff', undefined, new THREE.Vector3(1, 1.2, 1)); f.piece(.01, .25, .01, x, 3.3, .45, M.iron, '#ffffff', 0); } }
     if (shop.marquee) { const w = 8.4, x = width * .5; f.piece(w, 1.25, 1.9, x, 4.75, 1.05, M.paint, tint, .05); f.piece(w + .1, .1, 2, x, 5.4, 1.05, M.steel, '#e4c27a', .02); f.piece(w + .1, .1, 2, x, 4.1, 1.05, M.steel, '#e4c27a', .02);
-      const board = canvasTexture(1024, 140, (c, W, H) => { c.fillStyle = '#fff6df'; c.fillRect(0, 0, W, H); c.strokeStyle = '#c9bda0'; for (let y = 47; y < H; y += 47) { c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke(); } c.fillStyle = '#1d1a18'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '700 64px "Barlow Condensed", Arial'; c.fillText('TWO BLOCKS  ·  ONE GOOD WALK', W / 2, H * .53, W * .92); });
+      const board = canvasTexture(1024, 140, (c, W, H) => { c.fillStyle = '#fff6df'; c.fillRect(0, 0, W, H); c.strokeStyle = '#c9bda0'; for (let y = 47; y < H; y += 47) { c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke(); } c.fillStyle = '#1d1a18'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '700 64px "Barlow Condensed", Arial'; c.fillText('FOUR BLOCKS  ·  ONE GOOD WALK', W / 2, H * .53, W * .92); });
       const m = new THREE.MeshStandardMaterial({ map: board, emissiveMap: board, emissive: '#ffffff', emissiveIntensity: .1 }); signs.push({ material: m, day: .12, night: 1.15 }); f.plane(w - .3, 1.02, x, 4.75, 2.012, m);
       for (let i = 0; i < 26; i++) f.shape(bulb, x - w / 2 + .2 + i * (w - .4) / 25, 4.03, 1.9, M.lampGlow, '#ffffff', undefined, one, { cast: false }); }
   }
@@ -243,7 +252,7 @@ export function createBuildings(scene, batch, M, { low = false } = {}) {
   }
   class CylinderSource { constructor(a, b, h, s) { const g = new THREE.CylinderGeometry(a, b, h, s); return { position: g.attributes.position.array, normal: g.attributes.normal.array, uv: g.attributes.uv.array, index: g.index.array }; } }
 
-  function lotBuilding(lot, face, z0, z1, { detail = 1, solid = true, base = SHOP_HEIGHT } = {}) {
+  function lotBuilding(lot, face, z0, z1, { detail = 1, solid = true, base = SHOP_HEIGHT, corner = true } = {}) {
     lot.cornice ??= CORNICES[Math.floor(random() * CORNICES.length)];
     const horizontal = face.endsWith('z'), width = horizontal ? lot.x1 - lot.x0 : z1 - z0, f = front(face, lot.x0, lot.x1, z0, z1);
     const tint = lot.tint || (lot.brick === 'brownstone' ? '#8d6350' : lot.brick === 'limestone' ? '#e2d8c6' : BRICK_TINTS[Math.floor(random() * BRICK_TINTS.length)]);
@@ -260,11 +269,13 @@ export function createBuildings(scene, batch, M, { low = false } = {}) {
       if (lot.escape && detail) fireEscape(f, width * .5, lot.floors, base);
       // The mass behind the front keeps the sun and the sky out.
       const cx = (lot.x0 + lot.x1) / 2, cz = (z0 + z1) / 2, m = new THREE.Matrix4().makeTranslation(cx, (top - .6) / 2, cz), pad = 1.2;
-      batch.add(box(lot.x1 - lot.x0 - (horizontal ? .02 : pad), top - .6, z1 - z0 - (horizontal ? pad : .02), 0), M.brickBrown, { matrix: m, tint: '#a3978d' });
+      const floor = lot.shop ? SHOP_HEIGHT - .3 : 0, rest = top - .6 - floor;
+      batch.add(box(lot.x1 - lot.x0 - (horizontal ? .02 : pad), rest, z1 - z0 - (horizontal ? pad : .02), 0), M.brickBrown, { matrix: m.makeTranslation(cx, floor + rest / 2, cz), tint: '#a3978d' });
+      if (floor) batch.add(box(lot.x1 - lot.x0 - (horizontal ? .02 : pad * 2), floor, z1 - z0 - (horizontal ? pad * 2 : .02), 0), M.brickBrown, { matrix: m.makeTranslation(cx, floor / 2, cz), tint: '#a3978d' }); // further back at street level, behind the recessed doors
     }
     for (const side of lot.sides || []) {
       const s = front(side, lot.x0, lot.x1, z0, z1), sideWidth = horizontal ? z1 - z0 : lot.x1 - lot.x0;
-      wall(s, sideWidth, lot, { base, detail, tint });
+      wall(s, sideWidth, lot, { base, detail, tint }); if (!corner) continue;
       // The corner shop wraps the corner for one window; the rest of the side is wall.
       const near = side === '+x' ? face === '+z' : face === '-z', material = M[WALLS[lot.brick] || lot.brick], glassX = near ? 2.6 : sideWidth - 2.6;
       s.piece(sideWidth, .55, .36, sideWidth / 2, .27, -.17, M.granite); s.piece(sideWidth, 1.2, .34, sideWidth / 2, base - .6, -.17, material, tint, 0);
@@ -274,33 +285,54 @@ export function createBuildings(scene, batch, M, { low = false } = {}) {
     if (solid) roof(lot.x0 + .3, lot.x1 - .3, z0 + .3, z1 - .3, top, detail);
     return top;
   }
+  /** The back of a row, as seen from the yard and from the air: plain brick down to the ground. */
+  function backOf(lot, face, z0, z1) {
+    const f = front(face, lot.x0, lot.x1, z0, z1), width = lot.x1 - lot.x0, material = lot.brick === 'brownstone' || lot.brick === 'limestone' ? M.brickBrown : M[lot.brick], tint = ['#d9cbbf', '#c9b9ab', '#e4d8cc'][Math.floor(roll() * 3)];
+    wall(f, width, { ...lot, brick: lot.brick === 'brownstone' || lot.brick === 'limestone' ? 'brickBrown' : lot.brick }, { detail: 0, tint, cap: false }); f.piece(width, SHOP_HEIGHT, .34, width / 2, SHOP_HEIGHT / 2, -.17, material, tint, 0);
+  }
 
   // ── The street ─────────────────────────────────────────────────────────────
   for (const lot of NORTH) lotBuilding(lot, '+z', -DEPTH, STREET.northWall);
   for (const lot of SOUTH) lotBuilding(lot, '-z', STREET.southWall, STREET.southWall + DEPTH);
-  // The three shops one can walk into bring their own ground floors.
+  for (const lot of SOUTH) backOf(lot, '+z', STREET.southWall, STREET.southWall + DEPTH);
+  // The four shops one can walk into bring their own ground floors.
   lotBuilding({ x0: -7.25, x1: 7.25, floors: 3, brick: 'brickRed', trim: 'iron', cornice: '#2f3237', tint: '#ffffff' }, '+z', -20.4, 0, { solid: false, base: 4.82 });
   fireEscape(front('+z', -7.25, 7.25, -20.4, 0), 12.4, 3, 4.82); // clear of the raised sign
   lotBuilding({ x0: 7.25, x1: 17.25, floors: 4, brick: 'brickTan', trim: 'stone', cornice: '#8b8272', tint: '#fff3e6' }, '+z', -DEPTH, 0, { solid: false, base: 4.82 });
   lotBuilding({ x0: -17.6, x1: -7.25, floors: 3, brick: 'brickPale', trim: 'stone', cornice: '#e4ddcc', tint: '#fff8ea' }, '+z', -DEPTH, 0, { solid: false, base: 4.88 });
-  for (const [x0, x1, back, top] of [[-17.6, -7.25, -DEPTH, 15.6], [-7.25, 7.25, -20.4, 15.6], [7.25, 17.25, -DEPTH, 18.9]]) solids.add({ minX: x0, maxX: x1, minZ: back, maxZ: 0, top, eaves: 4.7 }), batch.add(box(x1 - x0, top - 4.82, -back - 1, 0), M.brickBrown, { matrix: new THREE.Matrix4().makeTranslation((x0 + x1) / 2, (top + 4.82) / 2, (back - 1) / 2), tint: '#a3978d' });
+  lotBuilding({ x0: -30, x1: -17.6, floors: 3, brick: 'brickRed', trim: 'iron', sides: ['-x'], cornice: '#2b211a', tint: '#fff3e6' }, '+z', -DEPTH, 0, { solid: false, base: 4.82, corner: false });
+  for (const [x0, x1, back, top] of [[-30, -17.6, -DEPTH, 15.6], [-17.6, -7.25, -DEPTH, 15.6], [-7.25, 7.25, -20.4, 15.6], [7.25, 17.25, -DEPTH, 18.9]]) solids.add({ minX: x0, maxX: x1, minZ: back, maxZ: 0, top, eaves: 4.7 }), batch.add(box(x1 - x0, top - 4.82, -back - 1, 0), M.brickBrown, { matrix: new THREE.Matrix4().makeTranslation((x0 + x1) / 2, (top + 4.82) / 2, (back - 1) / 2), tint: '#a3978d' });
   // Our own roof is where a robot comes home to: a painted landing pad with a ring of lights.
   { const y = 15.62, pad = canvasTexture(1024, 1024, c => { const ring = (r, color, line) => { c.beginPath(); c.arc(512, 512, r, 0, Math.PI * 2); c.strokeStyle = color; c.lineWidth = line; c.stroke(); }; c.fillStyle = '#2b211a'; c.beginPath(); c.arc(512, 512, 506, 0, Math.PI * 2); c.fill(); ring(474, ORANGE, 40); ring(424, PAPER, 9); drawMark(c, 512 - markWidth(270) / 2, 512 - 135, 270, { g: PAPER, o: ORANGE }); });
     const paint = new THREE.MeshStandardMaterial({ map: pad, roughness: .78, emissiveMap: pad, emissive: '#ffffff', emissiveIntensity: 0, polygonOffset: true, polygonOffsetFactor: -2 }); paint.name = 'City_pad'; signs.push({ material: paint, day: 0, night: .35 });
     const disc = new THREE.Mesh(new THREE.CircleGeometry(3.1, 64).rotateX(-Math.PI / 2), paint); disc.position.set(PAD.x, y + .02, PAD.z); disc.receiveShadow = true; disc.name = 'Landing_pad'; scene.add(disc);
     for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; batch.add(new CylinderSource(.07, .1, .1, 10), M.lampGlow, { matrix: at.makeTranslation(PAD.x + Math.cos(a) * 3.3, y + .06, PAD.z + Math.sin(a) * 3.3), worldUv: false }); }
-    dress(-17.6, -7.25, -DEPTH, 0, 15.62, { units: 2, wood: true }); dress(-7.25, 7.25, -20.4, 0, 15.62, { units: 3 }); dress(7.25, 17.25, -DEPTH, 0, 18.92, { units: 2, wood: true }); }
+    dress(-30, -17.6, -DEPTH, 0, 15.62, { units: 2, wood: true }); dress(-17.6, -7.25, -DEPTH, 0, 15.62, { units: 2, wood: true }); dress(-7.25, 7.25, -20.4, 0, 15.62, { units: 3 }); dress(7.25, 17.25, -DEPTH, 0, 18.92, { units: 2, wood: true }); }
+
+  // ── 85th Street, and the backs of both ─────────────────────────────────────
+  for (const lot of NORTH_85) { lotBuilding(lot, '+z', E85.northWall - DEPTH, E85.northWall, { detail: 1 }); backOf(lot, '-z', E85.northWall - DEPTH, E85.northWall); }
+  for (const lot of SOUTH_85) lotBuilding(lot, '-z', E85.southWall, E85.southWall + DEPTH);
+  // Low workshops fill the gap between the backs, with a roll-down door on each avenue.
+  for (const shed of SHEDS) {
+    const { x0, x1, z0, z1, height } = shed, d = z1 - z0; batch.add(box(x1 - x0 - .1, height - .3, d, 0), M.brickBrown, { matrix: new THREE.Matrix4().makeTranslation((x0 + x1) / 2, (height - .3) / 2, (z0 + z1) / 2), tint: '#c8b9ab' });
+    solids.add({ minX: x0, maxX: x1, minZ: z0, maxZ: z1, top: height }); dress(x0 + .1, x1 - .1, z0, z1, height, { units: x1 - x0 > 20 ? 4 : 0 });
+    for (const face of ['-x', '+x']) { const x = face === '-x' ? x0 : x1; if (x === YARD.x0 || x === YARD.x1) continue; const f = front(face, x0, x1, z0, z1); f.piece(d, height, .3, d / 2, height / 2, -.1, M.brickDark, '#e9ddd2', 0); f.piece(d + .02, .16, .42, d / 2, height + .02, -.08, M.stone, '#cdbfae', .02); f.piece(3.5, 3.05, .1, d / 2, 1.53, .05, M.paint, '#5b6a63', 0); for (let y = .2; y < 3; y += .22) f.piece(3.4, .035, .05, d / 2, y, .11, M.paint, '#4b5953', 0, 0, { cast: false }); f.piece(3.8, .3, .4, d / 2, 3.2, .14, M.steel, '#8b918f', .02); gooseneck(f, d / 2, 3.72); }
+  }
 
   // ── Up and down the avenues ────────────────────────────────────────────────
-  const names = Object.keys(SHOPS), bricks = ['brickRed', 'brickTan', 'brickBrown', 'brickPale', 'brickDark', 'limestone'];
+  const names = Object.keys(SHOPS).filter(name => !SHOPS[name].solo), bricks = ['brickRed', 'brickTan', 'brickBrown', 'brickPale', 'brickDark', 'limestone'];
   let next = 0;
   const filler = (x0, x1, z0, z1, face, detail, floors) => lotBuilding({ x0, x1, floors: floors || 4 + Math.floor(random() * 4), brick: bricks[next % bricks.length], shop: names[(next++ * 5 + 3) % names.length], trim: next % 3 ? 'stone' : 'iron' }, face, z0, z1, { detail });
-  const north = [[-DEPTH, -28], [-28, -44], [-44, FAR.minZ]], south = [[STREET.southWall + DEPTH, 52], [52, 70], [70, FAR.maxZ]];
-  for (const [x, face] of [[-30, '-x'], [30, '+x'], [48, '-x'], [100, '+x']]) for (const [i, [a, b]] of [...north, ...south].entries()) {
+  const north = [[-DEPTH, -28], [-28, -44], [-44, FAR.minZ]], row = PARK.z1 + 1, byPark = [[row + DEPTH, FAR.maxZ]], byLibrary = [[E85.southWall + DEPTH, 114], [114, 130], [130, FAR.maxZ]];
+  for (const [x, face] of [[-30, '-x'], [30, '+x'], [48, '-x'], [100, '+x']]) for (const [i, [a, b]] of [...north, ...(Math.abs(x) === 30 ? byPark : byLibrary)].entries()) {
     const z0 = Math.min(a, b), z1 = Math.max(a, b), x0 = face === '-x' ? x : x - 12; filler(x0, x0 + 12, z0, z1, face, i % 3 === 0 && !low ? 1 : 0); // 12 m deep: any more and they reach into the shops' back corners
   }
-  // The street ends at an avenue on both sides: a taller corner closes each view.
-  for (const [x0, face] of [[-62, '+x'], [118, '-x']]) { const cuts = [FAR.minZ, -40, -18, 1, 23, 41, 62, FAR.maxZ]; for (let i = 0; i < cuts.length - 1; i++) filler(x0, x0 + 14, cuts[i], cuts[i + 1], face, i > 1 && i < 5 && !low ? 1 : 0, i === 3 ? 9 : 5 + (i * 7) % 4); }
+  // Tall houses look over the park from its far side.
+  for (const [i, [x0, x1, floors]] of [[-30, -18, 6], [-18, -5.4, 5], [-5.4, 7, 7], [7, 18, 5], [18, 30, 6]].entries()) {
+    const f = front('-z', x0, x1, row, row + DEPTH); f.piece(x1 - x0, .62, .5, (x1 - x0) / 2, .31, -.05, M.granite); lotBuilding({ x0, x1, floors, brick: ['limestone', 'brickRed', 'brickPale', 'brickTan', 'brickDark'][i], trim: i % 2 ? 'iron' : 'stone', sides: i === 0 ? ['-x'] : i === 4 ? ['+x'] : [] }, '-z', row, row + DEPTH, { detail: low ? 0 : 1, base: .55, corner: false });
+  }
+  // Each street ends at an avenue on both sides: a taller corner closes each view.
+  for (const [x0, face] of [[-62, '+x'], [118, '-x']]) { const cuts = [FAR.minZ, -40, -18, 1, 23, 42, 61, 83, 102, 122, FAR.maxZ]; for (let i = 0; i < cuts.length - 1; i++) filler(x0, x0 + 14, cuts[i], cuts[i + 1], face, i > 1 && i < 8 && !low ? 1 : 0, i === 3 || i === 6 ? 9 : 5 + (i * 7) % 4); }
   for (const avenue of AVENUES) { filler(avenue.x0 - 6, avenue.x1 + 6, FAR.minZ - 14, FAR.minZ, '+z', 0, 8); filler(avenue.x0 - 6, avenue.x1 + 6, FAR.maxZ, FAR.maxZ + 14, '-z', 0, 7); }
 
   // ── Skyline: distant towers the haze can sit in front of ───────────────────
@@ -309,7 +341,7 @@ export function createBuildings(scene, batch, M, { low = false } = {}) {
   for (const t of [towerMap, towerGlow]) t.wrapS = t.wrapT = THREE.RepeatWrapping;
   const tower = new THREE.MeshStandardMaterial({ map: towerMap, emissiveMap: towerGlow, emissive: '#ffffff', emissiveIntensity: 0, roughness: .45, metalness: .25, vertexColors: true }); tower.name = 'City_tower'; tower.userData.tile = 34; signs.push({ material: tower, day: 0, night: 1.1 });
   const place = (w, h, d, x, z, tint) => { batch.add(box(w, h, d, 0), tower, { matrix: at.makeTranslation(x, h / 2, z), tint, cast: false, receive: false }); };
-  for (let i = 0; i < 46; i++) { const a = i / 46 * Math.PI * 2, r = 150 + random() * 90, w = 16 + random() * 20, h = 42 + random() * random() * 120, x = 35 + Math.cos(a) * r * 1.2, z = 12 + Math.sin(a) * r, tint = ['#c9d2da', '#d8cfc4', '#b2bfcb', '#e0dcd4', '#a9a49d'][i % 5]; place(w, h, w * (.7 + random() * .5), x, z, tint); if (h > 80) { place(w * .7, h * .16, w * .6, x, z, tint); batch.add(box(w * .66, h * .2, w * .6, 0), tower, { matrix: at.makeTranslation(x, h * 1.1, z), tint, cast: false }); batch.add(box(.8, h * .25, .8, 0), M.steel, { matrix: at.makeTranslation(x, h * 1.32, z), cast: false }); } }
+  for (let i = 0; i < 46; i++) { const a = i / 46 * Math.PI * 2, r = 170 + random() * 90, w = 16 + random() * 20, h = 42 + random() * random() * 120, x = 35 + Math.cos(a) * r * 1.2, z = 41 + Math.sin(a) * r, tint = ['#c9d2da', '#d8cfc4', '#b2bfcb', '#e0dcd4', '#a9a49d'][i % 5]; place(w, h, w * (.7 + random() * .5), x, z, tint); if (h > 80) { place(w * .7, h * .16, w * .6, x, z, tint); batch.add(box(w * .66, h * .2, w * .6, 0), tower, { matrix: at.makeTranslation(x, h * 1.1, z), tint, cast: false }); batch.add(box(.8, h * .25, .8, 0), M.steel, { matrix: at.makeTranslation(x, h * 1.32, z), cast: false }); } }
 
   function finish() {
     const quad = new THREE.PlaneGeometry(1, 1), meshes = [];
@@ -320,5 +352,5 @@ export function createBuildings(scene, batch, M, { low = false } = {}) {
     }
     return meshes;
   }
-  return { finish, solids, signs, glow, spill, front, lettering, neonSign, gooseneck, paneMaterials };
+  return { finish, solids, signs, glow, spill, front, lettering, neonSign, gooseneck, dress, paneMaterials };
 }

@@ -9,8 +9,10 @@ import { SERVICES, PRODUCTS, TEAM, QUOTES } from './content.ts';
 import { STANDING, ROUTINES, ARCADE_NOOK, findPath, personRect, zoneAt } from './navigation.js';
 import { createRoutine } from './routine.js';
 import { createGoCar } from './city/go-car.js';
+import { createGoBike } from './city/go-bike.js';
 import { createSchoolz } from './schoolz.js';
 import { createStaffy } from './staffy.js';
+import { createCafe } from './cafe.js';
 import { createCity } from './city/index.js';
 import { mergeStatic } from './city/batch.js';
 
@@ -384,14 +386,16 @@ export function createWorld(scene) {
   // The shop was built mesh by mesh; what never moves is drawn as one piece per material.
   const moving=new Set([...characters.map(c=>c.group),...arcadeTargets.map(t=>t.group),...live.targets.map(t=>t.group)]);
   mergeStatic(scene,object=>moving.has(object)||object===floor,new Set([shadowMat]));
-  const schoolz=createSchoolz(scene,{live,low:mobile}),staffy=createStaffy(scene,{live,low:mobile}),neighbors=[schoolz,staffy];
+  const schoolz=createSchoolz(scene,{live,low:mobile}),staffy=createStaffy(scene,{live,low:mobile}),cafe=createCafe(scene,{live,low:mobile,work:live.products(PRODUCTS)}),neighbors=[schoolz,staffy,cafe];
   for(const shop of neighbors){characters.push(...shop.characters);stationLinks.push(...shop.stations)}
   const city=createCity(scene,{low:mobile,shadowMaterial:shadowMat});
+  // From another street a shop is behind its own building, with everything in it.
+  for(const shop of neighbors)city.hide.add([shop.group,shop.front],{minX:shop===cafe?-31.2:shop===staffy?-17.6:7.2,maxX:shop===cafe?-17.6:shop===staffy?-7.2:17.3,minY:0,maxY:4.9,minZ:-15.4,maxZ:1.6});
   const people=[...characters,...city.people].filter(person=>person.who),robots=characters.filter(person=>person.role==='robot');
-  const goCar=createGoCar(scene,{low:mobile});
-  // Everyone has somewhere to be. Olivia keeps to her side of the desk; the rest find their own way round the furniture.
-  const by=who=>people.find(person=>person.who===who),movers=[['greeter',greeter,1.05],['olivia',counterGuide,.8],['producer',by('producer'),.85],['planner',by('planner'),1],['coderA',by('coderF'),1],['coderB',by('coderM'),.95],['schoolz',by('schoolz'),1],['staffy',by('staffy'),.95],['caller',by('walkerC'),.8],['shopper',by('walkerB'),1.02]].filter(([,person])=>person).map(([name,person,pace],i)=>{
-    const olivia=name==='olivia',foot=olivia?null:new THREE.Mesh(new THREE.PlaneGeometry(.9,.65).rotateX(-Math.PI/2),shadowMat);if(foot){foot.position.y=.013;foot.userData.street=true;scene.add(foot)}
+  const goCar=createGoCar(scene,{low:mobile}),goBike=createGoBike(scene,{low:mobile});
+  // Everyone has somewhere to be. Olivia and Joe keep to their side of the counter; the rest find their own way round the furniture.
+  const by=who=>people.find(person=>person.who===who),movers=[['greeter',greeter,1.05],['olivia',counterGuide,.8],['producer',by('producer'),.85],['planner',by('planner'),1],['coderA',by('coderF'),1],['coderB',by('coderM'),.95],['schoolz',by('schoolz'),1],['staffy',by('staffy'),.95],['caller',by('walkerC'),.8],['shopper',by('walkerB'),1.02],...cafe.movers].filter(([,person])=>person).map(([name,person,pace],i)=>{
+    const olivia=name==='olivia'||name==='barista',foot=olivia?null:new THREE.Mesh(new THREE.PlaneGeometry(.9,.65).rotateX(-Math.PI/2),shadowMat);if(foot){foot.position.y=.013;foot.userData.street=true;scene.add(foot)}
     return {name,person,foot,here:null,wait:0,routine:createRoutine({stops:ROUTINES[name],pace,seed:i*5+2,findPath:olivia?(from,to)=>[{x:to.x,z:to.z}]:findPath})};
   });
   function rounds(dt,paused,visitor,moved){
@@ -413,10 +417,10 @@ export function createWorld(scene) {
   return {
     // Light is captured once inside each shop and shared by everything that stands in it.
     rooms:[{name:'store',gain:1.2,position:new THREE.Vector3(0,2.2,-7.5),collect(add){for(const [key,mat] of Object.entries(M))if(!['glass','light'].includes(key))add(mat);const visit=object=>{if(object.userData.street||object.userData.room)return;const mat=object.material;if(object.isMesh&&mat&&!Array.isArray(mat)&&mat.isMeshStandardMaterial&&!mat.name.startsWith('City_')&&(!mat.transparent||mat.name.startsWith('Person_')))add(mat);object.children.forEach(visit)};visit(scene)}},...neighbors.map(shop=>shop.room)],
-    loads:[...city.loads,...neighbors.map(shop=>shop.ready)],setNight(value){city.setNight(value);goCar.setNight(value);for(const shop of neighbors)shop.setNight(value)},
-    city, floor, greeter, counterGuide, stationLinks, arcadeTargets, people, goCar, movers,
-    /** The room taken up by everyone on their feet, except out of Olivia's reach behind the desk. */
-    get crowd(){return [...city.walkers,...movers.filter(mover=>mover.name!=='olivia'&&(mover.person===greeter||mover.person.bones)).map(mover=>personRect(mover.routine,.28))]},
+    loads:[...city.loads,...neighbors.map(shop=>shop.ready)],setNight(value){city.setNight(value);goCar.setNight(value);goBike.setNight(value);for(const shop of neighbors)shop.setNight(value)},
+    city, floor, greeter, counterGuide, stationLinks, arcadeTargets, people, goCar, goBike, movers,
+    /** The room taken up by everyone on their feet, except whoever is behind a counter. */
+    get crowd(){return [...city.walkers,...movers.filter(mover=>mover.name!=='olivia'&&mover.name!=='barista'&&(mover.person===greeter||mover.person.bones)).map(mover=>personRect(mover.routine,.28))]},
     /** Called when someone has walked from one room's light into another's. */
     onRoom:null,
     /** Whoever the visitor is looking at, close enough to greet. */

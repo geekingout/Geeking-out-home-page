@@ -187,7 +187,7 @@
 /* One line of keys at a time: for walking, for walking with the mouse, for the car or for the pack. */
 .world-instructions-playing,.world-instructions-drive,.world-instructions-fly,.world-stage:is([data-playing=true],[data-way=drive],[data-way=fly]) .world-instructions-desktop,.world-instructions-mobile b{display:none}
 .world-stage[data-playing=true]:not([data-way=drive],[data-way=fly]) .world-instructions-playing,.world-stage[data-way=drive] .world-instructions-drive,.world-stage[data-way=fly] .world-instructions-fly{display:inline}
-.world-instructions-mobile b{font-weight:500}
+.world-instructions-mobile b{font-weight:500}.world-instructions i{font-style:normal}
 .world-stage:not([data-way=drive],[data-way=fly]) .world-instructions-mobile [data-hint=walk],.world-stage[data-way=drive] .world-instructions-mobile [data-hint=drive],.world-stage[data-way=fly] .world-instructions-mobile [data-hint=fly]{display:block}
 :is(.world-instructions-playing,.world-instructions-drive,.world-instructions-fly)>span{padding:0 11px;color:#ece2d0}
 .world-stage[data-playing=true] .world-canvas canvas{cursor:none}

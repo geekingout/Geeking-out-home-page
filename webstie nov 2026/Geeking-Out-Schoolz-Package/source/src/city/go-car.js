@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { INK, ORANGE, PAPER } from '../brand.js';
 import { markDecal, pillow, ring, setDetail, stroke } from '../robot-parts.js';
-import { canvasTexture } from '../textures.js';
+import { canvasTexture, shadeTexture } from '../textures.js';
 import { GO_CAR } from '../drive.js';
 import { STREET } from './plan.js';
 import { carMaterial, curve, wheelGeometry } from './vehicles.js';
@@ -43,6 +43,16 @@ function bodyGeometry(low) {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(position, 3)); g.setAttribute('zone', new THREE.Float32BufferAttribute(zone, 1)); g.setIndex(index); g.computeVertexNormals(); return g;
 }
 
+/** The soft shade under something with wheels. */
+export function groundShade(long, wide) {
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(long, wide).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: shadeTexture(), transparent: true, depthWrite: false, opacity: .6, polygonOffset: true, polygonOffsetFactor: -4 })); mesh.position.y = .012; mesh.renderOrder = 1; mesh.name = 'GoCar_shade'; return mesh;
+}
+/** At night, light on the road ahead: starts at x = 0 and runs along +X. */
+export function headlight(long, wide) {
+  const map = canvasTexture(256, 128, (c, w, h) => { const image = c.createImageData(w, h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const d = x / w, a = Math.abs(y / h - .5) * 2, spread = .22 + d * .7; image.data.set([255, 246, 228, 255 * Math.exp(-((a / spread) ** 2) * 2.2) * (1 - d) ** 1.5 * Math.min(1, d * 12)], (y * w + x) * 4); } c.putImageData(image, 0, 0); });
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(long, wide).rotateX(-Math.PI / 2).translate(long / 2, 0, 0), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, color: new THREE.Color(.62, .56, .46), polygonOffset: true, polygonOffsetFactor: -5, map })); mesh.renderOrder = 2; mesh.visible = false; mesh.name = 'GoCar_beam'; return mesh;
+}
+
 export function createGoCar(scene, { low = false, shadowMaterial } = {}) {
   setDetail(low ? .6 : 1);
   const group = new THREE.Group(), body = new THREE.Group(), seat = new THREE.Object3D(); group.name = 'GoCar'; group.userData.street = true; group.add(body); scene.add(group);
@@ -78,9 +88,7 @@ export function createGoCar(scene, { low = false, shadowMaterial } = {}) {
   }
   // Wheels, and the soft shade under the car.
   const tyre = wheelGeometry(MODEL.wheel), rim = std('wheel', { vertexColors: true, roughness: .42, metalness: .45 }), wheels = MODEL.axle.flatMap(x => [-1, 1].map(s => { const turn = new THREE.Group(), spin = new THREE.Mesh(tyre, rim), hold = new THREE.Group(); turn.position.set(x, MODEL.wheel, s * (MODEL.width / 2 - .12)); hold.rotation.y = s < 0 ? Math.PI : 0; spin.castShadow = spin.receiveShadow = true; spin.name = 'GoCar_wheel'; hold.add(spin); turn.add(hold); group.add(turn); return { turn, spin, s, front: x > 0 }; }));
-  const shade = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 2.3).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: canvasTexture(128, 64, (c, w, h) => { c.filter = 'blur(9px)'; c.fillStyle = '#000'; c.fillRect(17, 14, w - 34, h - 28); }), transparent: true, depthWrite: false, opacity: .6, polygonOffset: true, polygonOffsetFactor: -4 })); shade.position.y = .012; shade.renderOrder = 1; shade.name = 'GoCar_shade'; group.add(shade);
-  // At night, light on the road ahead.
-  const beam = new THREE.Mesh(new THREE.PlaneGeometry(10, 5).rotateX(-Math.PI / 2).translate(5, 0, 0), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, color: new THREE.Color(.62, .56, .46), polygonOffset: true, polygonOffsetFactor: -5, map: canvasTexture(256, 128, (c, w, h) => { const image = c.createImageData(w, h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const d = x / w, a = Math.abs(y / h - .5) * 2, wide = .22 + d * .7; image.data.set([255, 246, 228, 255 * Math.exp(-((a / wide) ** 2) * 2.2) * (1 - d) ** 1.5 * Math.min(1, d * 12)], (y * w + x) * 4); } c.putImageData(image, 0, 0); }) })); beam.position.set(half - .05, .02, 0); beam.renderOrder = 2; beam.visible = false; beam.name = 'GoCar_beam'; group.add(beam);
+  group.add(groundShade(4.6, 2.3)); const beam = headlight(10, 5); beam.position.set(half - .05, .02, 0); group.add(beam);
   // The robot sits facing the bonnet; its feet would be this far under the road if it stood there.
   seat.position.set(-.41, -.245, -.36); seat.rotation.y = Math.PI / 2; body.add(seat);
 
