@@ -22,11 +22,15 @@ function next() {
 const joinLine = (group, run) => new Promise((resolve, reject) => { line.push({ away: () => Math.hypot(group.position.x + 2, group.position.z - 4), run: () => run().then(resolve, reject) }); opened ||= queueMicrotask(() => { opened = null; next(); }) || true; });
 
 /** Light that comes round the edge of a cheek or an ear: skin lets some through, warm first. */
-function skinLight(material) {
+function skinLight(material, { top = null, bottom = null } = {}) {
+  // Other clothes for the same body: whatever is not skin takes a new colour and keeps its folds. Everyone shares one program.
+  const dye = color => { const c = new THREE.Color(color || '#000'); return { value: new THREE.Vector4(c.r, c.g, c.b, color ? 1 : 0) }; }, clothes = { personTop: dye(top), personBottom: dye(bottom) };
   material.onBeforeCompile = shader => {
+    Object.assign(shader.uniforms, clothes);
+    shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying float personHeight;').replace('#include <begin_vertex>', '#include <begin_vertex>\n personHeight = position.y;'); // the rest pose, from -1 at the soles to 1 at the crown
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', '#include <common>\nfloat personSkin = 0.;')
-      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n#ifdef USE_ROUGHNESSMAP\n personSkin = texelRoughness.b;\n#endif')
+      .replace('#include <common>', '#include <common>\nfloat personSkin = 0.; varying float personHeight; uniform vec4 personTop, personBottom;')
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n#ifdef USE_ROUGHNESSMAP\n personSkin = texelRoughness.b;\n#endif\n vec4 personDye = mix( personBottom, personTop, smoothstep( .13, .17, personHeight ) ); float personFold = dot( diffuseColor.rgb, vec3( .2126, .7152, .0722 ) );\n diffuseColor.rgb = mix( diffuseColor.rgb, personDye.rgb * ( .42 + 3.2 * personFold ), personDye.a * ( 1. - smoothstep( .15, .5, personSkin ) ) * ( 1. - smoothstep( .64, .7, personHeight ) ) * smoothstep( -.93, -.88, personHeight ) );')
       .replace('#include <lights_physical_pars_fragment>', THREE.ShaderChunk.lights_physical_pars_fragment.replace('reflectedLight.directDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );', `float personTurn = dot( geometryNormal, directLight.direction );
         vec3 personWrap = saturate( ( vec3( personTurn ) + vec3( .34, .14, .07 ) ) / vec3( 1.34, 1.14, 1.07 ) );
         reflectedLight.directDiffuse += mix( irradiance, personWrap * directLight.color, personSkin ) * BRDF_Lambert( material.diffuseColor );`));
@@ -34,15 +38,19 @@ function skinLight(material) {
   material.customProgramCacheKey = () => 'person'; return material;
 }
 
-function surface(who, low, hasHair) {
-  return once(`surface-${who}`, async () => {
+/** `outfit`: this person's own materials over the shared pictures, in other colours if it names any. */
+function surface(who, low, hasHair, outfit) {
+  const pictured = once(`pictures-${who}`, async () => {
     const size = low ? '-low' : '', load = async (name, color) => { const map = await pictures.loadAsync(`${HOME}${who}-${name}.webp`); if (color) map.colorSpace = THREE.SRGBColorSpace; map.flipY = false; map.anisotropy = low ? 2 : 8; return map; };
     const [map, normalMap, roughnessMap, hair] = await Promise.all([load(`color${size}`, true), load(`normal${size}`), load('surface'), hasHair ? load(`hair${size}`, true) : null]);
-    const body = skinLight(new THREE.MeshStandardMaterial({ map, normalMap, roughnessMap, roughness: 1, metalness: 0 })); body.name = `Person_${who}`; body.userData.envScale = 1.45; body.normalScale.set(.9, -.9); // these pictures count green upward, and three reads them against a picture that is not flipped
+    return { map, normalMap, roughnessMap, hair };
+  }), made = async () => {
+    const { map, normalMap, roughnessMap, hair } = await pictured, body = skinLight(new THREE.MeshStandardMaterial({ map, normalMap, roughnessMap, roughness: 1, metalness: 0 }), outfit || {}); body.name = `Person_${who}`; body.userData.envScale = 1.45; body.normalScale.set(.9, -.9); // these pictures count green upward, and three reads them against a picture that is not flipped
     // Hair cards are drawn twice: the solid part cut out, so it sorts and casts a shadow, then the loose ends blended over it.
-    const strand = extra => { const m = new THREE.MeshStandardMaterial({ map: hair, side: THREE.DoubleSide, roughness: .88, metalness: 0, ...extra }); m.name = `Person_${who}_hair`; m.userData.envScale = 1.3; return m; };
+    const strand = extra => { const m = new THREE.MeshStandardMaterial({ map: hair, color: outfit?.hair || '#ffffff', side: THREE.DoubleSide, roughness: .88, metalness: 0, ...extra }); m.name = `Person_${who}_hair`; m.userData.envScale = 1.3; return m; };
     return { body, strands: hair ? strand({ alphaTest: .6 }) : null, ends: hair && !low ? strand({ alphaTest: .02, transparent: true, depthWrite: false }) : null };
-  });
+  };
+  return outfit ? made() : once(`surface-${who}`, made);
 }
 
 // How far the joints of a face travel, in meters, from the clips' own blink and smile.
@@ -76,9 +84,10 @@ const wrap = a => THREE.MathUtils.euclideanModulo(a + Math.PI, Math.PI * 2) - Ma
 /**
  * `who`: one of the twelve in people.json. `habit`: what they do (see HABITS). `roams`: they also walk about, and
  * `act()` changes what they do when they get there. `height` in meters, with shoes and hair.
+ * `outfit`: { top, bottom, hair } colours, for someone whose likeness is also seen elsewhere.
  * The group stands on y = 0 and faces +Z. `ready` resolves once they are dressed; until then nobody is there.
  */
-export function character({ who = 'producer', habit = 'stand', height, low = false, holds = null, room = null, roams = false, seed = made.length } = {}) {
+export function character({ who = 'producer', habit = 'stand', height, low = false, holds = null, room = null, roams = false, outfit = null, seed = made.length } = {}) {
   const group = new THREE.Group(), body = new THREE.Group(); group.name = `Person_${who}`; group.add(body); group.userData.who = who;
   let mixer = null, bones = null, actions = null, current = null, base = [], sex = 'f', info = null, gait = null, stride = null, doing = habit, walked = seed * .37, last = null, clock = seed * 1.7, swap = 6 + seed % 5, wave = 0, waveIn = -1, smile = 0, gaze = 0, gazeUp = 0, turn = 0, nextBlink = 1 + seed % 4, near = false, skip = 0, nod = 0; const loose = [];
   const still = matchMedia?.('(prefers-reduced-motion: reduce)');
@@ -87,7 +96,7 @@ export function character({ who = 'producer', habit = 'stand', height, low = fal
 
   const ready = joinLine(group, async () => {
     const { people, clips } = await about(); info = people[who]; sex = info.sex;
-    const [model, moves, { body: skin, strands, ends }] = await Promise.all([once(`model-${who}`, () => loader.loadAsync(`${HOME}${who}.glb`)), motion(sex), surface(who, low, info.hair)]);
+    const [model, moves, { body: skin, strands, ends }] = await Promise.all([once(`model-${who}`, () => loader.loadAsync(`${HOME}${who}.glb`)), motion(sex), surface(who, low, info.hair, outfit)]);
     const figure = clone(model.scene); figure.traverse(o => { if (!o.isSkinnedMesh) return; const hair = o.material.name === 'hair'; o.material = hair ? strands : skin; o.name = `Person_${who}_${hair ? 'hair' : 'body'}`; o.castShadow = o.receiveShadow = true; o.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, .95, 0), 1.35); });
     if (ends) { const cut = []; figure.traverse(o => { if (o.isSkinnedMesh && o.material === strands) cut.push(o); }); for (const mesh of cut) { const soft = mesh.clone(); soft.material = ends; soft.castShadow = false; soft.renderOrder = 1; soft.userData.skipMirror = true; loose.push(soft); mesh.parent.add(soft); soft.bind(mesh.skeleton, mesh.bindMatrix); } }
     figure.scale.setScalar(height ? height / info.height : 1); body.add(figure);
