@@ -57,6 +57,8 @@ export function createPlayer({ scene, camera, picture, low, reduced, solids }) {
     /** Straight to where the camera belongs, with no glide. */
     snap(yaw, pitch) { from = null; ground = way === 'fly' || way === 'roof' ? at.y : groundAt(at.x, at.z); api.update(0, { yaw, pitch }); },
 
+    /** How far back the camera could stand from a robot at x, z before something came between them. */
+    room(x, z, yaw, side = 0) { const [far, up] = FOLLOW[zoneAt(x, z) === 'sidewalk' ? 'walk' : 'room'], y = groundAt(x, z) + up; for (let d = .5; d <= far; d += .12) if (walled(x + (Math.sin(yaw) + Math.cos(yaw) * side / far) * d, y, z + (Math.cos(yaw) - Math.sin(yaw) * side / far) * d)) return d / far; return 1; },
     /**
      * `face`: which way to stand when nobody is steering. `shoulder`: how far to the side of the robot the camera
      * looks past it, so that it never stands in front of what it is looking at. `lowered`: aims below the robot, which lifts it in the picture.

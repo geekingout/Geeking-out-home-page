@@ -23,8 +23,9 @@ export function createRoutine({ stops, pace = 1, seed = 1, findPath, first = 0 }
   };
   return Object.assign(me, {
     get walking() { return me.path.length > 0; },
-    /** `inWay`: points someone is standing or walking at. `hold`: stay put, because someone is talking to them. */
-    update(dt, { inWay = [], hold = false } = {}) {
+    /** `inWay`: points someone is standing or walking at. `hold`: stay put, because someone is talking to them. `toward`: and turn to face them. */
+    update(dt, { inWay = [], hold = false, toward = null } = {}) {
+      if (hold && toward && !glide) { me.speed *= Math.exp(-dt * 12); if (me.speed < .03) me.speed = 0; if (me.doing !== 'sit') me.heading += wrap(Math.atan2(toward.x - me.x, toward.z - me.z) - me.heading) * (1 - Math.exp(-dt * 5)); return me; }
       slideOn(dt); if (!me.path.length) { me.speed = 0; const face = faceAt(stops[me.stop]); if (face !== null) me.heading += wrap(face - me.heading) * (1 - Math.exp(-dt * 5)); if (!hold && (stay -= dt) <= 0) choose(); return me; }
       if (rising > 0) { rising -= dt; return me; } // up from a chair, or a breath before setting off
       let left = 0, from = me; for (const p of me.path) { left += Math.hypot(p.x - from.x, p.z - from.z); from = p; }

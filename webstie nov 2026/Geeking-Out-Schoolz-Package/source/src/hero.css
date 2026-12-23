@@ -213,3 +213,41 @@
   .world-stage[data-way=fly] .world-lift{left:17px;bottom:82px}
 }
 @media(prefers-reduced-motion:reduce){.world-reticle i,.world-reticle span{transition:none}}
+
+/* The people outside the cafe (talk.js): a line called out over their heads, then a card with their advice. */
+.world-call{max-width:none;display:flex;align-items:center;gap:9px;margin:0;font-family:Manrope,Arial,sans-serif;text-align:left;cursor:pointer}
+.world-call kbd{display:none;padding:4px 7px;border:1px solid #2b211a4d;border-radius:4px;background:#fff;color:#2b211a;font:700 11px/1 Manrope,Arial,sans-serif}
+.world-call[data-close=true]{border-color:#f26a1b;box-shadow:0 0 0 2px #f26a1b,0 8px 24px #140e0a40}
+.world-call[data-close=true]::after{border-color:#f26a1b;border-width:2px}
+.world-call[data-close=true] kbd{display:block}
+.world-talk{position:absolute;z-index:6;width:340px;padding:16px 18px 18px;border:1px solid #2b211a2e;border-radius:18px;background:#fbf6ec;color:#2b211a;box-shadow:0 14px 40px #140e0a59;font-family:Manrope,Arial,sans-serif;animation:world-talk-in .24s cubic-bezier(.2,.9,.3,1)}
+.world-talk[hidden]{display:none}
+.world-talk::before{content:'';position:absolute;left:-8px;top:34px;width:14px;height:14px;background:inherit;border-left:1px solid #2b211a2e;border-bottom:1px solid #2b211a2e;transform:rotate(45deg);opacity:0}
+.world-talk[data-tail=left]::before{opacity:1}
+.world-talk[data-tail=right]::before{left:auto;right:-8px;transform:rotate(225deg);opacity:1}
+.world-talk-head{display:flex;align-items:center;gap:10px}
+.world-talk-step{flex:1;font:600 12px/1.3 'JetBrains Mono',monospace;letter-spacing:.05em;text-transform:uppercase;color:#a83a08}
+.world-talk-close{display:grid;place-content:center;width:44px;height:44px;margin:-12px -12px -8px 0;border:0;border-radius:50%;background:none;color:#2b211a;font:400 26px/1 Manrope,Arial,sans-serif;cursor:pointer}
+.world-talk-close:hover,.world-talk-close:focus-visible{background:#2b211a1a}
+.world-talk h2{margin:2px 0 8px;font:400 23px/1.05 Anton,Arial,sans-serif;letter-spacing:.005em;color:#2b211a;outline:none}
+.world-talk h2 small{margin-left:5px;font:600 13.5px/1 Manrope,Arial,sans-serif;letter-spacing:0;color:#6b5646}
+.world-talk p{margin:0;font:500 15.5px/1.46 Manrope,Arial,sans-serif;color:#392b1e}
+.world-talk-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.world-talk-actions>*{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:0 14px;border-radius:999px;font:700 14px/1 Manrope,Arial,sans-serif;white-space:nowrap;text-decoration:none;cursor:pointer}
+.world-talk-actions>a{flex:1;border:1px solid #f26a1b;background:#f26a1b;color:#2b211a}
+.world-talk-next{border:1px solid #2b211a4d;background:none;color:#2b211a}
+.world-talk-actions>:is(a,button):hover,.world-talk-actions>:is(a,button):focus-visible{border-color:#2b211a;background:#2b211a;color:#fbf6ec}
+.world-talk :is(a,button):focus-visible{outline:3px solid #f26a1b;outline-offset:2px}
+.world-talk kbd{padding:4px 6px;border:1px solid currentColor;border-radius:4px;font:700 10.5px/1 Manrope,Arial,sans-serif;opacity:.72}
+@keyframes world-talk-in{from{opacity:0;transform:translateY(8px)}}
+.world-talk[data-slim=true] kbd{display:none}
+@media(pointer:coarse){.world-talk kbd,.world-call[data-close=true] kbd{display:none}}
+/* Along the foot of a narrow screen it takes the place of the controls, as the tour's card does. */
+.world-talk[data-slim=true]{left:50%;bottom:12px;width:min(560px,calc(100% - 24px));margin-left:calc(min(560px,100% - 24px) / -2);padding:14px 16px 16px}
+.world-talk[data-slim=true]::before{display:none}
+.world-stage[data-talking]:has(.world-talk[data-slim=true]) :is(.world-movement,.world-reset,.world-actions,.world-instructions){display:none!important}
+#world-shell:has(.world-stage[data-talking] .world-talk[data-slim=true]) :is(.game-edge-nav,.game-a11y-link,.go-sound){display:none}
+.world-stage[data-talking] :is(.world-station-cue,.world-station-link,.world-guide-bubble,.world-actions),.world-stage:is([data-suspended=true],[data-failed=true],[data-touring=true]) .world-talk,:root[data-world-panel] .world-talk{display:none!important}
+@media(max-height:480px){.world-stage[data-talking] :is(.world-movement,.world-instructions){display:none!important}.world-talk{width:318px;padding:12px 15px 14px}.world-talk p{font-size:14px;line-height:1.4}.world-talk h2{font-size:20px;margin-bottom:5px}.world-talk-actions{margin-top:10px}}
+@media(max-width:650px){.world-talk p{font-size:14.5px;line-height:1.42}.world-talk h2{font-size:20px;margin-bottom:6px}.world-talk-actions{margin-top:11px;flex-wrap:nowrap}.world-talk-actions>*{padding:0 12px;font-size:13.5px}}
+@media(prefers-reduced-motion:reduce){.world-talk{animation:none}}

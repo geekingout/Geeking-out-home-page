@@ -6,6 +6,7 @@ import { INK, CREAM, PAPER, PANEL, ORANGE, LABEL, MUTED, DISPLAY, TEXT, MONO, dr
 import { character, personOnRay } from './characters.js';
 import { createHelper } from './robot.js';
 import { SERVICES, PRODUCTS, TEAM, QUOTES } from './content.ts';
+import { ADVISERS, adviceFrom } from './advice.js';
 import { STANDING, ROUTINES, ARCADE_NOOK, findPath, personRect, zoneAt } from './navigation.js';
 import { createRoutine } from './routine.js';
 import { createGoCar } from './city/go-car.js';
@@ -391,12 +392,15 @@ export function createWorld(scene) {
   const city=createCity(scene,{low:mobile,shadowMaterial:shadowMat});
   // From another street a shop is behind its own building, with everything in it.
   for(const shop of neighbors)city.hide.add([shop.group,shop.front],{minX:shop===cafe?-31.2:shop===staffy?-17.6:7.2,maxX:shop===cafe?-17.6:shop===staffy?-7.2:17.3,minY:0,maxY:4.9,minZ:-15.4,maxZ:1.6});
-  const people=[...characters,...city.people].filter(person=>person.who),robots=characters.filter(person=>person.role==='robot');
+  // The people outside the cafe. They have a round of their own, and advice for whoever asks (advice.js).
+  const crowd=ADVISERS.filter(one=>one.stops&&(one.phone||!mobile)).map((one,i)=>{const person=character({who:one.who,habit:'sit',roams:true,low:mobile,outfit:one.outfit||{},seed:40+i*3});person.group.userData.street=true;person.group.position.set(one.stops[0].x,0,one.stops[0].z);scene.add(person.group);return [one.id,person,.92+i%4*.05]});
+  const people=[...characters,...city.people,...crowd.map(([,person])=>person)].filter(person=>person.who),robots=characters.filter(person=>person.role==='robot');
   const goCar=createGoCar(scene,{low:mobile}),goBike=createGoBike(scene,{low:mobile});
   // Everyone has somewhere to be. Olivia and Joe keep to their side of the counter; the rest find their own way round the furniture.
-  const by=who=>people.find(person=>person.who===who),movers=[['greeter',greeter,1.05],['olivia',counterGuide,.8],['producer',by('producer'),.85],['planner',by('planner'),1],['coderA',by('coderF'),1],['coderB',by('coderM'),.95],['schoolz',by('schoolz'),1],['staffy',by('staffy'),.95],['caller',by('walkerC'),.8],['shopper',by('walkerB'),1.02],...cafe.movers].filter(([,person])=>person).map(([name,person,pace],i)=>{
+  const by=who=>people.find(person=>person.who===who),movers=[['greeter',greeter,1.05],['olivia',counterGuide,.8],['producer',by('producer'),.85],['planner',by('planner'),1],['coderA',by('coderF'),1],['coderB',by('coderM'),.95],['schoolz',by('schoolz'),1],['staffy',by('staffy'),.95],['caller',by('walkerC'),.8],['shopper',by('walkerB'),1.02],...cafe.movers,...crowd].filter(([,person])=>person).map(([name,person,pace],i)=>{
     const olivia=name==='olivia'||name==='barista',foot=olivia?null:new THREE.Mesh(new THREE.PlaneGeometry(.9,.65).rotateX(-Math.PI/2),shadowMat);if(foot){foot.position.y=.013;foot.userData.street=true;scene.add(foot)}
-    return {name,person,foot,here:null,wait:0,routine:createRoutine({stops:ROUTINES[name],pace,seed:i*5+2,findPath:olivia?(from,to)=>[{x:to.x,z:to.z}]:findPath})};
+    const round=(from,to)=>findPath(from,to,movers?.filter(other=>other.person!==person&&!other.routine.walking&&Math.hypot(other.routine.x-from.x,other.routine.z-from.z)<16).map(other=>personRect(other.routine,.28)));
+    return {name,person,foot,here:null,wait:0,advice:adviceFrom(name),talking:false,routine:createRoutine({stops:ROUTINES[name],pace,seed:i*5+2,findPath:olivia?(from,to)=>[{x:to.x,z:to.z}]:round})};
   });
   function rounds(dt,paused,visitor,moved){
     for(const mover of movers){
@@ -404,10 +408,10 @@ export function createWorld(scene) {
       if(!paused&&dt){
         const inWay=movers.filter(other=>other!==mover&&Math.abs(other.routine.x-routine.x)<2&&Math.abs(other.routine.z-routine.z)<2).map(other=>other.routine);if(away<2.5)inWay.push(visitor);
         // Someone who is being greeted, or spoken to at a robot's distance, stays to hear it out for a while.
-        mover.wait=away<2.1&&!routine.walking?mover.wait+dt:Math.max(0,mover.wait-dt*.5);routine.update(dt,{inWay,hold:Boolean(person.waving||person.robot?.waving)||(mover.wait>0&&mover.wait<14&&away<2.1)});
+        mover.wait=away<2.1&&!routine.walking?mover.wait+dt:Math.max(0,mover.wait-dt*.5);routine.update(dt,{inWay,toward:mover.talking?visitor:null,hold:mover.talking||Boolean(person.waving||person.robot?.waving)||(mover.wait>0&&mover.wait<14&&away<2.1)});
       }
-      const place=person.group.position;place.x=routine.x;place.z=routine.z;if(foot)foot.position.set(routine.x,.013,routine.z);
-      if(person.role==='robot')person.facing=routine.heading;else{person.group.rotation.y=routine.heading;if(!routine.walking)person.act(routine.doing)}
+      const place=person.group.position;place.x=routine.x;place.z=routine.z;if(foot){foot.position.set(routine.x,.013,routine.z);foot.visible=person.group.visible}
+      if(person.role==='robot')person.facing=routine.heading;else{person.group.rotation.y=routine.heading;person.act(mover.talking&&routine.doing!=='sit'?'talk':routine.walking?'stand':routine.doing)}
       const area=zoneAt(place.x,place.z),room=area==='sidewalk'?null:area==='studio'?'store':area;if(mover.here!==room){mover.here=room;if(person.who){person.room=room;moved?.(person)}}
       person.pace=paused?0:routine.speed;
     }
@@ -432,6 +436,7 @@ export function createWorld(scene) {
     update(time,paused,visitor,camera,inWay){
       const dt=clock===null?0:Math.min(.1,Math.max(0,time-clock));clock=time;rounds(dt,paused,visitor,this.onRoom);
       characters.forEach(person=>person.update(time,paused,person.pace||0,visitor));
+      const seen=visitor||camera?.position;for(const [,person] of crowd){const at=person.group.position;person.group.visible=!seen||(Math.hypot(at.x-seen.x,at.z-seen.z)<58&&!city.hide.spot(at.x,at.z,.7,2));if(person.group.visible)person.update(time,paused,person.pace||0,visitor)}
       live.update(time,paused,visitor||camera?.position);
       for(const shop of neighbors)shop.update(time,paused);city.update(time,paused,camera,visitor,inWay);
     },

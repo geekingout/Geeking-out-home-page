@@ -165,7 +165,7 @@ export function createCafe(scene, { live, low = false, work } = {}) {
     group, front, ready, characters: [joe, ...guests.map(([, person]) => person)], movers: [['barista', joe, .75], ...guests],
     room,
     stations: [
-      { id: 'cafe', label: 'Talk it over with us', href: '/contact/', outside: true, anchor: V((doorX0 + doorX1) / 2, 2.5, .35), position: V((doorX0 + doorX1) / 2, 0, 1.6), radius: 3.2 },
+      { id: 'cafe', label: 'Talk it over with us', href: '/contact/', outside: true, anchor: V((doorX0 + doorX1) / 2, 2.5, .35), position: V((doorX0 + doorX1) / 2, 0, 1.2), radius: 2.3 },
       { id: 'cafe-counter', label: 'Talk it over with us', href: '/contact/', zone: 'cafe', anchor: V(-21.9, 1.62, frontZ), position: V(-21.9, 0, frontZ + 1.2), radius: 2.5 },
       { id: 'cafe-screen', label: 'See what we make', href: '/products/', zone: 'cafe', anchor: V(x0 + 2.1, 1.85, back + .2), position: V(low1.x + .5, 0, low1.z + 1.0), radius: 2.4 },
     ],

@@ -1,3 +1,4 @@
+import { ROUNDS } from './advice.js';
 import { GO_CAFE, OPEN, PARK, SCHOOLZ, STAFFY, cityObstacles } from './city/plan.js';
 
 export const PLAYER_RADIUS = 0.26;
@@ -46,10 +47,12 @@ export const ROUTINES = {
   // Joe has the machine at one end, the till in the middle and the slow coffee behind him.
   barista: [{ x: -21.5, z: -8.72, face: 0, stay: [8, 14] }, { x: -23.35, z: -8.66, face: 0, stay: [7, 12] }, { x: -23.8, z: -8.95, face: Math.PI, stay: [5, 8] }, { x: -20.4, z: -8.95, face: Math.PI, stay: [4, 7] }, { x: -19.3, z: -8.66, face: 0, stay: [4, 8] }],
   // One sits by the window, fetches a coffee and stretches their legs outside; the other works at the back.
-  regular: [{ x: WINDOW.x + .72, z: WINDOW.z, face: -Math.PI / 2, doing: 'sit', stay: [18, 34], beside: { x: WINDOW.x + 1.36, z: WINDOW.z - .1 } }, { x: -21.75, z: -6.25, look: { x: -21.5, z: -8.7 }, stay: [7, 12] }, { x: -19.1, z: -3.6, look: { x: -18, z: -3.6 }, stay: [4, 7] }, { x: -26.2, z: 3.7, face: .3, stay: [5, 9] }],
-  guest: [{ x: BACK.x + .72, z: BACK.z, face: -Math.PI / 2, doing: 'sit', stay: [26, 44], beside: { x: BACK.x + 1.44, z: BACK.z - .1 } }, { x: -20.45, z: -6.3, look: { x: -20.4, z: -8.7 }, stay: [6, 10] }, { x: -26.4, z: -6.9, look: { x: -27.5, z: -10 }, stay: [5, 9] }],
+  regular: [{ x: WINDOW.x + .72, z: WINDOW.z, face: -Math.PI / 2, doing: 'sit', stay: [18, 34], beside: { x: WINDOW.x + 1.36, z: WINDOW.z - .1 } }, { x: -21.75, z: -6.25, look: { x: -21.5, z: -8.7 }, stay: [7, 12] }, { x: -19.1, z: -3.6, look: { x: -18, z: -3.6 }, stay: [4, 7] }, { x: -30.6, z: 1, face: .3, doing: 'host', stay: [12, 20] }],
+  guest: [{ x: BACK.x + .72, z: BACK.z, face: -Math.PI / 2, doing: 'sit', stay: [26, 44], beside: { x: BACK.x + 1.44, z: BACK.z - .1 } }, { x: -20.45, z: -6.3, look: { x: -20.4, z: -8.7 }, stay: [6, 10] }, { x: -26.4, z: -6.9, look: { x: -27.5, z: -10 }, stay: [5, 9] }, { x: -23.2, z: .95, look: { x: -21, z: 1.6 }, doing: 'host', stay: [12, 20] }],
   // Out shopping: a look in each window, then in through each door.
   shopper: [{ x: -9.4, z: 2.4, look: { x: -11, z: 0 }, stay: [3, 6] }, { x: -13.4, z: -4.9, look: { x: -14.9, z: -3.5 }, stay: [6, 10] }, { x: -23.1, z: -6.2, look: { x: -23.3, z: -8.7 }, stay: [7, 11] }, { x: -4.4, z: 1.2, look: { x: -4.4, z: 0 }, stay: [4, 7] }, { x: -3.4, z: -6.1, look: { x: -5.4, z: -6.1 }, stay: [6, 10] }, { x: 14.9, z: 1.2, look: { x: 14.9, z: 0 }, stay: [4, 7] }, { x: 11.5, z: -5.2, look: { x: 9.7, z: -3.6 }, stay: [6, 10] }, { x: 19.2, z: 3.4, face: .8, stay: [3, 6] }],
+  // The people outside the cafe, who have advice for whoever asks (advice.js).
+  ...ROUNDS,
 };
 /** There and back along a line, with a half circle at each end; two centers in one place make it a circle. */
 const loop = (x0, x1, z, radius) => distance => {
@@ -60,7 +63,7 @@ const loop = (x0, x1, z, radius) => distance => {
   const a = Math.PI / 2 + d / radius; return { x: x0 + Math.cos(a) * radius, z: z + radius + Math.sin(a) * radius, heading: Math.atan2(-Math.sin(a), Math.cos(a)) };
 };
 /** The ways of the passers-by, clear of whatever stands on the sidewalk. */
-export const STROLLS = { north: loop(-27, 27, 3.62, .33), south: loop(-27, 20, 20.55, .4), northEast: loop(51, 97, 3.5, .38), north85: loop(-27, 27, 62.9, .45), south85: loop(-26, 26, 80.3, .4), fountain: loop(PARK.cx, PARK.cx, PARK.cz - 5.4, 5.4) };
+export const STROLLS = { north: loop(-14.4, 27, 3.62, .33), south: loop(-27, 20, 20.55, .4), northEast: loop(51, 97, 3.5, .38), north85: loop(-27, 27, 62.9, .45), south85: loop(-26, 26, 80.3, .4), fountain: loop(PARK.cx, PARK.cx, PARK.cz - 5.4, 5.4) };
 /** Where people and robots start the day. They all move, so they are kept clear of by `personRect`, not by the map. */
 export const STANDING = {
   greeter: { x: -.75, z: -.85 }, producer: { x: 4.8, z: -14.2 }, planner: { x: 4.75, z: -18.9 }, coderA: { x: -5, z: -17.2 }, coderB: { x: 2, z: -17.2 }, caller: { x: 6.75, z: 1.05 },
@@ -183,30 +186,34 @@ const walkable = (x, z) => {
 // slows and swings at each corner, which reads as stutter. String-pulling keeps
 // only the corners that matter: from each kept point, jump to the farthest later
 // waypoint reachable in a straight line at walking clearance (checked every 5 cm).
-function clearLine(a, b, radius = .3) {
+function clearLine(a, b, avoid = NONE, radius = .3) {
   const steps = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.z - a.z) / .05));
-  for (let i = 1; i <= steps; i++) if (!canStand(a.x + (b.x - a.x) * i / steps, a.z + (b.z - a.z) * i / steps, radius)) return false;
+  for (let i = 1; i <= steps; i++) { const x = a.x + (b.x - a.x) * i / steps, z = a.z + (b.z - a.z) * i / steps; if (!canStand(x, z, radius) || taken(avoid, x, z)) return false; }
   return true;
 }
-export function smoothPath(start, path) {
+/** Is this spot in someone's way? `avoid` holds the rectangles of people standing about. */
+const taken = (avoid, x, z, room = PLAYER_RADIUS + .04) => avoid.some(o => x > o.minX - room && x < o.maxX + room && z > o.minZ - room && z < o.maxZ + room);
+export function smoothPath(start, path, avoid = NONE) {
   const out = [];
   let from = start, i = 0;
   while (i < path.length) {
     let j = path.length - 1;
-    while (j > i && !clearLine(from, path[j])) j--;
+    while (j > i && !clearLine(from, path[j], avoid)) j--;
     out.push(path[j]); from = path[j]; i = j + 1;
   }
   return out;
 }
 
 const directions = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
-export function findPath(start, goal) {
+/** `avoid`: people to walk round, besides everything on the map. */
+export function findPath(start, goal, avoid = NONE) {
   if (!canStand(goal.x, goal.z, .34)) return [];
-  const first = cell(start);
+  if (avoid.length) avoid = avoid.filter(o => !taken([o], start.x, start.z) && !taken([o], goal.x, goal.z));
+  const first = cell(start), free = (x, z) => { if (!walkable(x, z)) return false; if (!avoid.length) return true; const p = point(x, z); return !taken(avoid, p.x, p.z); };
   let last = cell(goal);
-  if (!walkable(last.x, last.z)) {
+  if (!free(last.x, last.z)) {
     const candidates = [];
-    for (let x = -2; x <= 2; x++) for (let z = -2; z <= 2; z++) if (walkable(last.x + x, last.z + z)) candidates.push({ x: last.x + x, z: last.z + z, distance: Math.hypot(x, z) });
+    for (let x = -2; x <= 2; x++) for (let z = -2; z <= 2; z++) if (free(last.x + x, last.z + z)) candidates.push({ x: last.x + x, z: last.z + z, distance: Math.hypot(x, z) });
     candidates.sort((a, b) => a.distance - b.distance);
     if (!candidates.length) return [];
     last = candidates[0];
@@ -227,14 +234,14 @@ export function findPath(start, goal) {
       const path = [];
       for (let cursor = id; cursor !== startId; cursor = parents.get(cursor)) path.unshift(point(cursor % COLUMNS, Math.floor(cursor / COLUMNS)));
       path.push({ x: goal.x, z: goal.z });
-      return smoothPath(start, path);
+      return smoothPath(start, path, avoid);
     }
     closed.add(id);
     const cx = id % COLUMNS, cz = Math.floor(id / COLUMNS), g0 = scores.get(id);
     for (const [dx, dz] of directions) {
       const x = cx + dx, z = cz + dz, next = z * COLUMNS + x;
-      if (!walkable(x, z) || closed.has(next)) continue;
-      if (dx && dz && (!walkable(cx + dx, cz) || !walkable(cx, cz + dz))) continue;
+      if (!free(x, z) || closed.has(next)) continue;
+      if (dx && dz && (!free(cx + dx, cz) || !free(cx, cz + dz))) continue;
       const g = g0 + (dx && dz ? Math.SQRT2 : 1);
       if (g >= (scores.get(next) ?? Infinity)) continue;
       parents.set(next, id); scores.set(next, g);

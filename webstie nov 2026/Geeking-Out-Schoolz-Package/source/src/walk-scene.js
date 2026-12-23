@@ -4,6 +4,7 @@ import { preloadCharacters } from './characters.js';
 import { preloadRealMaterials, applyRealMaterials } from './real-materials.js';
 import { canStand, slideMove, findPath, zoneAt, ARCADE_NOOK } from './navigation.js';
 import { GO_BIKE, GO_CAR, newCar, driveStep, parkNear, besideCar, carRect } from './drive.js';
+import { createTalk } from './talk.js';
 import { flyStep, roofStep, takeOff } from './flight.js';
 import { PAD } from './city/buildings.js';
 import { installLook } from './city/look.js';
@@ -107,7 +108,7 @@ let started=false,lowered=0,aside=0,wide=1,measured=0; // started: the visitor h
     const stationNav=stage.querySelector('.world-station-links');
     const stationCue=stage.querySelector('.world-station-cue');
     const stationCueLabel=stationCue?.querySelector('span');
-    let cueKey=null,cueHidden=true,nearestDistance=Infinity;
+    let cueKey=null,cueHidden=true,nearestDistance=Infinity,talk=null,asked=null,frameTime=0; // asked: whoever E would talk to
     const guideGroup=world.greeter?.group;
     const stationDefinitions=[...(world.stationLinks||[])];
     if(guideGroup)stationDefinitions.push({id:'concierge',label:'Ask Olivia',href:'/concierge/',anchor:guideGroup.position.clone().add(new THREE.Vector3(0,1.72,0)),position:guideGroup.position.clone(),radius:2.6,outside:true});
@@ -180,9 +181,9 @@ let started=false,lowered=0,aside=0,wide=1,measured=0; // started: the visitor h
         // at the floor) left a stale "View products" pinned to the screen.
         if(show&&distance<closestDistance){closest=station;closestDistance=distance;}
       }
-      nearestStation=closest;nearestDistance=closestDistance;updateCarTag(walking);
+      nearestStation=closest;nearestDistance=closestDistance;talk?.update(frameTime,zone);const spoken=talk?.near;asked=spoken&&(!closest||spoken.away<closestDistance)?spoken.mover:null;updateCarTag(walking);
       if(stationCue){
-        const hidden=!closest||nearCar;
+        const hidden=!closest||nearCar||asked;
         if(cueHidden!==hidden){stationCue.hidden=hidden;cueHidden=hidden;}
         const nextKey=closest?`${closest.id}|${closest.label}|${closest.href}`:null;
         if(cueKey!==nextKey){
@@ -205,7 +206,7 @@ let started=false,lowered=0,aside=0,wide=1,measured=0; // started: the visitor h
     const carTag=document.createElement('button');carTag.type='button';carTag.className='world-station-link world-car-tag';carTag.innerHTML='<span></span><kbd>E</kbd>';carTag.hidden=true;stationNav?.append(carTag);
     let nearCar=null,carTagShown=null;const carAt=new THREE.Vector3(),fromMe=({it})=>Math.hypot(me.x-it.x,me.z-it.z);
     function updateCarTag(walking){
-      const one=fromMe(garage[0])<=fromMe(garage[1])?garage[0]:garage[1],away=fromMe(one);nearCar=walking&&placeOf()==='sidewalk'&&away<3.3&&!nearestStation?one:null;
+      const one=fromMe(garage[0])<=fromMe(garage[1])?garage[0]:garage[1],away=fromMe(one);nearCar=walking&&placeOf()==='sidewalk'&&away<3.3&&!nearestStation&&!asked&&!talk?.busy?one:null;
       if(!found&&one.it===bike&&walking&&away<6.5&&started&&Math.abs(me.z-bike.z)<4){found=true;garage[1].say='You found it! Ride the GO bike';try{localStorage.setItem(FOUND,'1')}catch{}stage.dataset.found='bike';sfx('chime',{pitch:1.35});player.hello();goBy('walk')}
       carAt.set(one.it.x,one.height,one.it.z).project(camera);
       const show=started&&walking&&away<7&&(one.it===car||found)&&carAt.z<1&&Math.abs(carAt.x)<.86&&carAt.y>-.7&&carAt.y<.84?one.say:null;if(carTagShown!==show){carTag.hidden=!show;if(show)carTag.firstChild.textContent=show;carTagShown=show}if(!show)return;
@@ -279,7 +280,7 @@ let started=false,lowered=0,aside=0,wide=1,measured=0; // started: the visitor h
       const bounds=canvas.getBoundingClientRect();scenePointer.set((clientX-bounds.left)/bounds.width*2-1,-(clientY-bounds.top)/bounds.height*2+1);camera.updateMatrixWorld();sceneRay.setFromCamera(scenePointer,camera);
       return world.personOn?.(sceneRay.ray,me)||null;
     };
-    const greetAt=(clientX,clientY)=>{const person=personAt(clientX,clientY);if(!person)return false;sayHello();return true};
+    const greetAt=(clientX,clientY)=>{const person=personAt(clientX,clientY);if(!person)return false;const one=talk.of(person);if(one)talk.start(one);else sayHello();return true};
     const carUnder=(clientX,clientY)=>{const bounds=canvas.getBoundingClientRect();scenePointer.set((clientX-bounds.left)/bounds.width*2-1,-(clientY-bounds.top)/bounds.height*2+1);camera.updateMatrixWorld();sceneRay.setFromCamera(scenePointer,camera);return garage.find(one=>{const {it}=one,long=it.spec.length*.75;return fromMe(one)<16&&(it===car||found)&&sceneRay.ray.intersectsBox(carBox.setFromCenterAndSize(carAt.set(it.x,.6,it.z),carSize.set(long,1.5,long)))})},carBox=new THREE.Box3(),carSize=new THREE.Vector3();
     const openTargetAt=(clientX,clientY)=>{
       if(player.way!=='walk')return;
@@ -307,15 +308,15 @@ let started=false,lowered=0,aside=0,wide=1,measured=0; // started: the visitor h
     const floorPlane=new THREE.Plane(new THREE.Vector3(0,1,0),0),floorHit=new THREE.Vector3();
     function cancelAuto(){if(!auto.path.length&&!auto.look)return;auto.path=[];auto.look=null;auto.done=null;marker.visible=false;needsFrame=true}
     function walkTo(goal,{look=null,done=null,tour=false,showMarker=true}={}){
-      const path=findPath({x:me.x,z:me.z},goal);
+      const path=findPath({x:me.x,z:me.z},goal,world.crowd);
       if(!path.length)return false;
       explore();started=true;
       if(reduced.matches){
         const end=path[path.length-1];me.x=end.x;me.z=end.z;auto.path=[];auto.look=null;
-        if(look){const dx=look.x-end.x,dz=look.z-end.z;yaw=targetYaw=Math.atan2(-dx,-dz);pitch=targetPitch=THREE.MathUtils.clamp(Math.atan2(look.y-EYES,Math.hypot(dx,dz)),-.5,.4);facing=yaw}
+        if(look){const to=lookAngles(look);yaw=targetYaw=to.yaw;pitch=targetPitch=to.pitch;facing=to.face}
         needsFrame=true;done?.();return true;
       }
-      Object.assign(auto,{path,look,done,stuck:0,tour});
+      Object.assign(auto,{path,look,done,stuck:0,tour,tries:0});
       const end=path[path.length-1];marker.position.x=end.x;marker.position.z=end.z;marker.visible=showMarker;needsFrame=true;
       return true;
     }
@@ -332,7 +333,8 @@ let started=false,lowered=0,aside=0,wide=1,measured=0; // started: the visitor h
     // Eased steering: the turn slows as it closes on its heading (an exponential
     // approach, never faster than maxRate), so the camera settles instead of snapping.
     const ease=(err,dt,rate,maxRate)=>Math.sign(err)*Math.min(Math.abs(err),Math.max(.2*dt,Math.min(maxRate*dt,Math.abs(err)*(1-Math.exp(-rate*dt)))));
-    const lookAngles=look=>{const dx=look.x-me.x,dz=look.z-me.z;return {yaw:Math.atan2(-dx,-dz),pitch:THREE.MathUtils.clamp(Math.atan2(look.y-EYES,Math.hypot(dx,dz)),-.5,.4)}};
+    // `look.turn`: from behind, the camera swings this far round, so the robot is not in front of whoever it talks to.
+    const lookAngles=look=>{const dx=look.x-me.x,dz=look.z-me.z,face=Math.atan2(-dx,-dz);return {face,yaw:face+(chasing()&&look.turn||0),pitch:THREE.MathUtils.clamp(Math.atan2(look.y-EYES,Math.hypot(dx,dz)),-.5,.4)}};
     function followAuto(dt){
       if(auto.path.length){
         const next=auto.path[0],dx=next.x-me.x,dz=next.z-me.z,dist=Math.hypot(dx,dz);
@@ -345,18 +347,18 @@ let started=false,lowered=0,aside=0,wide=1,measured=0; // started: the visitor h
         // the walk, so arriving and looking are one motion rather than walk, stop, turn.
         const approach=auto.look&&auto.path.length===1&&remaining<1.6;
         const face=approach?lookAngles(auto.look):{yaw:yaw+moveErr,pitch:.03};
-        yaw=targetYaw=yaw+ease(angleDelta(face.yaw,yaw),dt,approach?3.4:chasing()?2.2:7,chasing()?2:4.2);if(approach)facing=face.yaw;
+        yaw=targetYaw=yaw+ease(angleDelta(face.yaw,yaw),dt,approach?3.4:chasing()?2.2:7,chasing()?2:4.2);if(approach)facing=face.face;
         pitch=targetPitch=pitch+ease(face.pitch-(chasing()?.05:0)-pitch,dt,4,1.2);
         if(chasing()||approach||Math.abs(moveErr)<1.1){
           const speed=WALK_SPEED*(auto.tour?1.35:1.15)*Math.min(1,remaining/1.2+.25),k=Math.min(dist,speed*dt)/dist;
           const moved=slideMove(me,dx*k,dz*k,[...world.city.traffic,...world.crowd]);
-          if(Math.hypot(moved.x-me.x,moved.z-me.z)<1e-4){auto.stuck+=dt;if(auto.stuck>.7)cancelAuto()}else auto.stuck=0;
+          if(Math.hypot(moved.x-me.x,moved.z-me.z)<1e-4){auto.stuck+=dt;if(auto.stuck>.45){const end=auto.path[auto.path.length-1],way=(auto.tries=(auto.tries||0)+1)<6?findPath({x:me.x,z:me.z},end,[...world.city.traffic,...world.crowd]):[];if(way.length){auto.path=way;auto.stuck=0}else if(auto.look&&Math.hypot(end.x-me.x,end.z-me.z)<1.6)auto.path=[];else cancelAuto()}}else auto.stuck=0;
           me.x=moved.x;me.z=moved.z;
         }
         return;
       }
       if(auto.look){
-        const face=lookAngles(auto.look);facing=face.yaw;const err=angleDelta(face.yaw,yaw),pitchErr=face.pitch-pitch;
+        const face=lookAngles(auto.look);facing=face.face;const err=angleDelta(face.yaw,yaw),pitchErr=face.pitch-pitch;
         yaw=targetYaw=yaw+ease(err,dt,5,3);pitch=targetPitch=pitch+ease(pitchErr,dt,5,1.2);
         if(Math.abs(err)<.02&&Math.abs(pitchErr)<.02){auto.look=null;const done=auto.done;auto.done=null;done?.()}
       }
@@ -438,7 +440,7 @@ let started=false,lowered=0,aside=0,wide=1,measured=0; // started: the visitor h
     function setPlaying(value){if(playing===value)return;playing=value;keys.clear();heldCodes.clear();input.down=false;input.dragged=false;stage.dataset.playing=String(value);if(value)sfx('blip');needsFrame=true}
     on(document,'pointerlockchange',()=>setPlaying(document.pointerLockElement===canvas));
     if(playStart)on(playStart,'click',startPlaying);on(document,'world-play-start',()=>{started=true;if(canPlay)startPlaying();else{explore();focus()}});
-    function useWhatIsAhead(){if(player.way!=='walk')return;const target=aim?.target||nearestStation;if(target)return openTarget(target);if(aim?.person)sayHello();else player.press()}
+    function useWhatIsAhead(){if(player.way!=='walk')return;const target=aim?.target||(aim?.person?null:nearestStation);if(target)return openTarget(target);const one=aim?.person&&talk.of(aim.person);if(one&&talk.active)talk.onward();else if(one)talk.start(one);else if(aim?.person)sayHello();else player.press()}
     function sayHello(){explore();started=true;if(player.hello()){let near=null,best=6.5;for(const person of world.people){const away=Math.hypot(person.group.position.x-me.x,person.group.position.z-me.z);if(person.bones&&away<best){best=away;near=person.group.position}}if(near&&player.way==='walk')facing=Math.atan2(me.x-near.x,me.z-near.z);world.hello?.(me);sfx('chime',{pitch:1.35});needsFrame=true}}
     function toggleOutside(on){started=true;player.outside(on);const eyes=player.mode==='eyes';stage.dataset.eyes=String(eyes);if(viewButton){viewButton.setAttribute('aria-pressed',String(eyes));viewButton.querySelector('.world-view-label').textContent=eyes?'See your robot':'Robot’s eyes'}needsFrame=true}
     if(viewButton)on(viewButton,'click',()=>{explore();toggleOutside();focus()});
@@ -490,9 +492,14 @@ let started=false,lowered=0,aside=0,wide=1,measured=0; // started: the visitor h
     function takeAim(time){
       if(!playing){if(aimKey){aimKey='';aim=null;delete reticle.dataset.on}return}
       if(time-aimAt<90)return;aimAt=time;const box=canvas.getBoundingClientRect(),x=box.left+box.width/2,y=box.top+box.height/2,target=targetAt(x,y),person=target?null:personAt(x,y);
-      aim=target||person?{target,person}:null;const label=target?target.label||nearestStation?.label||'Open':person?'Say hello':'';if(label===aimKey)return;aimKey=label;if(label){reticle.dataset.on='true';reticleLabel.textContent=label}else delete reticle.dataset.on;
+      aim=target||person?{target,person}:null;const label=target?target.label||nearestStation?.label||'Open':person?talk.active?'':talk.of(person)?`Ask ${talk.of(person).advice.name}`:'Say hello':'';if(label===aimKey)return;aimKey=label;if(label){reticle.dataset.on='true';reticleLabel.textContent=label}else delete reticle.dataset.on;
     }
     if(new URLSearchParams(location.search).get('tour')==='1')setTimeout(startTour,600);
+    talk=createTalk({stage,nav:stationNav,on,movers:world.movers,camera,me,auto,box,onRobot,labelTop,metre,sfx,focus,walkTo,player,
+      free:()=>started&&player.way==='walk'&&!tour.active&&!suspended()&&!focusAnim,pointed:stopPlaying,leave(){explore();started=true},
+      turnTo(look){facing=lookAngles(look).face;if(playing)return;if(reduced.matches){const face=lookAngles(look);yaw=targetYaw=face.yaw;pitch=targetPitch=face.pitch-.05}else Object.assign(auto,{path:[],look,done:null,tour:false});needsFrame=true}});
+    // Escape ends a conversation before it does anything else.
+    on(window,'keydown',event=>{if(event.key!=='Escape'||!talk.active||suspended())return;event.preventDefault();event.stopImmediatePropagation();talk.stop();focus()},true);
     // The welcome card asks for the tour before the first frame may have drawn; it starts once there is a picture.
     let tourQueued=false;
     on(document,'world-tour-start',()=>{if(stage.dataset.rendered==='true')startTour();else tourQueued=true});
@@ -535,6 +542,8 @@ let started=false,lowered=0,aside=0,wide=1,measured=0; // started: the visitor h
       if(letter==='c'&&way==='fly'){event.preventDefault();landing=false;lift.add('down');return}
       if(letter==='h'&&way==='drive'&&!event.repeat){event.preventDefault();sfx('honk');return}
       if((event.key==='Enter'||letter==='e')&&way!=='walk'){if(event.repeat||way==='roof')return;event.preventDefault();RIDES[way==='drive'?'out':'land']();return}
+      if(talk.active&&(event.key==='Enter'||letter==='e')){event.preventDefault();if(!event.repeat){if(letter==='e')talk.onward();else talk.contact()}return}
+      if((event.key==='Enter'||letter==='e')&&asked&&!event.repeat){event.preventDefault();talk.start(asked);return}
       if((event.key==='Enter'||letter==='e')&&nearCar&&!event.repeat){event.preventDefault();goDrive(nearCar.it);return}
       if((event.key==='Enter'||letter==='e')&&nearestStation){event.preventDefault();openTarget(nearestStation);return}
       if(letter==='f'&&!event.repeat){event.preventDefault();sayHello();return}
@@ -579,7 +588,7 @@ let started=false,lowered=0,aside=0,wide=1,measured=0; // started: the visitor h
       const moving=!paused&&Boolean(player.moving||playing||auto.path.length||auto.look||focusAnim||keys.size||moves.size||stick.id!==null||(input.down&&input.dragged));
       if(mobile.matches&&!needsFrame&&!moving&&time-lastDraw<32)return;
       adaptQuality(time,!paused&&lastTime>0&&(moving||!mobile.matches));
-      const dt=paused?0:lastTime?Math.min((time-lastTime)/1000,.1):1/60;lastTime=paused?0:time;lastDraw=time;
+      const dt=paused?0:lastTime?Math.min((time-lastTime)/1000,.1):1/60;lastTime=paused?0:time;lastDraw=time;frameTime=dt;
       const axes=paused?{forward:0,turn:0,side:0}:readWalkAxes(keys,moves,stick),busy=Boolean(axes.forward||axes.turn||axes.side);
       const beforeX=me.x,beforeZ=me.z;let climbing=0;
       if(player.way==='drive'){if(!paused)driveOn(axes,dt,time)}
@@ -602,10 +611,10 @@ let started=false,lowered=0,aside=0,wide=1,measured=0; // started: the visitor h
       pitch=targetPitch;
       const walked=Math.hypot(me.x-beforeX,me.z-beforeZ),onFeet=player.way==='walk'||player.way==='roof',hurried=dt>0&&walked/dt>3.6;if(started&&lowered)lowered=0;
       // The camera looks past the robot's shoulder at whatever it has stopped in front of, and at the mouse's mark.
-      const looking=onFeet&&chasing()&&(auto.look||tour.active||playing||nearestStation&&!busy),shoulder=looking?(camera.aspect<.8?.7:.85):started?0:aside;
+      const looking=onFeet&&chasing()&&(auto.look||tour.active||playing||nearestStation&&!busy||talk.busy),shoulder=looking?(camera.aspect<.8?.7:.85)*(talk.busy?talk.side:1):started?0:aside;
       // A short phone screen has the joystick and buttons over its lower half: the robot walks a little higher up.
       const higher=started&&stage.clientWidth<650&&stage.clientHeight<760?.42:stage.clientHeight<480?.2:0;
-      player.update(dt,{yaw,pitch,running:hurried,paused,face:facing,shoulder,lowered:lowered||higher,seat:onBike?world.goBike.seat:world.goCar.seat,steer:ride.steer/ride.spec.lock,lift:climbing/6});
+      player.update(dt,{yaw,pitch,running:hurried,paused,face:facing,shoulder,lowered:lowered||higher+talk.lift,seat:onBike?world.goBike.seat:world.goCar.seat,steer:ride.steer/ride.spec.lock,lift:climbing/6});
       if(started&&wide!==1)wide=Math.abs(wide-1)<.002?1:1+(wide-1)*Math.exp(-dt*2.2);const lens=baseFov*zoom*player.lens*wide;if(Math.abs(camera.fov-lens)>.001){camera.fov=lens;camera.updateProjectionMatrix()}
       if(marker.visible)marker.scale.setScalar(1+Math.sin(time*.006)*.08);
       if(onFeet)stride+=walked;hum(paused?0:player.way==='drive'?.25+Math.abs(ride.v)/ride.spec.top*.75:player.way==='fly'?.55+Math.max(0,climbing)*.07:0);if(stride>(hurried?.95:.64)){stride=0;sfx('step')}
@@ -620,7 +629,7 @@ let started=false,lowered=0,aside=0,wide=1,measured=0; // started: the visitor h
     }
     // Development only (Vite drops it from the build): photograph a pose, read the cost of a frame.
     if(import.meta.env.DEV)window.__studio={THREE,scene,camera,renderer,world,picture,
-      player,car,bike,body,goBy,goDrive,goFly,getIn,getOut,auto,meet(){onFoot();toEntrance();needsFrame=true},play:setPlaying,look(nextYaw,nextPitch=pitch){yaw=targetYaw=nextYaw;pitch=targetPitch=nextPitch;lookedAt=performance.now();needsFrame=true},go(x,z,nextYaw,nextPitch=-.08){onFoot();explore();started=true;facing=nextYaw;me.set(x,0,z);yaw=targetYaw=nextYaw;pitch=targetPitch=nextPitch;player.snap(yaw,pitch);needsFrame=true},
+      player,car,bike,body,talk,goBy,goDrive,goFly,getIn,getOut,auto,meet(){onFoot();toEntrance();needsFrame=true},play:setPlaying,look(nextYaw,nextPitch=pitch){yaw=targetYaw=nextYaw;pitch=targetPitch=nextPitch;lookedAt=performance.now();needsFrame=true},go(x,z,nextYaw,nextPitch=-.08){onFoot();explore();started=true;facing=nextYaw;me.set(x,0,z);yaw=targetYaw=nextYaw;pitch=targetPitch=nextPitch;player.snap(yaw,pitch);needsFrame=true},
       pose(x,z,nextYaw,nextPitch=0,y=EYES,bare=false){me.set(x,0,z);player.settle(y,bare); /* bare: an empty street, for photographs */ yaw=targetYaw=nextYaw;pitch=targetPitch=nextPitch;started=true;player.update(0,{yaw,pitch});player.update(.5,{yaw,pitch});needsFrame=true},
       stats(){const auto=renderer.info.autoReset;renderer.info.autoReset=false;renderer.info.reset();const start=performance.now();for(let i=0;i<10;i++)picture.render(.016,false);const pixel=new Uint8Array(4),gl=renderer.getContext();gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,pixel);const ms=(performance.now()-start)/10;const {calls,triangles}=renderer.info.render;renderer.info.autoReset=auto;return {ms:+ms.toFixed(2),calls:Math.round(calls/10),triangles:Math.round(triangles/10),textures:renderer.info.memory.textures,geometries:renderer.info.memory.geometries}}};
     world.goCar.show(car);world.goBike.show(bike,0,0);stage.dataset.way='walk';if(found)for(const button of rideButtons)if(button.dataset.worldRide==='bike')button.hidden=false;let stride=0,wasInside=zoneAt(me.x,me.z)!=='sidewalk';
